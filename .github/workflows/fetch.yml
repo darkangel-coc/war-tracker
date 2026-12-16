@@ -3,9 +3,11 @@ name: Fetch war data
 on:
   # "Run workflow" button on the Actions tab (and what the dashboard Refresh button will call)
   workflow_dispatch:
-  # Safety net so a war is never lost: hourly. Commits only happen when data changed.
+  # Safety net so a war is never lost. Twice an hour, off the busy top-of-hour slot, because GitHub
+  # sometimes skips scheduled runs on quiet repos. Commits only happen when data changed.
   schedule:
-    - cron: '7 * * * *'
+    - cron: '17 * * * *'
+    - cron: '47 * * * *'
 
 permissions:
   contents: write

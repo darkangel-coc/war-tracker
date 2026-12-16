@@ -8,7 +8,7 @@ Unofficial fan project. Not affiliated with, endorsed by, or sponsored by Superc
 
 ## How it works
 
-1. A GitHub Action (`.github/workflows/fetch.yml`) runs every hour, and can be run by hand from the Actions tab.
+1. A GitHub Action (`.github/workflows/fetch.yml`) runs twice an hour, and can be run by hand from the Actions tab.
 2. It runs `scripts/fetch.mjs`, which reads the clan's current war and member list from the official Clash of Clans API and saves JSON under `data/`.
 3. If the data changed, the Action commits it. GitHub Pages then serves the static site (`index.html`, `css/`, `js/`) which reads those JSON files.
 
@@ -28,7 +28,7 @@ All of this is public. The site's player-tag gate is a soft gate only: it keeps 
 
 - **API key.** The Action reads the repo secret `COC_API_KEY`. Keys are created at developer.clashofclans.com and are locked to an IP address. The Action calls the API through the RoyaleAPI proxy, so the key must allow the proxy's IP, `45.79.218.79`. To replace the key: create a new one with that IP, then `gh secret set COC_API_KEY --repo darkangel-coc/war-tracker` and paste it when prompted.
 - **If data stops updating,** open the Actions tab. A red run usually means the key or the proxy IP changed, or the clan's war log was set to private. GitHub also pauses scheduled workflows after 60 days with no repo activity, in which case re-enable it there.
-- **Wars not saved.** A war is only saved if a run happens while it is current. Hourly runs make a gap very unlikely, but the history cannot be backfilled.
+- **Wars not saved.** A war is only saved if a run happens while it is current. Frequent runs make a gap very unlikely, but the history cannot be backfilled.
 
 ## Working on it
 
