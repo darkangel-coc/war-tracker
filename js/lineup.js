@@ -14,7 +14,8 @@
 //     Activity is ignored while most of the clan shows 0 (a new season just started).
 //  3. The roster is filled from tier 0 first, then 1, 2, 3. Inside a tier, better hitters come first (hit score,
 //     in half-star steps), then the stronger player: town hall, hero levels (as % of max), war stars.
-//     Hit score = average stars, where a hit on a stronger base counts more and a hit on a weaker base less
+//     Hit score = average NEW stars (stars an earlier attack had already taken on that base don't count, as in
+//     the game), where a hit on a stronger base counts more and a hit on a weaker base less
 //     (HIT_WEIGHT). Players with no hits to judge count as an average hitter (NEUTRAL_HIT).
 //  3b. Rotation (casual daily wars): a picked player who played the last ROTATE_AFTER+ wars in a row rests,
 //     if a reliable/fine/new player is waiting on the bench. Longest streak rests first; ties rest the
@@ -24,8 +25,8 @@
 //  4. The picked players are listed strongest first, which is the suggested map order.
 //  5. Everyone else is "next in line", in the same order.
 
-import { statsFromWars, isEnded } from './stats.js?v=7d12d0ba';
-import { joinInfo, fmtDay } from './players.js?v=7d12d0ba';
+import { statsFromWars, isEnded, newStarsByOrder } from './stats.js?v=b2032f7a';
+import { joinInfo, fmtDay } from './players.js?v=b2032f7a';
 
 export const WINDOW = 8;
 export const RELIABLE_AT = 0.8;
@@ -62,18 +63,19 @@ export function heroRatio(heroes = []) {
   return max ? heroes.reduce((n, h) => n + (h.level || 0), 0) / max : 0;
 }
 
-/** Hit quality over the given wars: stars weighted by how strong the target was. */
+/** Hit quality over the given wars: new stars weighted by how strong the target was. */
 export function hitStats(wars, tag) {
   let score = 0, n = 0, up = 0, down = 0;
   for (const w of wars) {
     const me = w.clan.members.find((m) => m.tag === tag);
     if (!me) continue;
     const ths = new Map((w.opponent?.members ?? []).map((o) => [o.tag, o.townhallLevel]));
+    const fresh = newStarsByOrder(w);
     for (const a of me.attacks) {
       const th = ths.get(a.defenderTag);
       if (!th || !me.townhallLevel) continue;
       const diff = th - me.townhallLevel;
-      score += a.stars * hitWeight(diff);
+      score += (fresh.get(a.order) ?? a.stars) * hitWeight(diff);
       n += 1;
       if (diff >= 0) up += 1; else down += 1;
     }

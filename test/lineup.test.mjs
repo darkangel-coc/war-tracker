@@ -127,7 +127,7 @@ const hitWar = (id, rows) => {
     attacks: hits.map(([tth, stars]) => {
       const dt = `#T${opp.length}`;
       opp.push({ tag: dt, townhallLevel: tth });
-      return { defenderTag: dt, stars, destructionPercentage: stars * 33, order: 1 };
+      return { defenderTag: dt, stars, destructionPercentage: stars * 33, order: opp.length }; // every attack has its own order, as in real wars
     }),
   }));
   return { id, state: 'warEnded', attacksPerMember: 2, clan: { members }, opponent: { members: opp } };
@@ -214,4 +214,16 @@ test('ready count leaves out shaky and inactive players', () => {
   const r = buildLineup({ members, wars, teamSize: 5 });
   assert.equal(r.ready, 2); // A reliable, N new; S shaky
   assert.equal(r.suggestedSize, 5);
+});
+
+test('hit score counts only new stars: a repeat 3-star on a 3-starred base earns nothing', () => {
+  const opp = [{ tag: '#T1', townhallLevel: 15 }, { tag: '#T2', townhallLevel: 15 }];
+  const w = { id: '1', state: 'warEnded', attacksPerMember: 2, opponent: { members: opp }, clan: { members: [
+    { tag: '#A', name: 'A', townhallLevel: 15, attacks: [{ defenderTag: '#T1', stars: 3, destructionPercentage: 100, order: 1 }] },
+    { tag: '#B', name: 'B', townhallLevel: 15, attacks: [
+      { defenderTag: '#T1', stars: 3, destructionPercentage: 100, order: 2 }, // already 3-starred by A: 0 new
+      { defenderTag: '#T2', stars: 2, destructionPercentage: 80, order: 3 }] },
+  ] } };
+  assert.equal(hitStats([w], '#A').score, 3);
+  assert.equal(hitStats([w], '#B').score, (0 + 2) / 2);
 });
