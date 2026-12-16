@@ -1,10 +1,10 @@
-import { CONFIG } from './config.js?v=4c2da709';
-import { hashPassphrase } from './hash.js?v=4c2da709';
-import { isClanMember, normalizeTag } from './gate.js?v=4c2da709';
-import { statsFromWars, sortStats, starsText, isEnded, warResult, warRecord, playerForm, newStarsByOrder } from './stats.js?v=4c2da709';
-import { buildLineup, ROTATE_AFTER, SIZES, isOptedOut, heroRatio } from './lineup.js?v=4c2da709';
-import { checkInList, lastActive, lastActiveText } from './checkin.js?v=4c2da709';
-import { joinInfo, membershipText, playerWars } from './players.js?v=4c2da709';
+import { CONFIG } from './config.js?v=90eef006';
+import { hashPassphrase } from './hash.js?v=90eef006';
+import { isClanMember, normalizeTag } from './gate.js?v=90eef006';
+import { statsFromWars, sortStats, starsText, isEnded, warResult, warRecord, playerForm, newStarsByOrder } from './stats.js?v=90eef006';
+import { buildLineup, ROTATE_AFTER, SIZES, isOptedOut, heroRatio } from './lineup.js?v=90eef006';
+import { checkInList, lastActive, lastActiveText } from './checkin.js?v=90eef006';
+import { joinInfo, membershipText, playerWars } from './players.js?v=90eef006';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -642,14 +642,12 @@ function setupCurrent(wars) {
   if (active) {
     $('current-empty').hidden = true;
     $('current-wrap').hidden = false;
-    $('current-key').hidden = false;
     renderWar(active, 'current');
     return;
   }
   $('current-title').textContent = 'No war running';
   $('current-summary').replaceChildren();
   $('current-wrap').hidden = true;
-  $('current-key').hidden = true;
   $('current-empty').hidden = false;
   $('current-empty').replaceChildren(
     wars.length ? h('a', { href: '#past' }, 'See the last war') : 'No wars yet');
@@ -688,7 +686,6 @@ function setupPast(wars) {
     $('results-table').replaceChildren(); // drop the loading placeholders
     $('details-head').hidden = true;
     $('past-wrap').hidden = true;
-    $('past-key').hidden = true;
     $('past-empty').hidden = false;
     $('past-empty').textContent = 'No finished wars yet';
     return;
