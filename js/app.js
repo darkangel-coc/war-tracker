@@ -1,8 +1,8 @@
-import { CONFIG } from './config.js';
-import { hashPassphrase } from './hash.js';
-import { isClanMember, normalizeTag } from './gate.js';
-import { statsFromWars, sortStats, starsText, isEnded } from './stats.js';
-import { buildLineup, WINDOW } from './lineup.js';
+import { CONFIG } from './config.js?v=d4f20b5c';
+import { hashPassphrase } from './hash.js?v=d4f20b5c';
+import { isClanMember, normalizeTag } from './gate.js?v=d4f20b5c';
+import { statsFromWars, sortStats, starsText, isEnded } from './stats.js?v=d4f20b5c';
+import { buildLineup, WINDOW } from './lineup.js?v=d4f20b5c';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -49,6 +49,8 @@ async function unlocked() {
   $('gate-input').type = mode === 'tag' ? 'text' : 'password';
   $('gate-input').placeholder = mode === 'tag' ? '#PLAYERTAG' : '';
   $('gate').hidden = false;
+  // Focus the box on desktop only: on a phone it would open the keyboard and push the card around
+  if (matchMedia('(hover: hover) and (pointer: fine)').matches) $('gate-input').focus();
 
   return new Promise((resolve) => {
     $('gate-form').addEventListener('submit', async (e) => {

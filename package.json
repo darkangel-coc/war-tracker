@@ -6,6 +6,7 @@
   "engines": { "node": ">=20" },
   "scripts": {
     "fetch": "node scripts/fetch.mjs",
-    "test": "node --test test/*.test.mjs"
+    "test": "node --test test/*.test.mjs",
+    "stamp": "node scripts/stamp.mjs"
   }
 }

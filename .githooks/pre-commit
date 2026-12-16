@@ -1,0 +1,5 @@
+#!/bin/sh
+# Re-stamp CSS/JS references so browsers never mix old and new files. Enable once per clone:
+#   git config core.hooksPath .githooks
+node scripts/stamp.mjs >/dev/null || exit 1
+git add index.html js css
