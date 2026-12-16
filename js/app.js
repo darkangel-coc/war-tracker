@@ -1,9 +1,10 @@
-import { CONFIG } from './config.js?v=18965c08';
-import { hashPassphrase } from './hash.js?v=18965c08';
-import { isClanMember, normalizeTag } from './gate.js?v=18965c08';
-import { statsFromWars, sortStats, starsText, isEnded, warResult, warRecord, playerForm, newStarsByOrder } from './stats.js?v=18965c08';
-import { buildLineup, WINDOW, ROTATE_AFTER, SIZES, isOptedOut, heroRatio } from './lineup.js?v=18965c08';
-import { joinInfo, membershipText, playerWars } from './players.js?v=18965c08';
+import { CONFIG } from './config.js?v=73b3a2ff';
+import { hashPassphrase } from './hash.js?v=73b3a2ff';
+import { isClanMember, normalizeTag } from './gate.js?v=73b3a2ff';
+import { statsFromWars, sortStats, starsText, isEnded, warResult, warRecord, playerForm, newStarsByOrder } from './stats.js?v=73b3a2ff';
+import { buildLineup, WINDOW, ROTATE_AFTER, SIZES, isOptedOut, heroRatio } from './lineup.js?v=73b3a2ff';
+import { checkInList, sinceText, MIN_SEASON_DAYS } from './checkin.js?v=73b3a2ff';
+import { joinInfo, membershipText, playerWars } from './players.js?v=73b3a2ff';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -591,6 +592,30 @@ function setupTabs() {
   showTab(location.hash.slice(1));
 }
 
+// ---------- Check in with (leaders only) ----------
+function setupCheckIn(wars, members, roster) {
+  const me = members.find((m) => m.tag === localStorage.getItem(STORE_KEY));
+  const isLeader = !!me && (EDIT_ROLES.has(me.role) || (CONFIG.extraEditors ?? []).includes(me.tag));
+  $('checkin').hidden = !isLeader;
+  if (!isLeader) return;
+
+  const { list, seasonDay, tooEarly, noData } = checkInList({ members, wars, roster });
+  const notes = [];
+  if (noData) notes.push('Season attacks and donations are not loaded yet; they arrive with the next profile refresh (every 6 hours).');
+  else if (tooEarly) notes.push(`Day ${seasonDay} of the season: attacks and donations are ignored until day ${MIN_SEASON_DAYS + 1}, since they just reset.`);
+  else notes.push(`Day ${seasonDay} of the season.`);
+  notes.push(list.length ? `${list.length} member${list.length === 1 ? '' : 's'} to check in with.` : 'Nobody to check in with right now.');
+  $('checkin-note').textContent = notes.join(' ');
+
+  $('checkin-wrap').hidden = !list.length;
+  $('checkin-table').replaceChildren(
+    h('thead', {}, h('tr', {}, h('th', { class: 'sticky-col' }, 'Player'), h('th', { class: 'why-col' }, 'Why'), h('th', {}, 'Joined'))),
+    h('tbody', {}, list.map((p) => h('tr', {},
+      nameCell(p.name, p.townHallLevel, p.tag),
+      h('td', { class: 'why' }, p.reasons.join(', ') + '.'),
+      h('td', { class: 'dim' }, sinceText(p.since, roster))))));
+}
+
 // ---------- Loading placeholders ----------
 // Gray shimmering shapes where the cards and tables will be, until the data arrives.
 // Each render replaces them, so nothing needs removing by hand.
@@ -874,6 +899,7 @@ async function main() {
     if (wars[0]?.clan?.name) $('clan-name').textContent = wars[0].clan.name; // the in-game name, as it is now
     setupPast(wars);
     setupLineup(wars, members, roster);
+    setupCheckIn(wars, members, roster);
     setupSession(members);
     setupReminders(members);
 

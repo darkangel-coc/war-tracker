@@ -16,8 +16,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Lilita+One&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/theme.css?v=18965c08">
-  <link rel="stylesheet" href="css/style.css?v=18965c08">
+  <link rel="stylesheet" href="css/theme.css?v=73b3a2ff">
+  <link rel="stylesheet" href="css/style.css?v=73b3a2ff">
 </head>
 <body>
   <div id="gate" hidden>
@@ -126,6 +126,25 @@
           <span class="lg"><span class="dot none"></span>none</span>
           <span class="lg"><span class="dot out"></span>not in war</span></p>
         <div class="table-wrap"><table id="players-table"></table></div>
+
+        <div id="checkin" class="checkin" hidden>
+          <div class="section-head">
+            <h2>Check in with</h2>
+            <span class="badge">Leaders only</span>
+          </div>
+          <p class="muted" id="checkin-note"></p>
+          <div class="table-wrap" id="checkin-wrap"><table id="checkin-table"></table></div>
+          <details class="how">
+            <summary>How this works</summary>
+            <ol>
+              <li>Only leaders and co-leaders see this list.</li>
+              <li>A member is listed when they show at least 2 of these: <b>0 multiplayer attacks</b> this season, <b>0 donations</b> this season, <b>no attacks used in their last 2+ wars</b> in a row.</li>
+              <li>Members in the clan for less than 14 days are left out, and season numbers are ignored in the first 7 days of a season (they reset each season).</li>
+              <li>The game doesn't share when someone was last online, so attacks and donations stand in for it.</li>
+            </ol>
+            <p class="muted">A nudge list, not a kick list: people take breaks. Talk to them first.</p>
+          </details>
+        </div>
       </section>
     </main>
 
@@ -153,7 +172,7 @@
   </div>
 
   <noscript><p style="padding:1rem">This page needs JavaScript.</p></noscript>
-  <script type="module" src="js/app.js?v=18965c08"></script>
+  <script type="module" src="js/app.js?v=73b3a2ff"></script>
   <!-- Cloudflare Web Analytics: anonymous visit counts, no cookies. The token is public by design. -->
   <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "67a08811f0ae4e17a23b162bc6018cb6"}'></script>
 </body>
