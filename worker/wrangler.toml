@@ -12,8 +12,8 @@ compatibility_date = "2026-12-01"
 workers_dev = false
 
 [triggers]
-# Every 30 minutes, offset from GitHub's :17 and :47 so the two timers fill each other's gaps.
-crons = ["2,32 * * * *"]
+# Hourly at :05. GitHub's backup schedule is at :35, half an hour later.
+crons = ["5 * * * *"]
 
 [vars]
 GITHUB_REPO = "darkangel-coc/war-tracker"

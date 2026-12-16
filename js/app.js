@@ -1,8 +1,8 @@
-import { CONFIG } from './config.js?v=7101b637';
-import { hashPassphrase } from './hash.js?v=7101b637';
-import { isClanMember, normalizeTag } from './gate.js?v=7101b637';
-import { statsFromWars, sortStats, starsText, isEnded, warResult, warRecord, playerForm } from './stats.js?v=7101b637';
-import { buildLineup, WINDOW } from './lineup.js?v=7101b637';
+import { CONFIG } from './config.js?v=642d438b';
+import { hashPassphrase } from './hash.js?v=642d438b';
+import { isClanMember, normalizeTag } from './gate.js?v=642d438b';
+import { statsFromWars, sortStats, starsText, isEnded, warResult, warRecord, playerForm } from './stats.js?v=642d438b';
+import { buildLineup, WINDOW } from './lineup.js?v=642d438b';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -131,7 +131,9 @@ function renderWar(war, p) {
   $(`${p}-summary`).replaceChildren(
     stat('Us', `${war.clan.stars} ★`, `${pct(war.clan.destructionPercentage)} destruction`),
     stat('Them', `${war.opponent.stars} ★`, `${pct(war.opponent.destructionPercentage)} destruction`),
-    stat('Attacks used', `${used} / ${avail}`, ended ? (avail - used ? `${avail - used} unused` : 'everyone used all attacks') : 'war not finished'),
+    stat('Attacks used', `${used} / ${avail}`,
+      war.endedInferred ? 'from the last check before the end, late attacks may be missing'
+        : ended ? (avail - used ? `${avail - used} unused` : 'everyone used all attacks') : 'war not finished'),
     stat(ended ? 'Ended' : 'Ends', fmtShort(war.endTime), `${war.teamSize} vs ${war.teamSize}`),
   );
 
@@ -341,7 +343,8 @@ function setupTabs() {
 
 // ---------- Boot ----------
 function setupCurrent(wars) {
-  const active = wars.find((w) => !isEnded(w));
+  // A war is active until its end time. One that ended without a final check is not active either.
+  const active = wars.find((w) => !isEnded(w) && (!w.endTime || Date.parse(w.endTime) > Date.now()));
   if (active) {
     $('current-empty').hidden = true;
     $('current-wrap').hidden = false;

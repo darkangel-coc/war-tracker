@@ -80,6 +80,7 @@ export function summarizeWar(war) {
     opponentStars: war.opponent.stars,
     attacksUsed: used,
     attacksAvailable: members.length * war.attacksPerMember,
+    ...(war.endedInferred ? { endedInferred: true } : {}),
   };
 }
 

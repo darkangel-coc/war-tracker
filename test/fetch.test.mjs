@@ -133,3 +133,51 @@ test('a refresh fetches every profile', async () => {
   await run({ fetchJson: c.api, dataDir, log: quiet, refreshProfiles: true });
   assert.equal(c.profileCalls(), 2);
 });
+
+// ---- a war whose end was never seen is finished from its last check ----
+const AFTER_END = Date.parse('2026-12-17T13:00:00Z'); // rawWar ends 2026-12-17T12:00:00Z
+
+test('a battle-day war replaced by a new war is marked ended from the last check', async () => {
+  const dataDir = await tmp();
+  await run({ fetchJson: fakeApi({ war: rawWar('inWar') }), dataDir, log: quiet });
+  const next = rawWar('preparation', { startTime: '20261218T120000.000Z', endTime: '20261219T120000.000Z' });
+  await run({ fetchJson: fakeApi({ war: next }), dataDir, log: quiet, now: AFTER_END });
+  const old = JSON.parse(await readFile(path.join(dataDir, 'wars', '20261216T120000.json'), 'utf8'));
+  assert.equal(old.state, 'warEnded');
+  assert.equal(old.endedInferred, true);
+  assert.equal(old.clan.members[0].attacks.length, 2); // attacks from the last check are kept
+  const index = JSON.parse(await readFile(path.join(dataDir, 'index.json'), 'utf8'));
+  assert.equal(index.wars.find((w) => w.id === '20261216T120000').endedInferred, true);
+});
+
+test('also when the clan is between wars (notInWar)', async () => {
+  const dataDir = await tmp();
+  await run({ fetchJson: fakeApi({ war: rawWar('inWar') }), dataDir, log: quiet });
+  await run({ fetchJson: fakeApi({ war: { state: 'notInWar' } }), dataDir, log: quiet, now: AFTER_END });
+  const old = JSON.parse(await readFile(path.join(dataDir, 'wars', '20261216T120000.json'), 'utf8'));
+  assert.equal(old.state, 'warEnded');
+});
+
+test('a war is not finished early, and preparation-only wars are left alone', async () => {
+  const dataDir = await tmp();
+  await run({ fetchJson: fakeApi({ war: rawWar('inWar') }), dataDir, log: quiet });
+  await run({ fetchJson: fakeApi({ war: { state: 'notInWar' } }), dataDir, log: quiet, now: Date.parse('2026-12-17T11:00:00Z') });
+  let w = JSON.parse(await readFile(path.join(dataDir, 'wars', '20261216T120000.json'), 'utf8'));
+  assert.equal(w.state, 'inWar'); // end time not reached yet
+
+  const dir2 = await tmp();
+  await run({ fetchJson: fakeApi({ war: rawWar('preparation') }), dataDir: dir2, log: quiet });
+  await run({ fetchJson: fakeApi({ war: { state: 'notInWar' } }), dataDir: dir2, log: quiet, now: AFTER_END });
+  w = JSON.parse(await readFile(path.join(dir2, 'wars', '20261216T120000.json'), 'utf8'));
+  assert.equal(w.state, 'preparation');
+});
+
+test('a real ended result later replaces an inferred one', async () => {
+  const dataDir = await tmp();
+  await run({ fetchJson: fakeApi({ war: rawWar('inWar') }), dataDir, log: quiet });
+  await run({ fetchJson: fakeApi({ war: { state: 'notInWar' } }), dataDir, log: quiet, now: AFTER_END });
+  await run({ fetchJson: fakeApi({ war: rawWar('warEnded') }), dataDir, log: quiet, now: AFTER_END });
+  const w = JSON.parse(await readFile(path.join(dataDir, 'wars', '20261216T120000.json'), 'utf8'));
+  assert.equal(w.state, 'warEnded');
+  assert.equal(w.endedInferred, undefined);
+});

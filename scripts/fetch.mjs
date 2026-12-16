@@ -56,16 +56,37 @@ async function saveWar({ fetchJson, clanTag, dataDir, log }) {
   const war = normalizeWar(raw);
   if (!war) {
     log(`No war to save (state: ${raw.state}).`);
-    return;
+    return null;
   }
   const file = path.join(dataDir, 'wars', `${war.id}.json`);
   const existing = await readJson(file);
   if (existing?.state === 'warEnded' && war.state !== 'warEnded') {
     log(`War ${war.id} already saved as ended, keeping it.`);
-    return;
+    return war.id;
   }
   const changed = await writeIfChanged(file, toJson(war));
   log(`War ${war.id} (${war.state}): ${changed ? 'saved' : 'unchanged'}.`);
+  return war.id;
+}
+
+/**
+ * A war's final state is only seen if a run happens after it ends and before the next war replaces it.
+ * If that was missed, its file still says battle day. Once its end time has passed and it is no longer
+ * the current war, mark it ended using the attacks from the last check, flagged endedInferred so the
+ * site can say so. A war that was only ever seen in preparation has no attacks to judge, so it is left
+ * alone (the site hides it once its end time has passed).
+ */
+export async function finalizeStaleWars({ dataDir, currentId, now, log }) {
+  const dir = path.join(dataDir, 'wars');
+  const files = (await readdir(dir).catch(() => [])).filter((f) => f.endsWith('.json'));
+  for (const f of files) {
+    const file = path.join(dir, f);
+    const war = await readJson(file);
+    if (!war || war.id === currentId || war.state !== 'inWar') continue;
+    if (!war.endTime || Date.parse(war.endTime) > now) continue;
+    await writeIfChanged(file, toJson({ ...war, state: 'warEnded', endedInferred: true }));
+    log(`War ${war.id} ended without a final check, marked ended from the last check.`);
+  }
 }
 
 async function rebuildIndex({ dataDir, log }) {
@@ -125,8 +146,10 @@ async function saveMembers({ fetchJson, clanTag, dataDir, log, refreshProfiles }
 
 export async function run({
   fetchJson, clanTag = DEFAULT_CLAN_TAG, dataDir = path.join(ROOT, 'data'), log = console.log, refreshProfiles = true,
+  now = Date.now(),
 }) {
-  await saveWar({ fetchJson, clanTag, dataDir, log });
+  const currentId = await saveWar({ fetchJson, clanTag, dataDir, log });
+  await finalizeStaleWars({ dataDir, currentId, now, log });
   await rebuildIndex({ dataDir, log });
   await saveMembers({ fetchJson, clanTag, dataDir, log, refreshProfiles });
 }

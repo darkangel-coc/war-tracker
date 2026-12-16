@@ -9,11 +9,11 @@ on:
         description: Fetch even if a fetch ran in the last 20 minutes
         type: boolean
         default: false
-  # Safety net so a war is never lost. Twice an hour, off the busy top-of-hour slot, because GitHub
-  # sometimes skips scheduled runs on quiet repos. Commits only happen when data changed.
+  # Backup timer. The main timer is the Cloudflare Worker (worker/) at :05 every hour; this one is at :35.
+  # GitHub runs schedules on a best-effort basis (it had not started on this repo when the Worker was
+  # added). Commits only happen when data changed.
   schedule:
-    - cron: '17 * * * *'
-    - cron: '47 * * * *'
+    - cron: '35 * * * *'
 
 permissions:
   contents: write

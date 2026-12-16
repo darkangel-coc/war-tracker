@@ -9,8 +9,8 @@ Unofficial fan project. Not affiliated with, endorsed by, or sponsored by Superc
 ## How it works
 
 1. A GitHub Action (`.github/workflows/fetch.yml`) fetches the data. Two timers start it:
-   - **Cloudflare Worker** (`worker/`), the main timer, at :02 and :32 of every hour. It calls GitHub's "run workflow" API with a fine-grained token (this repo only, Actions: read and write) stored as the Worker secret `GITHUB_TOKEN`.
-   - **GitHub's own schedule** at :17 and :47, as a backup. GitHub runs schedules on a best-effort basis and they had not started on this repo yet when the Worker was added.
+   - **Cloudflare Worker** (`worker/`), the main timer, at :05 every hour. It calls GitHub's "run workflow" API with a fine-grained token (this repo only, Actions: read and write) stored as the Worker secret `GITHUB_TOKEN`.
+   - **GitHub's own schedule** at :35, as a backup. GitHub runs schedules on a best-effort basis and they had not started on this repo yet when the Worker was added.
    It can also be run by hand from the Actions tab.
 2. It runs `scripts/fetch.mjs`, which reads the clan's current war and member list from the official Clash of Clans API and saves JSON under `data/`.
    - If a fetch already ran in the last 20 minutes, the run stops before calling the API (so several timers can trigger it without extra calls). Tick **force** on the Run workflow button to fetch anyway.
@@ -34,7 +34,7 @@ All of this is public. The site's player-tag gate is a soft gate only: it keeps 
 - **API key.** The Action reads the repo secret `COC_API_KEY`. Keys are created at developer.clashofclans.com and are locked to an IP address. The Action calls the API through the RoyaleAPI proxy, so the key must allow the proxy's IP, `45.79.218.79`. To replace the key: create a new one with that IP, then `gh secret set COC_API_KEY --repo darkangel-coc/war-tracker` and paste it when prompted.
 - **Worker token.** The GitHub token expires (1 year at most). Before it does, create a new one with the same settings and run `npx wrangler secret put GITHUB_TOKEN` in `worker/`, then paste the token at the prompt. To redeploy the Worker after changing it: `npx wrangler deploy` in `worker/`.
 - **If data stops updating,** open the Actions tab. A red run usually means the key or the proxy IP changed, or the clan's war log was set to private. GitHub also pauses scheduled workflows after 60 days with no repo activity, in which case re-enable it there.
-- **Wars not saved.** A war is only saved if a run happens while it is current. Frequent runs make a gap very unlikely, but the history cannot be backfilled.
+- **Wars not saved.** A war is only saved if a run happens while it is current. If no run happened between a war ending and the next one starting, the war is marked ended from the last check (the site says so, and attacks made after that check are missing). The history cannot be backfilled.
 
 ## Working on it
 
