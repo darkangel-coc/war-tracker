@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Dark Angel War Tracker",
-  "short_name": "Dark Angel",
-  "description": "War tracker for the Dark Angel clan (unofficial fan project).",
+  "name": "Dark Angel 2™ War Tracker",
+  "short_name": "Dark Angel 2™",
+  "description": "War tracker for the Dark Angel 2™ clan (unofficial fan project).",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -10,9 +10,29 @@
   "background_color": "#13262a",
   "theme_color": "#13262a",
   "icons": [
-    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icons/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
-    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }
