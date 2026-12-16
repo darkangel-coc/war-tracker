@@ -1,8 +1,8 @@
-import { CONFIG } from './config.js?v=c730b6e8';
-import { hashPassphrase } from './hash.js?v=c730b6e8';
-import { isClanMember, normalizeTag } from './gate.js?v=c730b6e8';
-import { statsFromWars, sortStats, starsText, isEnded, warResult, warRecord, playerForm } from './stats.js?v=c730b6e8';
-import { buildLineup, WINDOW } from './lineup.js?v=c730b6e8';
+import { CONFIG } from './config.js?v=d8ffd2c8';
+import { hashPassphrase } from './hash.js?v=d8ffd2c8';
+import { isClanMember, normalizeTag } from './gate.js?v=d8ffd2c8';
+import { statsFromWars, sortStats, starsText, isEnded, warResult, warRecord, playerForm } from './stats.js?v=d8ffd2c8';
+import { buildLineup, WINDOW } from './lineup.js?v=d8ffd2c8';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -482,7 +482,38 @@ function setupSession(members) {
   });
 }
 
+// ---------- App install (PWA) ----------
+function setupInstall() {
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  if (standalone) return; // already installed
+  const show = () => { $('install-wrap').hidden = false; };
+  // Android / desktop Chrome: the browser hands us an install prompt to use from our own button
+  let prompt = null;
+  addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); prompt = e; show(); });
+  addEventListener('appinstalled', () => { $('install-wrap').hidden = true; });
+  // iPhone / iPad Safari has no prompt: show how to do it by hand
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent)
+    || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (ios) show();
+  $('install').addEventListener('click', async () => {
+    if (prompt) { prompt.prompt(); await prompt.userChoice; prompt = null; $('install-wrap').hidden = true; }
+    else $('ios-install').hidden = false;
+  });
+  $('ios-install-close').addEventListener('click', () => { $('ios-install').hidden = true; });
+}
+
+// "Offline" note while there's no connection (the service worker then serves the saved copy)
+function setupOffline() {
+  const update = () => { $('offline').hidden = navigator.onLine; };
+  addEventListener('online', update);
+  addEventListener('offline', update);
+  update();
+}
+
 async function main() {
+  setupInstall();
+  setupOffline();
   if (!(await unlocked())) return;
   $('app').hidden = false;
   setupTabs();

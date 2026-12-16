@@ -21,6 +21,13 @@ The API only exposes the current war, so history exists only from the first save
 
 There is no server and no build step.
 
+## Install as an app
+
+The site is a PWA: `manifest.webmanifest`, icons in `icons/`, and `sw.js` (service worker). Members install it
+from the **Install app** link in the footer (Android/desktop Chrome), or in iPhone Safari with Share → Add to
+Home Screen. The service worker loads everything from the network first and only falls back to the saved copy
+when offline, so the data is never staler than the live site.
+
 ## Shared "out" list
 
 On the Lineup tab, leaders and co-leaders tick **Out** for players who can't play. The list is shared: the

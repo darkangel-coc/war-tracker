@@ -1,0 +1,47 @@
+// Service worker: makes the site installable and lets it open with weak or no signal.
+// Network first for everything, so war data is never staler than the live site. The saved copy is used
+// only when the network fails. Only this site's own files are handled (not the Worker, fonts or analytics).
+const CACHE = 'wt-v1';
+const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png'];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil((async () => {
+    for (const key of await caches.keys()) if (key !== CACHE) await caches.delete(key);
+    await self.clients.claim();
+  })());
+});
+
+self.addEventListener('fetch', (event) => {
+  const req = event.request;
+  const url = new URL(req.url);
+  if (req.method !== 'GET' || url.origin !== self.location.origin) return;
+  event.respondWith(networkFirst(req, url));
+});
+
+async function networkFirst(req, url) {
+  const cache = await caches.open(CACHE);
+  try {
+    const res = await fetch(req);
+    if (res.ok) {
+      await cache.put(req, res.clone());
+      if (url.searchParams.has('v')) await dropOldVersions(cache, url);
+    }
+    return res;
+  } catch (err) {
+    const hit = await cache.match(req) ?? (req.mode === 'navigate' ? await cache.match('./') : undefined);
+    if (hit) return hit;
+    throw err;
+  }
+}
+
+// Stamped files (style.css?v=abc) change name on every deploy: keep only the newest copy of each.
+async function dropOldVersions(cache, url) {
+  for (const old of await cache.keys()) {
+    const u = new URL(old.url);
+    if (u.pathname === url.pathname && u.search !== url.search) await cache.delete(old);
+  }
+}
