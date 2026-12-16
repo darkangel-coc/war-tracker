@@ -4,7 +4,7 @@ Casual war tracker for the Dark Angel clan. Shows who attacked in each war, whet
 
 Live site: https://darkangel-coc.github.io/war-tracker/
 
-Unofficial fan project. Not affiliated with, endorsed by, or sponsored by Supercell. Clash of Clans is a trademark of Supercell.
+This material is unofficial and is not endorsed by Supercell. For more information see Supercell's Fan Content Policy: [www.supercell.com/fan-content-policy](https://www.supercell.com/fan-content-policy).
 
 ## How it works
 

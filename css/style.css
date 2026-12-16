@@ -130,6 +130,7 @@ td.dim.missed { color: var(--table-bad); }
 main { width: 100%; flex: 1; min-width: 0; }
 footer { margin-top: auto; }
 footer { background: #000; color: var(--muted); font-size: .8rem; border-top: 3px solid var(--gold-deep); }
+footer a { color: var(--muted); text-underline-offset: 3px; }
 footer > p { max-width: 1000px; margin: 0 auto; padding: 1.5rem 1rem 2.5rem; }
 
 details.how { margin-top: 1.25rem; padding: .75rem 1rem; background: var(--table-bg); border: 2px solid var(--table-edge); border-radius: var(--radius); }
