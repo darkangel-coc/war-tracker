@@ -1,0 +1,56 @@
+// Pure stats helpers (no DOM), shared by the page and the tests.
+
+export const isEnded = (war) => war.state === 'warEnded';
+
+/** Per-player stats over ended wars only (a war in progress cannot have "missed" attacks yet). */
+export function computePlayerStats(wars) {
+  const ended = wars.filter(isEnded);
+  const byTag = new Map();
+  for (const war of ended) {
+    for (const m of war.clan.members) {
+      const p = byTag.get(m.tag) ?? {
+        tag: m.tag, name: m.name, townhallLevel: m.townhallLevel,
+        wars: 0, available: 0, used: 0, stars: 0, destruction: 0, threeStars: 0,
+      };
+      // wars are processed oldest first below, so the last write is the latest name and TH
+      p.name = m.name;
+      p.townhallLevel = m.townhallLevel;
+      p.wars += 1;
+      p.available += war.attacksPerMember;
+      p.used += m.attacks.length;
+      for (const a of m.attacks) {
+        p.stars += a.stars;
+        p.destruction += a.destructionPercentage;
+        if (a.stars === 3) p.threeStars += 1;
+      }
+      byTag.set(m.tag, p);
+    }
+  }
+  return [...byTag.values()].map((p) => ({
+    ...p,
+    totalWars: ended.length,
+    missed: p.available - p.used,
+    reliability: p.available ? p.used / p.available : 0,
+    avgStars: p.used ? p.stars / p.used : 0,
+    avgDestruction: p.used ? p.destruction / p.used : 0,
+    threeStarRate: p.used ? p.threeStars / p.used : 0,
+  }));
+}
+
+/** Oldest first in, so the latest war wins for name and town hall. */
+export function statsFromWars(wars) {
+  return computePlayerStats([...wars].sort((a, b) => a.id.localeCompare(b.id)));
+}
+
+export function sortStats(rows, key, dir = 'desc') {
+  const sign = dir === 'asc' ? 1 : -1;
+  return [...rows].sort((a, b) => {
+    const x = a[key], y = b[key];
+    const cmp = typeof x === 'string' ? x.localeCompare(y) : x - y;
+    return cmp * sign || a.name.localeCompare(b.name);
+  });
+}
+
+export function starsText(n) {
+  return '★'.repeat(n) + '☆'.repeat(Math.max(0, 3 - n));
+}

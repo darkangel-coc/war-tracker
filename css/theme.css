@@ -1,0 +1,18 @@
+/* Everything that makes the look "game-like" lives here. Swap this file to re-skin. */
+:root {
+  --bg: #12192b;
+  --bg-2: #1a2440;
+  --panel: #23304f;
+  --panel-edge: #0b1020;
+  --text: #f4f0e6;
+  --muted: #a9b3cc;
+  --accent: #f5c542;
+  --accent-ink: #3a2a00;
+  --good: #7ed957;
+  --bad: #ff7a6b;
+  --star: #f5c542;
+  --star-off: #46557d;
+  --radius: 12px;
+  --font-display: 'Lilita One', 'Trebuchet MS', system-ui, sans-serif;
+  --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
