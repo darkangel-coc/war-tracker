@@ -1,0 +1,389 @@
+{
+  "players": {
+    "#RJVYJYGY": {
+      "watchingSince": "2026-12-16T21:05:49Z",
+      "lastActive": null,
+      "sig": {
+        "d": 3849,
+        "r": 1583,
+        "b": 5000,
+        "x": 264,
+        "a": null
+      }
+    },
+    "#PCYCVCCUU": {
+      "watchingSince": "2026-12-16T21:05:49Z",
+      "lastActive": null,
+      "sig": {
+        "d": 112,
+        "r": 364,
+        "b": 2755,
+        "x": 209,
+        "a": null
+      }
+    },
+    "#2Y9CVVLU0": {
+      "watchingSince": "2026-12-16T21:05:49Z",
+      "lastActive": null,
+      "sig": {
+        "d": 355,
+        "r": 0,
+        "b": 4933,
+        "x": 251,
+        "a": null
+      }
+    },
+    "#Y9LRU2C9": {
+      "watchingSince": "2026-12-16T21:05:49Z",
+      "lastActive": null,
+      "sig": {
+        "d": 6566,
+        "r": 4001,
+        "b": 4665,
+        "x": 234,
+        "a": null
+      }
+    },
+    "#2YVLP0QJC": {
+      "watchingSince": "2026-12-16T21:05:49Z",
+      "lastActive": null,
+      "sig": {
+        "d": 322,
+        "r": 0,
+        "b": 4175,
+        "x": 268,
+        "a": null
+      }
+    },
+    "#CQP0G0CJ": {
+      "watchingSince": "2026-12-16T21:05:49Z",
+      "lastActive": null,
+      "sig": {
+        "d": 4343,
+        "r": 4930,
+        "b": 3322,
+        "x": 217,
+        "a": null
+      }
+    },
+    "#22VVY228V": {
+      "watchingSince": "2026-12-16T21:05:49Z",
+      "lastActive": null,
+      "sig": {
+        "d": 47,
+        "r": 0,
+        "b": 3220,
+        "x": 219,
+        "a": null
+      }
+    },
+    "#QUJV9UGYP": {
+      "watchingSince": "2026-12-16T21:05:49Z",
+      "lastActive": null,
+      "sig": {
+        "d": 2107,
+        "r": 3085,
+        "b": 4303,
+        "x": 209,
+        "a": null
+      }
+    },
+    "#G0VJQJ2VQ": {
+      "watchingSince": "2026-12-16T21:05:49Z",
+      "lastActive": null,
+      "sig": {
+        "d": 3,
+        "r": 0,
+        "b": 3057,
+        "x": 184,
+        "a": null
+      }
+    },
+    "#2UYY8JYPP": {
+      "watchingSince": "2026-12-16T21:05:49Z",
+      "lastActive": null,
+      "sig": {
+        "d": 447,
+        "r": 118,
+        "b": 3089,
+        "x": 236,
+        "a": null
+      }
+    },
+    "#2LQ9CVCY9": {
+      "watchingSince": "2026-12-16T21:05:49Z",
+      "lastActive": null,
+      "sig": {
+        "d": 857,
+        "r": 526,
+        "b": 4092,
+        "x": 236,
+        "a": null
+      }
+    },
+    "#LYG88990": {
+      "watchingSince": "2026-12-16T21:05:49Z",
+      "lastActive": null,
+      "sig": {
+        "d": 314,
+        "r": 0,
+        "b": 4902,
+        "x": 246,
+        "a": null
+      }
+    },
+    "#2J822Q20Q": {
+      "watchingSince": "2026-12-16T21:05:49Z",
+      "lastActive": null,
+      "sig": {
+        "d": 460,
+        "r": 518,
+        "b": 2873,
+        "x": 217,
+        "a": null
+      }
+    },
+    "#GRQLL9G0Y": {
+      "watchingSince": "2026-12-16T21:05:49Z",
+      "lastActive": null,
+      "sig": {
+        "d": 470,
+        "r": 0,
+        "b": 4245,
+        "x": 204,
+        "a": null
+      }
+    },
+    "#UCL2J2Y9": {
+      "watchingSince": "2026-12-16T21:05:49Z",
+      "lastActive": null,
+      "sig": {
+        "d": 522,
+        "r": 1305,
+        "b": 2972,
+        "x": 174,
+        "a": null
+      }
+    },
+    "#QCYJJYLUJ": {
+      "watchingSince": "2026-12-16T21:05:49Z",
+      "lastActive": null,
+      "sig": {
+        "d": 640,
+        "r": 514,
+        "b": 2989,
+        "x": 222,
+        "a": null
+      }
+    },
+    "#R0YG008YV": {
+      "watchingSince": "2026-12-16T21:05:49Z",
+      "lastActive": null,
+      "sig": {
+        "d": 20,
+        "r": 1655,
+        "b": 3231,
+        "x": 134,
+        "a": null
+      }
+    },
+    "#2UYQ00UCV": {
+      "watchingSince": "2026-12-16T21:05:49Z",
+      "lastActive": null,
+      "sig": {
+        "d": 90,
+        "r": 0,
+        "b": 2849,
+        "x": 215,
+        "a": null
+      }
+    },
+    "#2JP2QRLUY": {
+      "watchingSince": "2026-12-16T21:05:49Z",
+      "lastActive": null,
+      "sig": {
+        "d": 83,
+        "r": 0,
+        "b": 2537,
+        "x": 195,
+        "a": null
+      }
+    },
+    "#80YU9R89C": {
+      "watchingSince": "2026-12-16T21:05:49Z",
+      "lastActive": null,
+      "sig": {
+        "d": 57,
+        "r": 0,
+        "b": 2638,
+        "x": 197,
+        "a": null
+      }
+    },
+    "#2YYJ2QGYY": {
+      "watchingSince": "2026-12-16T21:05:49Z",
+      "lastActive": null,
+      "sig": {
+        "d": 0,
+        "r": 0,
+        "b": 3011,
+        "x": 201,
+        "a": null
+      }
+    },
+    "#YVRRVVU9J": {
+      "watchingSince": "2026-12-16T21:05:49Z",
+      "lastActive": null,
+      "sig": {
+        "d": 83,
+        "r": 1200,
+        "b": 2781,
+        "x": 170,
+        "a": null
+      }
+    },
+    "#2Q0LVCYV0": {
+      "watchingSince": "2026-12-16T21:05:49Z",
+      "lastActive": null,
+      "sig": {
+        "d": 0,
+        "r": 417,
+        "b": 2452,
+        "x": 198,
+        "a": null
+      }
+    },
+    "#88QP9G9J8": {
+      "watchingSince": "2026-12-16T21:05:49Z",
+      "lastActive": null,
+      "sig": {
+        "d": 334,
+        "r": 81,
+        "b": 2584,
+        "x": 169,
+        "a": null
+      }
+    },
+    "#QGQL8C8GV": {
+      "watchingSince": "2026-12-16T21:05:49Z",
+      "lastActive": null,
+      "sig": {
+        "d": 0,
+        "r": 0,
+        "b": 3012,
+        "x": 202,
+        "a": null
+      }
+    },
+    "#LCYULUR9L": {
+      "watchingSince": "2026-12-16T21:05:49Z",
+      "lastActive": null,
+      "sig": {
+        "d": 8,
+        "r": 0,
+        "b": 2313,
+        "x": 144,
+        "a": null
+      }
+    },
+    "#GPJQ80RQV": {
+      "watchingSince": "2026-12-16T21:05:49Z",
+      "lastActive": null,
+      "sig": {
+        "d": 195,
+        "r": 78,
+        "b": 2283,
+        "x": 137,
+        "a": null
+      }
+    },
+    "#YY9U2P90P": {
+      "watchingSince": "2026-12-16T21:05:49Z",
+      "lastActive": null,
+      "sig": {
+        "d": 0,
+        "r": 154,
+        "b": 1982,
+        "x": 134,
+        "a": null
+      }
+    },
+    "#R0QPU98CL": {
+      "watchingSince": "2026-12-16T21:05:49Z",
+      "lastActive": null,
+      "sig": {
+        "d": 0,
+        "r": 0,
+        "b": 1501,
+        "x": 114,
+        "a": null
+      }
+    },
+    "#R0JQQ9UUJ": {
+      "watchingSince": "2026-12-16T21:05:49Z",
+      "lastActive": null,
+      "sig": {
+        "d": 0,
+        "r": 0,
+        "b": 2354,
+        "x": 106,
+        "a": null
+      }
+    },
+    "#GCVG0JPLL": {
+      "watchingSince": "2026-12-16T21:05:49Z",
+      "lastActive": null,
+      "sig": {
+        "d": 0,
+        "r": 0,
+        "b": 2150,
+        "x": 125,
+        "a": null
+      }
+    },
+    "#R0JRJJLL9": {
+      "watchingSince": "2026-12-16T21:05:49Z",
+      "lastActive": null,
+      "sig": {
+        "d": 20,
+        "r": 66,
+        "b": 1655,
+        "x": 61,
+        "a": null
+      }
+    },
+    "#GQ0QLU9YQ": {
+      "watchingSince": "2026-12-16T21:05:49Z",
+      "lastActive": null,
+      "sig": {
+        "d": 0,
+        "r": 0,
+        "b": 1872,
+        "x": 55,
+        "a": null
+      }
+    },
+    "#GJPJUPGJU": {
+      "watchingSince": "2026-12-16T21:05:49Z",
+      "lastActive": null,
+      "sig": {
+        "d": 11,
+        "r": 757,
+        "b": 2877,
+        "x": 142,
+        "a": null
+      }
+    },
+    "#LGRJVJLUV": {
+      "watchingSince": "2026-12-16T21:05:49Z",
+      "lastActive": null,
+      "sig": {
+        "d": 0,
+        "r": 0,
+        "b": 2670,
+        "x": 156,
+        "a": null
+      }
+    }
+  }
+}

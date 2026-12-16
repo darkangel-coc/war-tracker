@@ -21,7 +21,7 @@
         "townhallLevel": 19,
         "mapPosition": 2,
         "attacks": [],
-        "opponentAttacks": 1
+        "opponentAttacks": 2
       },
       {
         "tag": "#YY9U2P90P",
@@ -69,7 +69,7 @@
         "townhallLevel": 15,
         "mapPosition": 16,
         "attacks": [],
-        "opponentAttacks": 0
+        "opponentAttacks": 1
       },
       {
         "tag": "#Y9LRU2C9",
@@ -141,7 +141,7 @@
         "townhallLevel": 16,
         "mapPosition": 11,
         "attacks": [],
-        "opponentAttacks": 0
+        "opponentAttacks": 1
       },
       {
         "tag": "#CQP0G0CJ",
@@ -203,7 +203,7 @@
         "townhallLevel": 15,
         "mapPosition": 13,
         "attacks": [],
-        "opponentAttacks": 0
+        "opponentAttacks": 1
       },
       {
         "tag": "#2UYQ00UCV",
@@ -219,7 +219,7 @@
         "townhallLevel": 19,
         "mapPosition": 3,
         "attacks": [],
-        "opponentAttacks": 0
+        "opponentAttacks": 1
       },
       {
         "tag": "#2J822Q20Q",
@@ -227,7 +227,7 @@
         "townhallLevel": 16,
         "mapPosition": 12,
         "attacks": [],
-        "opponentAttacks": 0
+        "opponentAttacks": 1
       },
       {
         "tag": "#2Y9CVVLU0",
@@ -283,9 +283,9 @@
     "name": "Pakistan",
     "clanLevel": 24,
     "badge": "https://api-assets.clashofclans.com/badges/200/5Avr9Bja7u_8PL-9CaVGovasIIq-EO6lWMgon2Olb9Y.png",
-    "stars": 48,
-    "destructionPercentage": 64,
-    "attacks": 17,
+    "stars": 62,
+    "destructionPercentage": 82.72,
+    "attacks": 23,
     "members": [
       {
         "tag": "#V2YY9Q0U",
