@@ -5,7 +5,8 @@
 //       POST /availability          { actor, target, out: true|false }                 (leaders, co-leaders)
 //       POST /availability/clear    { actor }                                          (leaders, co-leaders)
 //  3. War reminders by Web Push (see push.js and reminders.js):
-//       POST /push/subscribe        { tag, subscription }   a clan member's device signs up (a test push is sent)
+//       POST /push/subscribe        { tags, subscription }  a clan member's device signs up for up to MAX_TAGS of
+//                                                           their accounts (a test push is sent the first time)
 //       POST /push/unsubscribe      { endpoint }
 //     A second timer (REMINDER_CRON) checks the saved war and sends "battle day started" and
 //     "war ends soon, you still have attacks" once per war per player, plus "war ended, start the next
@@ -25,6 +26,7 @@ import { planReminders, planWarEnded } from './reminders.js';
 const EDIT_ROLES = new Set(['leader', 'coLeader']);
 const KEY = 'out';
 const SUB_PREFIX = 'sub:';
+export const MAX_TAGS = 5;
 const MAX_SUBS = 300;
 
 // ---------- Timer ----------
@@ -149,7 +151,9 @@ export async function listSubs(env) {
   let cursor;
   do {
     const page = await env.AVAIL.list({ prefix: SUB_PREFIX, cursor });
-    for (const k of page.keys) if (k.metadata?.endpoint) subs.push({ key: k.name, ...k.metadata });
+    for (const k of page.keys) {
+      if (k.metadata?.endpoint) subs.push({ key: k.name, ...k.metadata, tags: k.metadata.tags ?? [k.metadata.tag] });
+    }
     cursor = page.list_complete ? undefined : page.cursor;
   } while (cursor);
   return subs;
@@ -172,23 +176,34 @@ async function handlePush(request, env, url, headers, fetchImpl, now) {
       return json({ error: 'bad_request', message: 'That is not a push subscription this server can use.' }, 400, headers);
     }
     const { members = [] } = await siteJson(env, 'data/members.json', fetchImpl);
-    const me = members.find((m) => m.tag === normalizeTag(body.tag));
-    if (!me) return json({ error: 'not_allowed', message: 'Reminders are for clan members only.' }, 403, headers);
+    const asked = [...new Set((Array.isArray(body.tags) ? body.tags : [body.tag]).map(normalizeTag).filter(Boolean))];
+    if (!asked.length) return json({ error: 'bad_request', message: 'No player tag given.' }, 400, headers);
+    if (asked.length > MAX_TAGS) return json({ error: 'bad_request', message: `Up to ${MAX_TAGS} accounts per device.` }, 400, headers);
+    const accounts = asked.map((t) => members.find((m) => m.tag === t));
+    const missing = asked.filter((_, i) => !accounts[i]);
+    if (missing.length) {
+      return json({ error: 'not_allowed', message: `Reminders are for clan members only (${missing.join(', ')} is not in the clan).` }, 403, headers);
+    }
 
     const key = await subKey(sub.endpoint);
-    const meta = { endpoint: sub.endpoint, keys: { p256dh: sub.keys.p256dh, auth: sub.keys.auth }, tag: me.tag, at: now() };
+    const meta = { endpoint: sub.endpoint, keys: { p256dh: sub.keys.p256dh, auth: sub.keys.auth }, tags: accounts.map((m) => m.tag), at: now() };
     if (JSON.stringify(meta).length > 1000) return json({ error: 'bad_request', message: 'Subscription too large.' }, 400, headers);
     const existing = await listSubs(env);
-    if (existing.length >= MAX_SUBS && !existing.some((x) => x.key === key)) {
+    const known = existing.some((x) => x.key === key);
+    if (existing.length >= MAX_SUBS && !known) {
       return json({ error: 'full', message: 'Too many devices signed up.' }, 429, headers);
     }
 
-    // Send a test notification first: if the device can't receive it, don't keep the subscription.
-    const result = await sendPush(meta, {
-      title: 'War reminders are on', body: `Hi ${me.name}, you'll get a nudge when battle day starts and before the war ends.`,
-      url: env.SITE_URL, tag: 'welcome',
-    }, env, { fetchImpl });
-    if (result !== 'ok') return json({ error: 'push_failed', message: 'This device did not accept notifications.' }, 502, headers);
+    // First sign-up: send a test notification, and don't keep the subscription if the device can't receive it.
+    // Changing the accounts of a device that already works needs no new test.
+    if (!known) {
+      const names = accounts.map((m) => m.name).join(' and ');
+      const result = await sendPush(meta, {
+        title: 'War reminders are on', body: `Hi ${names}, you'll get a nudge when battle day starts and before the war ends.`,
+        url: env.SITE_URL, tag: 'welcome',
+      }, env, { fetchImpl });
+      if (result !== 'ok') return json({ error: 'push_failed', message: 'This device did not accept notifications.' }, 502, headers);
+    }
     await env.AVAIL.put(key, '', { metadata: meta });
     return json({ ok: true }, 200, headers);
   } catch (e) {
@@ -220,15 +235,23 @@ export async function sendReminders(env, fetchImpl = fetch, now = Date.now()) {
   if (!due.length) return counts;
 
   const byTag = new Map();
-  for (const s of await listSubs(env)) byTag.set(s.tag, [...(byTag.get(s.tag) ?? []), s]);
+  for (const s of await listSubs(env)) for (const t of s.tags) byTag.set(t, [...(byTag.get(t) ?? []), s]);
   counts.due = due.length;
+  const endedSentTo = new Set(); // one "war ended" notice per device, even with two leader accounts on it
   for (const r of due) {
     const devices = byTag.get(r.tag);
     if (!devices) continue; // not signed up (yet): nothing to mark, they may sign up later
     const page = r.kind === 'ended' ? '#past' : '#current';
     for (const d of devices) {
+      if (r.kind === 'ended') {
+        if (endedSentTo.has(d.key)) continue;
+        endedSentTo.add(d.key);
+      }
+      // A device that follows several accounts needs to know which one the reminder is for
+      const title = d.tags.length > 1 && r.name ? `${r.name}: ${r.title}` : r.title;
+      const tag = r.kind === 'ended' ? `${war.id}-ended` : `${war.id}-${r.kind}-${r.tag}`;
       try {
-        const res = await sendPush(d, { title: r.title, body: r.body, url: `${env.SITE_URL}/${page}`, tag: `${war.id}-${r.kind}` }, env, { fetchImpl });
+        const res = await sendPush(d, { title, body: r.body, url: `${env.SITE_URL}/${page}`, tag }, env, { fetchImpl });
         if (res === 'gone') { await env.AVAIL.delete(d.key); counts.gone++; } else counts.sent++;
       } catch {
         counts.failed++;

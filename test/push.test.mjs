@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { encryptPayload, vapidAuth, isPushEndpoint, fromB64url, b64url, publicKeyFromJwk } from '../worker/src/push.js';
-import { planReminders, planWarEnded } from '../worker/src/reminders.js';
+import { planReminders, planWarEnded, missedText } from '../worker/src/reminders.js';
 import { handleRequest, sendReminders } from '../worker/src/index.js';
 
 const subtle = crypto.subtle;
@@ -149,7 +149,7 @@ test('subscribe: clan member is stored and gets a test push they can decrypt', a
   assert.equal(res.headers.get('Access-Control-Allow-Origin'), 'https://darkangel-coc.github.io');
   const subs = [...t.store].filter(([k]) => k.startsWith('sub:'));
   assert.equal(subs.length, 1);
-  assert.equal(subs[0][1].metadata.tag, '#AAA');
+  assert.deepEqual(subs[0][1].metadata.tags, ['#AAA']);
   assert.equal(t.state.pushes.length, 1);
   assert.equal(t.state.pushes[0].headers['Content-Encoding'], 'aes128gcm');
   const msg = JSON.parse((await b.decrypt(t.state.pushes[0].body)).text);
@@ -225,7 +225,7 @@ test('war ended: leaders told once, with the result, only while it is the latest
   const r = planWarEnded({ war: w, latestId: 'W1', leaders: ['#LLL', '#MMM'], now: END + HOUR });
   assert.deepEqual(r.map((x) => x.tag), ['#LLL', '#MMM']);
   assert.equal(r[0].title, 'War vs Pakistan ended: Won 45–40');
-  assert.equal(r[0].body, 'Time to start the next war search.');
+  assert.equal(r[0].body, 'Everyone used all their attacks. Time to start the next war search.');
   assert.deepEqual(planWarEnded({ war: w, latestId: 'W1', leaders: ['#LLL'], sent: new Set(['ended:#LLL']), now: END + HOUR }), []);
   assert.deepEqual(planWarEnded({ war: w, latestId: 'W2', leaders: ['#LLL'], now: END + HOUR }), [], 'next war already started');
   assert.deepEqual(planWarEnded({ war: w, latestId: 'W1', leaders: ['#LLL'], now: END + 7 * HOUR }), [], 'too long ago');
@@ -266,4 +266,55 @@ test('timer: no war-ended notice once the next war has started', async () => {
   t.state.newer = [{ id: 'W2', state: 'preparation' }];
   assert.deepEqual(await sendReminders(t.env, t.fetchImpl, END + HOUR), { due: 0, sent: 0, gone: 0, failed: 0 });
   assert.equal(t.state.pushes.length, 0);
+});
+
+test('war ended: missed attacks listed, most missed first, long lists cut', () => {
+  const mem = (name, n) => ({ tag: `#${name}`, name, attacks: Array.from({ length: n }, () => ({ stars: 2 })) });
+  const w = { attacksPerMember: 2, clan: { members: [mem('Ann', 2), mem('Bob', 1), mem('Cat', 0), mem('Dan', 0)] } };
+  assert.equal(missedText(w), 'Missed: Cat (2), Dan (2), Bob (1).');
+  const many = { attacksPerMember: 2, clan: { members: Array.from({ length: 10 }, (_, i) => mem(`P${i}`, 1)) } };
+  assert.match(missedText(many), /^Missed: P0 \(1\), .*P7 \(1\) and 2 more\.$/);
+  const r = planWarEnded({ war: ended({ clan: { stars: 45, destructionPercentage: 90, members: w.clan.members } }), latestId: 'W1', leaders: ['#LLL'], now: END + HOUR });
+  assert.equal(r[0].body, 'Missed: Cat (2), Dan (2), Bob (1). Time to start the next war search.');
+});
+
+test('subscribe: one device can follow several of the player\'s accounts', async () => {
+  const t = await setup();
+  const b = await fakeBrowser();
+  assert.equal((await t.call('/push/subscribe', { tags: ['#AAA', 'bbb'], subscription: b.subscription })).status, 200);
+  const sub = [...t.store].find(([k]) => k.startsWith('sub:'))[1];
+  assert.deepEqual(sub.metadata.tags, ['#AAA', '#BBB']);
+  assert.match(JSON.parse((await b.decrypt(t.state.pushes[0].body)).text).body, /Alpha and Bravo/);
+  // changing the accounts later sends no second test push
+  assert.equal((await t.call('/push/subscribe', { tags: ['#BBB'], subscription: b.subscription })).status, 200);
+  assert.equal(t.state.pushes.length, 1);
+  assert.deepEqual([...t.store].find(([k]) => k.startsWith('sub:'))[1].metadata.tags, ['#BBB']);
+  // a tag that is not in the clan, or too many tags, is refused
+  assert.equal((await t.call('/push/subscribe', { tags: ['#AAA', '#ZZZ'], subscription: b.subscription })).status, 403);
+  assert.equal((await t.call('/push/subscribe', { tags: ['#AAA', '#BBB', '#LLL', '#CCC', '#DDD', '#EEE'], subscription: b.subscription })).status, 400);
+});
+
+test('timer: a device with two accounts gets one labelled reminder per account', async () => {
+  const t = await setup();
+  const b = await fakeBrowser();
+  await t.call('/push/subscribe', { tags: ['#AAA', '#BBB'], subscription: b.subscription });
+  t.state.pushes.length = 0;
+  const c = await sendReminders(t.env, t.fetchImpl, END - 2 * HOUR);
+  assert.equal(c.sent, 2);
+  const msgs = await Promise.all(t.state.pushes.map(async (p) => JSON.parse((await b.decrypt(p.body)).text)));
+  assert.deepEqual(msgs.map((x) => x.title.split(':')[0]).sort(), ['#AAA', '#BBB']); // war names in this fixture are the tags
+  assert.notEqual(msgs[0].tag, msgs[1].tag, 'separate notifications, one does not replace the other');
+});
+
+test('timer: old one-account subscriptions still get reminders', async () => {
+  const t = await setup();
+  const b = await fakeBrowser();
+  await t.call('/push/subscribe', { tag: '#AAA', subscription: b.subscription });
+  const [k, v] = [...t.store].find(([key]) => key.startsWith('sub:'));
+  const { tags, ...old } = v.metadata;
+  t.store.set(k, { value: '', metadata: { ...old, tag: '#AAA' } });
+  t.state.pushes.length = 0;
+  const c = await sendReminders(t.env, t.fetchImpl, END - 2 * HOUR);
+  assert.equal(c.sent, 1);
+  assert.doesNotMatch(JSON.parse((await b.decrypt(t.state.pushes[0].body)).text).title, /^#AAA:/);
 });

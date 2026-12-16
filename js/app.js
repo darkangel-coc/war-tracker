@@ -1,9 +1,9 @@
-import { CONFIG } from './config.js?v=0ca5fe41';
-import { hashPassphrase } from './hash.js?v=0ca5fe41';
-import { isClanMember, normalizeTag } from './gate.js?v=0ca5fe41';
-import { statsFromWars, sortStats, starsText, isEnded, warResult, warRecord, playerForm } from './stats.js?v=0ca5fe41';
-import { buildLineup, WINDOW, ROTATE_AFTER, SIZES, isOptedOut, heroRatio } from './lineup.js?v=0ca5fe41';
-import { joinInfo, membershipText, playerWars } from './players.js?v=0ca5fe41';
+import { CONFIG } from './config.js?v=94b15175';
+import { hashPassphrase } from './hash.js?v=94b15175';
+import { isClanMember, normalizeTag } from './gate.js?v=94b15175';
+import { statsFromWars, sortStats, starsText, isEnded, warResult, warRecord, playerForm } from './stats.js?v=94b15175';
+import { buildLineup, WINDOW, ROTATE_AFTER, SIZES, isOptedOut, heroRatio } from './lineup.js?v=94b15175';
+import { joinInfo, membershipText, playerWars } from './players.js?v=94b15175';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -639,6 +639,7 @@ function setupSession(members) {
   $('sign-out').addEventListener('click', async () => {
     await stopReminders().catch(() => {}); // reminders belong to the signed-in player
     localStorage.removeItem(STORE_KEY);
+    localStorage.removeItem(REMIND_KEY);
     location.replace(location.pathname); // back to the gate, without the tab in the address
   });
 }
@@ -669,6 +670,26 @@ async function stopReminders() {
   await sub.unsubscribe();
 }
 
+// Accounts this device gets reminders for: the signed-in one, plus any other accounts of the same player
+const REMIND_KEY = 'wt-remind-tags';
+const MAX_REMIND_TAGS = 5;
+function remindTags() {
+  const saved = JSON.parse(localStorage.getItem(REMIND_KEY) || '[]');
+  const me = localStorage.getItem(STORE_KEY);
+  return [...new Set([me, ...saved].filter(Boolean))];
+}
+
+async function sendRemindTags(sub, tags) {
+  const res = await fetch(`${CONFIG.availabilityUrl}/push/subscribe`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ tags, subscription: sub.toJSON() }),
+  });
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    throw new Error(data.message || `The server answered ${res.status}.`);
+  }
+}
+
 async function startReminders() {
   if (Notification.permission === 'denied') {
     throw new Error('Notifications are blocked for this site. Allow them in your phone or browser settings, then try again.');
@@ -676,18 +697,45 @@ async function startReminders() {
   if ((await Notification.requestPermission()) !== 'granted') throw new Error('Notifications were not allowed.');
   const reg = await navigator.serviceWorker.ready;
   const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: CONFIG.vapidPublicKey });
-  const res = await fetch(`${CONFIG.availabilityUrl}/push/subscribe`, {
-    method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ tag: localStorage.getItem(STORE_KEY), subscription: sub.toJSON() }),
-  });
-  if (!res.ok) {
+  try {
+    await sendRemindTags(sub, remindTags());
+  } catch (e) {
     await sub.unsubscribe().catch(() => {});
-    const data = await res.json().catch(() => ({}));
-    throw new Error(data.message || `The server answered ${res.status}.`);
+    throw e;
   }
 }
 
-async function setupReminders() {
+function renderRemindAccounts(members, on) {
+  const box = $('remind-accounts');
+  box.hidden = !on || $('remind-accounts-toggle').getAttribute('aria-expanded') !== 'true';
+  $('remind-accounts-wrap').hidden = !on;
+  const tags = remindTags();
+  $('remind-accounts-toggle').textContent = `Accounts (${tags.length})`;
+  const me = localStorage.getItem(STORE_KEY);
+  const nameOf = (t) => members.find((m) => m.tag === t)?.name ?? t;
+  $('remind-list').replaceChildren(...tags.map((t) => h('span', { class: 'chip' }, nameOf(t),
+    t === me ? h('span', { class: 'dim' }, ' (signed in)') : h('button', {
+      type: 'button', class: 'chip-x', 'aria-label': `Stop reminders for ${nameOf(t)}`,
+      on: { click: () => changeRemindTags(members, tags.filter((x) => x !== t)) },
+    }, '×'))));
+  $('remind-add').hidden = tags.length >= MAX_REMIND_TAGS;
+}
+
+async function changeRemindTags(members, tags) {
+  const before = remindTags();
+  localStorage.setItem(REMIND_KEY, JSON.stringify(tags.filter((t) => t !== localStorage.getItem(STORE_KEY))));
+  try {
+    const sub = await currentPushSub();
+    if (sub) await sendRemindTags(sub, remindTags());
+    remindersMsg('Saved.');
+  } catch (e) {
+    localStorage.setItem(REMIND_KEY, JSON.stringify(before.filter((t) => t !== localStorage.getItem(STORE_KEY))));
+    remindersMsg(String(e.message ?? e), true);
+  }
+  renderRemindAccounts(members, true);
+}
+
+async function setupReminders(members = []) {
   if (!CONFIG.vapidPublicKey || !CONFIG.availabilityUrl || CONFIG.gate !== 'tag' || !localStorage.getItem(STORE_KEY)) return;
   const button = $('reminders');
   const show = (label) => { button.textContent = label; $('reminders-wrap').hidden = false; };
@@ -702,6 +750,20 @@ async function setupReminders() {
   }
   let on = !!(await currentPushSub().catch(() => null));
   show(on ? 'War reminders on ✓ (turn off)' : 'Turn on war reminders');
+  renderRemindAccounts(members, on);
+  $('remind-accounts-toggle').addEventListener('click', () => {
+    const t = $('remind-accounts-toggle');
+    t.setAttribute('aria-expanded', String(t.getAttribute('aria-expanded') !== 'true'));
+    renderRemindAccounts(members, on);
+  });
+  $('remind-add').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const tag = normalizeTag($('remind-tag').value);
+    if (!tag) return remindersMsg('That does not look like a player tag.', true);
+    if (!members.some((m) => m.tag === tag)) return remindersMsg(`${tag} is not in the clan.`, true);
+    $('remind-tag').value = '';
+    changeRemindTags(members, [...remindTags(), tag]);
+  });
   button.addEventListener('click', async () => {
     button.disabled = true;
     remindersMsg(on ? 'Turning off…' : 'Turning on…');
@@ -713,6 +775,7 @@ async function setupReminders() {
     }
     button.textContent = on ? 'War reminders on ✓ (turn off)' : 'Turn on war reminders';
     button.disabled = false;
+    renderRemindAccounts(members, on);
   });
 }
 
@@ -750,7 +813,7 @@ async function main() {
     setupPast(wars);
     setupLineup(wars, members, roster);
     setupSession(members);
-    setupReminders();
+    setupReminders(members);
 
     view.stats = statsFromWars(wars);
     view.endedCount = wars.filter(isEnded).length;

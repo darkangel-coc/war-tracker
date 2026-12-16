@@ -29,14 +29,14 @@ export function planReminders({ war, sent = new Set(), out = new Set(), now = Da
 
     if (now >= start && now - start <= START_WINDOW && !sent.has(`start:${m.tag}`)) {
       due.push({
-        tag: m.tag, kind: 'start',
+        tag: m.tag, name: m.name, kind: 'start',
         title: 'Battle day has started',
         body: `You're in the war${vs}. ${plural(left, 'attack')} to use, about ${hoursLeft} hours left.`,
       });
     }
     if (end > now && end - now <= ENDING_WINDOW && !sent.has(`ending:${m.tag}`)) {
       due.push({
-        tag: m.tag, kind: 'ending',
+        tag: m.tag, name: m.name, kind: 'ending',
         title: `War ends in about ${plural(hoursLeft, 'hour')}`,
         body: `You still have ${plural(left, 'attack')}${vs}.`,
       });
@@ -58,13 +58,27 @@ function result(war) {
   return x === y ? 'Draw' : x > y ? 'Won' : 'Lost';
 }
 
+/** Who missed attacks, most missed first: "Missed: A (2), B (1)." Long lists are cut after MISSED_SHOWN names. */
+export const MISSED_SHOWN = 8;
+export function missedText(war) {
+  const per = war.attacksPerMember ?? 2;
+  const missed = (war.clan?.members ?? [])
+    .map((m) => ({ name: m.name, n: per - (m.attacks?.length ?? 0) }))
+    .filter((m) => m.n > 0)
+    .sort((a, b) => b.n - a.n || a.name.localeCompare(b.name));
+  if (!missed.length) return 'Everyone used all their attacks.';
+  const shown = missed.slice(0, MISSED_SHOWN).map((m) => `${m.name} (${m.n})`).join(', ');
+  const more = missed.length > MISSED_SHOWN ? ` and ${missed.length - MISSED_SHOWN} more` : '';
+  return `Missed: ${shown}${more}.`;
+}
+
 export function planWarEnded({ war, latestId, leaders = [], sent = new Set(), now = Date.now() }) {
   if (!war || war.state !== 'warEnded' || war.id !== latestId) return [];
   const end = Date.parse(war.endTime);
   if (!(now >= end && now - end <= ENDED_WINDOW)) return [];
   const vs = war.opponent?.name ? ` vs ${war.opponent.name}` : '';
   const title = `War${vs} ended: ${result(war)} ${war.clan?.stars ?? 0}–${war.opponent?.stars ?? 0}`;
-  const body = 'Time to start the next war search.';
+  const body = `${missedText(war)} Time to start the next war search.`;
   return leaders
     .filter((tag) => !sent.has(`ended:${tag}`))
     .map((tag) => ({ tag, kind: 'ended', title, body }));

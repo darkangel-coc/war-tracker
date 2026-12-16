@@ -16,8 +16,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Lilita+One&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/theme.css?v=0ca5fe41">
-  <link rel="stylesheet" href="css/style.css?v=0ca5fe41">
+  <link rel="stylesheet" href="css/theme.css?v=94b15175">
+  <link rel="stylesheet" href="css/style.css?v=94b15175">
 </head>
 <body>
   <div id="gate" hidden>
@@ -128,7 +128,15 @@
     </main>
 
     <footer>
-      <p class="session" id="session" hidden><span id="session-who"></span> · <span id="reminders-wrap" hidden><button type="button" class="linkbtn" id="reminders">Turn on war reminders</button> · </span><button type="button" class="linkbtn" id="sign-out">Sign out</button><span id="install-wrap" hidden> · <button type="button" class="linkbtn" id="install">Install app</button></span></p>
+      <p class="session" id="session" hidden><span id="session-who"></span> · <span id="reminders-wrap" hidden><button type="button" class="linkbtn" id="reminders">Turn on war reminders</button> · </span><span id="remind-accounts-wrap" hidden><button type="button" class="linkbtn" id="remind-accounts-toggle" aria-expanded="false" aria-controls="remind-accounts">Accounts</button> · </span><button type="button" class="linkbtn" id="sign-out">Sign out</button><span id="install-wrap" hidden> · <button type="button" class="linkbtn" id="install">Install app</button></span></p>
+      <div class="session remind-accounts" id="remind-accounts" hidden>
+        <p>Reminders on this device are for: <span id="remind-list"></span></p>
+        <form id="remind-add">
+          <label for="remind-tag">Got another account? Add its tag:</label>
+          <input id="remind-tag" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="#ABC123">
+          <button class="btn small" type="submit">Add</button>
+        </form>
+      </div>
       <p class="session" id="reminders-msg" role="status" hidden></p>
       <div id="ios-install" class="card ios-install" hidden>
         <p>To install on iPhone: tap <b>Share</b> <span aria-hidden="true">⎋</span> in Safari, then <b>Add to Home Screen</b>.</p>
@@ -143,7 +151,7 @@
   </div>
 
   <noscript><p style="padding:1rem">This page needs JavaScript.</p></noscript>
-  <script type="module" src="js/app.js?v=0ca5fe41"></script>
+  <script type="module" src="js/app.js?v=94b15175"></script>
   <!-- Cloudflare Web Analytics: anonymous visit counts, no cookies. The token is public by design. -->
   <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "67a08811f0ae4e17a23b162bc6018cb6"}'></script>
 </body>

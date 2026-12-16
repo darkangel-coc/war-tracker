@@ -44,8 +44,12 @@ app (iOS 16.4 or newer). The Worker sends, once per war per player:
 
 - **Battle day has started**, within the first 2 hours, if they still have attacks.
 - **War ends in about 3 hours**, if they still have attacks.
-- **War ended: Won/Lost X–Y. Time to start the next war search.**, to leaders and co-leaders only, within
-  6 hours of the end, and only if the next war hasn't started yet.
+- **War ended: Won/Lost X–Y. Missed: A (2), B (1). Time to start the next war search.**, to leaders and
+  co-leaders only (once per device), within 6 hours of the end, and only if the next war hasn't started yet.
+
+Each device gets reminders for the signed-in player. Players with more than one account can add up to 5 of
+their accounts under **Accounts** in the footer; each account then gets its own reminder, starting with its
+name. Signing out turns reminders off and forgets the extra accounts.
 
 Players marked out on the Lineup tab get none. The reminder timer runs at :25 each hour, after the :05 data
 fetch is live. Code: `worker/src/push.js` (Web Push encryption and VAPID), `worker/src/reminders.js` (rules),
