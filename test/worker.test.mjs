@@ -1,12 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { triggerWorkflow } from '../worker/src/index.js';
+import { triggerWorkflow, handleRequest, normalizeTag } from '../worker/src/index.js';
 
-const env = { GITHUB_REPO: 'darkangel-coc/war-tracker', WORKFLOW_FILE: 'fetch.yml', GITHUB_TOKEN: 'secret-token' };
+const baseEnv = {
+  GITHUB_REPO: 'darkangel-coc/war-tracker', WORKFLOW_FILE: 'fetch.yml', GITHUB_TOKEN: 'secret-token',
+  SITE_URL: 'https://site.test/war-tracker', ALLOWED_ORIGINS: 'https://darkangel-coc.github.io',
+};
 
+// ---------- timer ----------
 test('posts a workflow_dispatch for main with the token', async () => {
   let seen;
-  await triggerWorkflow(env, async (url, init) => { seen = { url, init }; return new Response(null, { status: 204 }); });
+  await triggerWorkflow(baseEnv, async (url, init) => { seen = { url, init }; return new Response(null, { status: 204 }); });
   assert.equal(seen.url, 'https://api.github.com/repos/darkangel-coc/war-tracker/actions/workflows/fetch.yml/dispatches');
   assert.equal(seen.init.method, 'POST');
   assert.equal(seen.init.headers.Authorization, 'Bearer secret-token');
@@ -15,7 +19,123 @@ test('posts a workflow_dispatch for main with the token', async () => {
 
 test('throws with the status when GitHub refuses', async () => {
   await assert.rejects(
-    triggerWorkflow(env, async () => new Response('Bad credentials', { status: 401 })),
+    triggerWorkflow(baseEnv, async () => new Response('Bad credentials', { status: 401 })),
     /401 Bad credentials/,
   );
+});
+
+// ---------- availability ----------
+const members = [
+  { tag: '#LEAD', name: 'Leader', role: 'leader' },
+  { tag: '#CL1', name: 'Co', role: 'coLeader' },
+  { tag: '#ELD', name: 'Elder', role: 'admin' },
+  { tag: '#MEM', name: 'Member', role: 'member' },
+];
+
+function setup({ war = 'W1', extraEnv = {} } = {}) {
+  const store = new Map();
+  const state = { war };
+  const env = {
+    ...baseEnv,
+    ...extraEnv,
+    AVAIL: {
+      get: async (k, type) => (store.has(k) ? (type === 'json' ? JSON.parse(store.get(k)) : store.get(k)) : null),
+      put: async (k, v) => { store.set(k, v); },
+    },
+  };
+  const site = async (url) => {
+    if (url.includes('data/index.json')) return Response.json({ wars: state.war ? [{ id: state.war }] : [] });
+    if (url.includes('data/members.json')) return Response.json({ members });
+    return new Response('nope', { status: 404 });
+  };
+  const call = async (method, path, body, origin = 'https://darkangel-coc.github.io') => {
+    const req = new Request(`https://worker.test${path}`, {
+      method, headers: { Origin: origin, 'Content-Type': 'application/json' },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    const res = await handleRequest(req, env, site, () => '2026-12-16T15:00:00.000Z');
+    return { status: res.status, headers: res.headers, body: res.status === 204 ? null : await res.json() };
+  };
+  return { call, state, store };
+}
+
+test('normalizeTag accepts sloppy input and rejects junk', () => {
+  assert.equal(normalizeTag(' co1 '), '#C01'); // letter O becomes zero, like the site gate
+  assert.equal(normalizeTag('#lead'), '#LEAD');
+  assert.equal(normalizeTag('<script>'), '');
+});
+
+test('anyone can read; the list starts empty', async () => {
+  const { call } = setup();
+  const r = await call('GET', '/availability');
+  assert.equal(r.status, 200);
+  assert.deepEqual(r.body, { out: [] });
+  assert.equal(r.headers.get('Access-Control-Allow-Origin'), 'https://darkangel-coc.github.io');
+});
+
+test('a co-leader can mark a member out and back in', async () => {
+  const { call } = setup();
+  let r = await call('POST', '/availability', { actor: '#LEAD', target: '#MEM', out: true });
+  assert.equal(r.status, 200);
+  assert.deepEqual(r.body.out, [{ tag: '#MEM', name: 'Member', by: '#LEAD', byName: 'Leader', at: '2026-12-16T15:00:00.000Z' }]);
+  r = await call('GET', '/availability');
+  assert.equal(r.body.out.length, 1);
+  r = await call('POST', '/availability', { actor: '#LEAD', target: '#MEM', out: false });
+  assert.deepEqual(r.body.out, []);
+});
+
+test('elders, members and unknown tags cannot change the list', async () => {
+  const { call } = setup();
+  for (const actor of ['#ELD', '#MEM', '#NOPE', '']) {
+    const r = await call('POST', '/availability', { actor, target: '#MEM', out: true });
+    assert.equal(r.status, 403, actor);
+  }
+});
+
+test('bad requests are refused', async () => {
+  const { call } = setup();
+  assert.equal((await call('POST', '/availability', { actor: '#LEAD', target: '#GONE', out: true })).status, 400);
+  assert.equal((await call('POST', '/availability', { actor: '#LEAD', target: '#MEM', out: 'yes' })).status, 400);
+  assert.equal((await call('DELETE', '/availability')).status, 405);
+  assert.equal((await call('GET', '/other')).status, 404);
+});
+
+test('marks stay across wars until someone ticks the player back in', async () => {
+  const { call, state } = setup({ war: 'W1' });
+  await call('POST', '/availability', { actor: '#LEAD', target: '#MEM', out: true });
+  state.war = 'W2';
+  state.war = 'W3';
+  assert.equal((await call('GET', '/availability')).body.out.length, 1);
+});
+
+test('players who left the clan drop off the list on the next change', async () => {
+  const { call, store } = setup();
+  store.set('out', JSON.stringify({ marks: { '#LEFT': { name: 'Gone', by: '#LEAD', byName: 'Leader', at: 'x' } } }));
+  const r = await call('POST', '/availability', { actor: '#LEAD', target: '#MEM', out: true });
+  assert.deepEqual(r.body.out.map((m) => m.tag), ['#MEM']);
+});
+
+test('clear empties the list, leaders only', async () => {
+  const { call } = setup();
+  await call('POST', '/availability', { actor: '#LEAD', target: '#MEM', out: true });
+  assert.equal((await call('POST', '/availability/clear', { actor: '#MEM' })).status, 403);
+  assert.deepEqual((await call('POST', '/availability/clear', { actor: '#CL1' })).body.out, []);
+});
+
+test('preflight answers allowed origins only', async () => {
+  const { call } = setup();
+  const ok = await call('OPTIONS', '/availability');
+  assert.equal(ok.status, 204);
+  assert.equal(ok.headers.get('Access-Control-Allow-Origin'), 'https://darkangel-coc.github.io');
+  const other = await call('OPTIONS', '/availability', null, 'https://evil.test');
+  assert.equal(other.headers.get('Access-Control-Allow-Origin'), null);
+});
+
+
+test('EXTRA_EDITORS lets a listed member edit, and only members', async () => {
+  const plain = setup();
+  assert.equal((await plain.call('POST', '/availability', { actor: '#ELD', target: '#MEM', out: true })).status, 403);
+  const withExtra = setup({ extraEnv: { EXTRA_EDITORS: 'eld, #NOTAMEMBER' } });
+  assert.equal((await withExtra.call('POST', '/availability', { actor: '#ELD', target: '#MEM', out: true })).status, 200);
+  assert.equal((await withExtra.call('POST', '/availability', { actor: '#NOTAMEMBER', target: '#MEM', out: true })).status, 403);
 });

@@ -1,8 +1,8 @@
-import { CONFIG } from './config.js?v=642d438b';
-import { hashPassphrase } from './hash.js?v=642d438b';
-import { isClanMember, normalizeTag } from './gate.js?v=642d438b';
-import { statsFromWars, sortStats, starsText, isEnded, warResult, warRecord, playerForm } from './stats.js?v=642d438b';
-import { buildLineup, WINDOW } from './lineup.js?v=642d438b';
+import { CONFIG } from './config.js?v=6abf404a';
+import { hashPassphrase } from './hash.js?v=6abf404a';
+import { isClanMember, normalizeTag } from './gate.js?v=6abf404a';
+import { statsFromWars, sortStats, starsText, isEnded, warResult, warRecord, playerForm } from './stats.js?v=6abf404a';
+import { buildLineup, WINDOW } from './lineup.js?v=6abf404a';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -227,21 +227,56 @@ function renderPlayers() {
 }
 
 // ---------- Lineup view ----------
-const OUT_KEY = 'wt-out';
-const lineupView = { wars: [], members: [], teamSize: 25, out: new Set() };
+// The "out" list is shared through the Worker (CONFIG.availabilityUrl), so every leader sees the same marks.
+// Anyone can read it. Leaders and co-leaders (by the tag entered at the gate) can change it; the Worker
+// checks this too. Marks stay until someone ticks the player back in.
+const EDIT_ROLES = new Set(['leader', 'coLeader']);
+const lineupView = { wars: [], members: [], teamSize: 25, out: new Map(), canEdit: false, myTag: '', busy: false, error: '' };
 
-function loadOut() {
-  try { return new Set(JSON.parse(localStorage.getItem(OUT_KEY) ?? '[]')); } catch { return new Set(); }
+async function availabilityApi(path, body) {
+  const res = await fetch(CONFIG.availabilityUrl + path, body
+    ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }
+    : { cache: 'no-store' });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.message || `The server answered ${res.status}.`);
+  return data;
 }
-function setOut(tag, isOut) {
-  if (isOut) lineupView.out.add(tag); else lineupView.out.delete(tag);
-  localStorage.setItem(OUT_KEY, JSON.stringify([...lineupView.out]));
+
+function applyOut(list) {
+  lineupView.out = new Map((list ?? []).map((o) => [o.tag, o]));
+}
+
+async function loadSharedOut() {
+  if (!CONFIG.availabilityUrl) return;
+  try {
+    applyOut((await availabilityApi('/availability')).out);
+    lineupView.error = '';
+  } catch (e) {
+    lineupView.error = `Could not load the shared out list. ${e.message}`;
+  }
   renderLineup();
 }
+
+async function changeOut(path, body) {
+  if (!lineupView.canEdit || lineupView.busy) return;
+  lineupView.busy = true;
+  renderLineup();
+  try {
+    applyOut((await availabilityApi(path, { actor: lineupView.myTag, ...body })).out);
+    lineupView.error = '';
+  } catch (e) {
+    lineupView.error = `Not saved: ${e.message}`;
+  }
+  lineupView.busy = false;
+  renderLineup();
+}
+
+const setOut = (tag, isOut) => changeOut('/availability', { target: tag, out: isOut });
 
 function outBox(p, label) {
   return h('input', {
     type: 'checkbox', checked: lineupView.out.has(p.tag), 'aria-label': `${label} ${p.name}`,
+    disabled: !lineupView.canEdit || lineupView.busy,
     on: { change: (e) => setOut(p.tag, e.target.checked) },
   });
 }
@@ -263,10 +298,8 @@ function lineupTable(rows, { withPosition = false, outLabel = 'Out', outHead = '
 }
 
 function renderLineup() {
-  const tags = new Set(lineupView.members.map((m) => m.tag));
-  for (const t of [...lineupView.out]) if (!tags.has(t)) lineupView.out.delete(t); // left the clan
   const available = lineupView.members.filter((m) => !lineupView.out.has(m.tag));
-  const away = lineupView.members.filter((m) => lineupView.out.has(m.tag));
+  const away = lineupView.members.filter((m) => lineupView.out.has(m.tag)); // leavers drop off automatically
 
   const { lineup, bench, windowWars } = buildLineup({
     members: available, wars: lineupView.wars, teamSize: lineupView.teamSize,
@@ -284,23 +317,50 @@ function renderLineup() {
   $('bench-table').parentElement.hidden = !bench.length;
   $('bench-table').replaceChildren(...lineupTable(bench));
 
-  // Marked out: shown in their own list, with a "back in" box
+  // Marked out: their own list, with who marked them and a "back in" box
   $('out-section').hidden = !away.length;
+  $('out-clear').hidden = !lineupView.canEdit;
+  $('out-clear').disabled = lineupView.busy;
   $('out-table').replaceChildren(
-    h('thead', {}, h('tr', {}, h('th', { class: 'sticky-col' }, 'Player'), h('th', { class: 'num hide-sm' }, 'TH'), h('th', { class: 'num' }, 'Back in'))),
-    h('tbody', {}, away.map((m) => h('tr', {},
-      h('td', { class: 'sticky-col' }, m.name),
-      h('td', { class: 'num hide-sm' }, `TH${m.townHallLevel ?? '?'}`),
-      h('td', { class: 'num' }, h('input', {
-        type: 'checkbox', checked: true, 'aria-label': `Back in: ${m.name}`,
-        on: { change: () => setOut(m.tag, false) },
-      }))))));
+    h('thead', {}, h('tr', {},
+      h('th', { class: 'sticky-col' }, 'Player'),
+      h('th', { class: 'num' }, 'Back in'),
+      h('th', {}, 'Marked by'))),
+    h('tbody', {}, away.map((m) => {
+      const o = lineupView.out.get(m.tag);
+      return h('tr', {},
+        h('td', { class: 'sticky-col' }, m.name),
+        h('td', { class: 'num' }, h('input', {
+          type: 'checkbox', checked: true, 'aria-label': `Back in: ${m.name}`,
+          disabled: !lineupView.canEdit || lineupView.busy,
+          on: { change: () => setOut(m.tag, false) },
+        })),
+        h('td', { class: 'dim' }, `${o?.byName ?? '?'}${o?.at ? `, ${fmtShort(o.at)}` : ''}`));
+    })));
+
+  const help = $('out-help');
+  if (lineupView.error) {
+    help.className = 'out-help error';
+    help.textContent = lineupView.error;
+  } else {
+    help.className = 'muted out-help';
+    help.textContent = !CONFIG.availabilityUrl
+      ? 'The shared out list is not set up yet.'
+      : lineupView.canEdit
+        ? (lineupView.busy ? 'Saving…' : "Tick Out for anyone who can't play (for example from a survey in chat). Everyone sees the same list, and a mark stays until someone ticks the player back in.")
+        : 'This is the shared out list. Only leaders and co-leaders can change it.';
+  }
 }
 
 function setupLineup(wars, members) {
   lineupView.wars = wars;
   lineupView.members = members;
-  lineupView.out = loadOut();
+  lineupView.myTag = CONFIG.gate === 'tag' ? (localStorage.getItem(STORE_KEY) ?? '') : '';
+  const me = members.find((m) => m.tag === lineupView.myTag);
+  lineupView.canEdit = !!CONFIG.availabilityUrl && !!me
+    && (EDIT_ROLES.has(me.role) || (CONFIG.extraEditors ?? []).includes(me.tag));
+  localStorage.removeItem('wt-out'); // the old per-device list is no longer used
+
   const sizes = Array.from({ length: 10 }, (_, i) => (i + 1) * 5);
   const latest = wars[0]?.teamSize;
   if (latest && !sizes.includes(latest)) sizes.push(latest);
@@ -311,11 +371,12 @@ function setupLineup(wars, members) {
   }
   select.addEventListener('change', () => { lineupView.teamSize = Number(select.value); renderLineup(); });
   $('out-clear').addEventListener('click', () => {
-    lineupView.out.clear();
-    localStorage.removeItem(OUT_KEY);
-    renderLineup();
+    if (confirm('Clear the whole out list for everyone?')) changeOut('/availability/clear', {});
   });
+  // Pick up other leaders' changes whenever the Lineup tab is opened
+  addEventListener('hashchange', () => { if (location.hash === '#lineup') loadSharedOut(); });
   renderLineup();
+  loadSharedOut();
 }
 
 // ---------- Tabs ----------

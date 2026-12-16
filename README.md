@@ -21,6 +21,16 @@ The API only exposes the current war, so history exists only from the first save
 
 There is no server and no build step.
 
+## Shared "out" list
+
+On the Lineup tab, leaders and co-leaders tick **Out** for players who can't play. The list is shared: the
+Worker in `worker/` keeps it in Cloudflare KV (`AVAIL`), so everyone sees the same marks. A mark stays until
+someone ticks the player back in. Players who leave the clan drop off the list by themselves.
+
+Who can edit: whoever entered a leader or co-leader tag at the gate, plus any tags in `EXTRA_EDITORS`
+(`worker/wrangler.toml`, mirrored in `extraEditors` in `js/config.js`). This is a lax check, since tags are
+public. A real check through the in-game API token can be added later where `authorize` is in the Worker.
+
 ## Data
 
 - `data/wars/<start-time>.json` one file per war

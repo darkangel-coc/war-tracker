@@ -1,6 +1,6 @@
-# Cloudflare Worker: a reliable timer that presses "Run workflow" on the fetch workflow.
-# GitHub's own schedule stays as a backup. The workflow skips a run if a fetch already ran in the
-# last 20 minutes, so both timers firing costs no extra API calls.
+# Cloudflare Worker for the war tracker.
+#  - Timer: presses "Run workflow" on the fetch workflow every hour (GitHub's own schedule is a backup).
+#  - Shared "out" list for the Lineup tab, stored in Workers KV (see src/index.js).
 #
 # Deploy (from this folder):   npx wrangler deploy
 # Set the token once:          npx wrangler secret put GITHUB_TOKEN
@@ -8,13 +8,23 @@ name = "war-tracker-timer"
 main = "src/index.js"
 compatibility_date = "2026-12-01"
 
-# No public URL: this Worker only runs on its timer.
-workers_dev = false
+# Public URL (https://war-tracker-timer.<subdomain>.workers.dev) for the out-list API.
+workers_dev = true
+preview_urls = false
 
 [triggers]
 # Hourly at :05. GitHub's backup schedule is at :35, half an hour later.
 crons = ["5 * * * *"]
 
+[[kv_namespaces]]
+binding = "AVAIL"
+id = "35227dbf4b77426fbd3010e0ee6fcc57"
+
 [vars]
 GITHUB_REPO = "darkangel-coc/war-tracker"
 WORKFLOW_FILE = "fetch.yml"
+SITE_URL = "https://darkangel-coc.github.io/war-tracker"
+# Pages allowed to call the out-list API (the live site, and a local preview).
+ALLOWED_ORIGINS = "https://darkangel-coc.github.io,http://localhost:8000"
+# Extra tags allowed to edit the out list besides leaders and co-leaders (comma separated), e.g. the site owner.
+EXTRA_EDITORS = ""
