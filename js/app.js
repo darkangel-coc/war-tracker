@@ -1,9 +1,9 @@
-import { CONFIG } from './config.js?v=3f9e93ce';
-import { hashPassphrase } from './hash.js?v=3f9e93ce';
-import { isClanMember, normalizeTag } from './gate.js?v=3f9e93ce';
-import { statsFromWars, sortStats, starsText, isEnded, warResult, warRecord, playerForm } from './stats.js?v=3f9e93ce';
-import { buildLineup, WINDOW, ROTATE_AFTER, isOptedOut, heroRatio } from './lineup.js?v=3f9e93ce';
-import { joinInfo, membershipText, playerWars } from './players.js?v=3f9e93ce';
+import { CONFIG } from './config.js?v=b94a9a52';
+import { hashPassphrase } from './hash.js?v=b94a9a52';
+import { isClanMember, normalizeTag } from './gate.js?v=b94a9a52';
+import { statsFromWars, sortStats, starsText, isEnded, warResult, warRecord, playerForm } from './stats.js?v=b94a9a52';
+import { buildLineup, WINDOW, ROTATE_AFTER, SIZES, isOptedOut, heroRatio } from './lineup.js?v=b94a9a52';
+import { joinInfo, membershipText, playerWars } from './players.js?v=b94a9a52';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -411,10 +411,19 @@ function renderLineup() {
   const available = lineupView.members.filter((m) => !isAway(m));
   const away = lineupView.members.filter(isAway);
 
-  const { lineup, bench, windowWars, rotated } = buildLineup({
+  const build = () => buildLineup({
     members: available, wars: lineupView.wars, teamSize: lineupView.teamSize, roster: lineupView.roster,
     rotateAfter: lineupView.rotate ? ROTATE_AFTER : 0,
   });
+  let result = build();
+  // Follow the suggested war size until someone picks a size by hand
+  if (!lineupView.sizeManual && available.length && result.suggestedSize !== lineupView.teamSize) {
+    lineupView.teamSize = result.suggestedSize;
+    $('lineup-size').value = String(result.suggestedSize);
+    result = build();
+  }
+  const { lineup, bench, windowWars, rotated, ready, suggestedSize } = result;
+  renderSizeHint(ready, suggestedSize, away.length);
   const basis = windowWars
     ? `based on the last ${windowWars} finished war${windowWars === 1 ? '' : 's'} (up to ${WINDOW})`
     : 'ranked by town hall and hero levels only, since no wars have finished yet';
@@ -466,6 +475,22 @@ function renderLineup() {
   }
 }
 
+function renderSizeHint(ready, suggested, awayCount) {
+  const box = $('size-hint');
+  if (!lineupView.members.length) { box.hidden = true; return; }
+  box.hidden = false;
+  const why = `${ready} member${ready === 1 ? ' is' : 's are'} reliable or active`
+    + ` (not counting shaky or inactive players${awayCount ? `, or the ${awayCount} out` : ''}).`;
+  const parts = [h('b', {}, `Suggested war size: ${suggested} vs ${suggested}. `), why];
+  if (lineupView.teamSize !== suggested) {
+    parts.push(' ', h('button', { class: 'btn small', type: 'button', on: { click: () => {
+      lineupView.sizeManual = false;
+      renderLineup();
+    } } }, `Use ${suggested}`));
+  }
+  box.replaceChildren(...parts);
+}
+
 function setupLineup(wars, members, roster) {
   lineupView.wars = wars;
   lineupView.members = members;
@@ -476,7 +501,7 @@ function setupLineup(wars, members, roster) {
     && (EDIT_ROLES.has(me.role) || (CONFIG.extraEditors ?? []).includes(me.tag));
   localStorage.removeItem('wt-out'); // the old per-device list is no longer used
 
-  const sizes = Array.from({ length: 10 }, (_, i) => (i + 1) * 5);
+  const sizes = [...SIZES];
   const latest = wars[0]?.teamSize;
   if (latest && !sizes.includes(latest)) sizes.push(latest);
   lineupView.teamSize = latest ?? 25;
@@ -491,7 +516,7 @@ function setupLineup(wars, members, roster) {
   for (const n of sizes.sort((a, b) => a - b)) {
     select.append(h('option', { value: n, selected: n === lineupView.teamSize }, `${n} vs ${n}`));
   }
-  select.addEventListener('change', () => { lineupView.teamSize = Number(select.value); renderLineup(); });
+  select.addEventListener('change', () => { lineupView.teamSize = Number(select.value); lineupView.sizeManual = true; renderLineup(); });
   $('out-clear').addEventListener('click', () => {
     if (confirm('Clear the whole out list for everyone?')) changeOut('/availability/clear', {});
   });

@@ -195,3 +195,23 @@ test('rotation never brings in a shaky or inactive player', () => {
   assert.equal(r.lineup[0].name, 'A');
   assert.equal(r.rotated, 0);
 });
+
+// ---- war size ----
+test('suggestSize picks the largest size the ready players fill', async () => {
+  const { suggestSize } = await import('../js/lineup.js');
+  assert.equal(suggestSize(27), 25);
+  assert.equal(suggestSize(30), 30);
+  assert.equal(suggestSize(3), 5);
+  assert.equal(suggestSize(60), 50);
+});
+
+test('ready count leaves out shaky and inactive players', () => {
+  const wars = [
+    war('2', [['#A', 'A', 2], ['#S', 'S', 0]]),
+    war('1', [['#A', 'A', 2], ['#S', 'S', 0]]),
+  ];
+  const members = [member('#A', 'A', 15), member('#S', 'S', 15), member('#N', 'N', 15)];
+  const r = buildLineup({ members, wars, teamSize: 5 });
+  assert.equal(r.ready, 2); // A reliable, N new; S shaky
+  assert.equal(r.suggestedSize, 5);
+});

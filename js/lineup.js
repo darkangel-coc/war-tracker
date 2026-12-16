@@ -19,11 +19,13 @@
 //  3b. Rotation (casual daily wars): a picked player who played the last ROTATE_AFTER+ wars in a row rests,
 //     if a reliable/fine/new player is waiting on the bench. Longest streak rests first; ties rest the
 //     weaker player first, so the war stays as strong as possible.
+//  3c. War size: the suggested size is the largest standard size (SIZES) that the "ready" players fill.
+//     Ready = reliable, fine, or new/returning and active (shaky and inactive players are not counted).
 //  4. The picked players are listed strongest first, which is the suggested map order.
 //  5. Everyone else is "next in line", in the same order.
 
-import { statsFromWars, isEnded } from './stats.js?v=3f9e93ce';
-import { joinInfo, fmtDay } from './players.js?v=3f9e93ce';
+import { statsFromWars, isEnded } from './stats.js?v=b94a9a52';
+import { joinInfo, fmtDay } from './players.js?v=b94a9a52';
 
 export const WINDOW = 8;
 export const RELIABLE_AT = 0.8;
@@ -31,6 +33,13 @@ export const FINE_AT = 0.5;
 const TIER = { reliable: 0, fine: 1, limited: 1, new: 1, absent: 1, shaky: 2, inactive: 3 };
 const LITTLE_HISTORY = new Set(['new', 'absent', 'limited']);
 export const ROTATE_AFTER = 3;
+export const SIZES = [5, 10, 15, 20, 25, 30, 35, 40, 45, 50];
+
+/** Largest war size the ready players can fill; never below the smallest size. */
+export function suggestSize(ready, sizes = SIZES) {
+  const sorted = [...sizes].sort((a, b) => a - b);
+  return sorted.filter((n) => n <= ready).pop() ?? sorted[0];
+}
 export const NEUTRAL_HIT = 2;
 /** Weight of a hit by target town hall minus own town hall. */
 export function hitWeight(diff) {
@@ -212,5 +221,6 @@ export function buildLineup({ members, wars, teamSize, window = WINDOW, roster =
 
   const lineup = picks.sort(byStrength).map((p, i) => ({ ...p, position: i + 1, reason: explain(p, recent.length, true) }));
   const bench = [...rested, ...rest].map((p) => ({ ...p, reason: explain(p, recent.length, false) }));
-  return { lineup, bench, windowWars: recent.length, teamSize: size, rotated: rested.length };
+  const ready = players.filter((p) => p.tier <= 1).length;
+  return { lineup, bench, windowWars: recent.length, teamSize: size, rotated: rested.length, ready, suggestedSize: suggestSize(ready) };
 }
