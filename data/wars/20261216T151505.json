@@ -1,6 +1,6 @@
 {
   "id": "20261216T151505",
-  "state": "preparation",
+  "state": "inWar",
   "teamSize": 25,
   "attacksPerMember": 2,
   "preparationStartTime": "2026-12-15T16:15:05Z",
@@ -10,9 +10,9 @@
     "tag": "#2J9R2R2PP",
     "name": "*Dark Angel 2™",
     "clanLevel": 22,
-    "stars": 0,
-    "destructionPercentage": 0,
-    "attacks": 0,
+    "stars": 17,
+    "destructionPercentage": 23.48,
+    "attacks": 6,
     "members": [
       {
         "tag": "#2UYY8JYPP",
@@ -27,16 +27,24 @@
         "name": "BozxMapagMahaL",
         "townhallLevel": 13,
         "mapPosition": 22,
-        "attacks": [],
-        "opponentAttacks": 0
+        "attacks": [
+          {
+            "defenderTag": "#Q0YRJCGGL",
+            "stars": 3,
+            "destructionPercentage": 100,
+            "order": 7,
+            "duration": 166
+          }
+        ],
+        "opponentAttacks": 1
       },
       {
         "tag": "#2Q0LVCYV0",
         "name": "leafar",
-        "townhallLevel": 13,
+        "townhallLevel": 14,
         "mapPosition": 21,
         "attacks": [],
-        "opponentAttacks": 0
+        "opponentAttacks": 1
       },
       {
         "tag": "#QCYJJYLUJ",
@@ -100,7 +108,7 @@
         "townhallLevel": 13,
         "mapPosition": 25,
         "attacks": [],
-        "opponentAttacks": 0
+        "opponentAttacks": 1
       },
       {
         "tag": "#R0YG008YV",
@@ -131,7 +139,15 @@
         "name": "kidflash⚡️",
         "townhallLevel": 17,
         "mapPosition": 10,
-        "attacks": [],
+        "attacks": [
+          {
+            "defenderTag": "#LJPRRV2GY",
+            "stars": 3,
+            "destructionPercentage": 100,
+            "order": 8,
+            "duration": 137
+          }
+        ],
         "opponentAttacks": 0
       },
       {
@@ -147,7 +163,22 @@
         "name": "wayne",
         "townhallLevel": 19,
         "mapPosition": 1,
-        "attacks": [],
+        "attacks": [
+          {
+            "defenderTag": "#8UJ9P0PJY",
+            "stars": 3,
+            "destructionPercentage": 100,
+            "order": 9,
+            "duration": 105
+          },
+          {
+            "defenderTag": "#Y828PP2LQ",
+            "stars": 3,
+            "destructionPercentage": 100,
+            "order": 10,
+            "duration": 179
+          }
+        ],
         "opponentAttacks": 0
       },
       {
@@ -164,7 +195,7 @@
         "townhallLevel": 15,
         "mapPosition": 14,
         "attacks": [],
-        "opponentAttacks": 0
+        "opponentAttacks": 1
       },
       {
         "tag": "#PCYCVCCUU",
@@ -195,8 +226,23 @@
         "name": "Chariray13",
         "townhallLevel": 15,
         "mapPosition": 15,
-        "attacks": [],
-        "opponentAttacks": 0
+        "attacks": [
+          {
+            "defenderTag": "#QP0RJVRYR",
+            "stars": 3,
+            "destructionPercentage": 100,
+            "order": 2,
+            "duration": 140
+          },
+          {
+            "defenderTag": "#QRU2GUPGR",
+            "stars": 2,
+            "destructionPercentage": 87,
+            "order": 6,
+            "duration": 146
+          }
+        ],
+        "opponentAttacks": 1
       },
       {
         "tag": "#R0QPU98CL",
@@ -204,7 +250,7 @@
         "townhallLevel": 13,
         "mapPosition": 24,
         "attacks": [],
-        "opponentAttacks": 0
+        "opponentAttacks": 1
       },
       {
         "tag": "#GCVG0JPLL",
@@ -220,9 +266,9 @@
     "tag": "#2P0RJRU9J",
     "name": "Pakistan",
     "clanLevel": 24,
-    "stars": 0,
-    "destructionPercentage": 0,
-    "attacks": 0,
+    "stars": 16,
+    "destructionPercentage": 22.8,
+    "attacks": 6,
     "members": [
       {
         "tag": "#V2YY9Q0U",
@@ -257,7 +303,7 @@
       {
         "tag": "#8C8Y0UY9U",
         "name": "Monkey D LuffY",
-        "townhallLevel": 17,
+        "townhallLevel": 18,
         "mapPosition": 8
       },
       {
@@ -329,7 +375,7 @@
       {
         "tag": "#GLVLLJ0P",
         "name": "Xander",
-        "townhallLevel": 18,
+        "townhallLevel": 19,
         "mapPosition": 6
       },
       {
