@@ -13,6 +13,8 @@ h1, h2 {
   text-shadow: 0 2px 0 var(--bg-edge), 2px 0 0 var(--bg-edge), -2px 0 0 var(--bg-edge), 0 -1px 0 var(--bg-edge), 0 4px 8px rgba(0,0,0,.35);
 }
 h1 { font-size: 1.9rem; } h2 { font-size: 1.5rem; }
+h3 { font-family: var(--font-display); font-weight: normal; font-size: 1.2rem; margin: 1.5rem 0 .6rem; color: #fff; text-shadow: 0 2px 0 var(--bg-edge); }
+html { -webkit-text-size-adjust: 100%; }
 .accent { color: var(--gold); }
 .muted { color: var(--muted); margin: .25rem 0; }
 .error { color: var(--bad); margin: .5rem 0 0; font-weight: 600; }
@@ -84,9 +86,15 @@ th {
   font-family: var(--font-display); font-weight: normal; color: var(--table-head-ink);
   background: var(--table-head-bg); border-bottom: 2px solid var(--table-edge); position: sticky; top: 0;
 }
+th.sticky-col, td.sticky-col { position: sticky; left: 0; z-index: 1; background: inherit; }
+th.sticky-col { background: var(--table-head-bg); z-index: 2; }
+td.sticky-col { box-shadow: 1px 0 0 rgba(0,0,0,.25); }
+td.why, th.why-col { white-space: normal; min-width: 15rem; }
+td.why { color: var(--table-muted); font-size: .92rem; }
 th.sortable { cursor: pointer; user-select: none; }
 th.sortable:hover { text-decoration: underline; }
-tbody tr:nth-child(even) { background: var(--table-stripe); }
+tbody tr { background: var(--table-bg); }
+tbody tr:nth-child(even) { background: var(--table-bg-alt); }
 tbody tr + tr td { border-top: 1px solid rgba(255, 255, 255, .04); }
 td.num, th.num { text-align: right; }
 .stars { color: var(--table-star); letter-spacing: .08em; }
@@ -106,4 +114,39 @@ footer { margin-top: auto; }
 footer { background: #000; color: var(--muted); font-size: .8rem; border-top: 3px solid var(--gold-deep); }
 footer > p { max-width: 1000px; margin: 0 auto; padding: 1.5rem 1rem 2.5rem; }
 
-@media (max-width: 520px) { h1 { font-size: 1.45rem; } th, td { padding: .45rem .5rem; } }
+details.how { margin-top: 1.25rem; padding: .75rem 1rem; background: var(--table-bg); border: 2px solid var(--table-edge); border-radius: var(--radius); }
+details.how summary { cursor: pointer; font-family: var(--font-display); color: var(--table-head-ink); }
+details.how ol { padding-left: 1.2rem; margin: .6rem 0; }
+details.how li { margin: .35rem 0; }
+details.how .muted { margin-bottom: 0; }
+
+/* ---------- Phones ---------- */
+@media (max-width: 640px) {
+  h1 { font-size: 1.4rem; } h2 { font-size: 1.25rem; }
+  .top > div { padding: .9rem 1rem .75rem; }
+
+  /* Tabs: share the width, stay reachable while scrolling */
+  .tabs { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: .6rem .75rem; gap: .4rem; overflow: visible; }
+  .tab { flex: 1 1 0; min-width: 0; font-size: .92rem; padding: .55rem .25rem; text-align: center; }
+
+  main { padding: .5rem .75rem 1.5rem; }
+  .section-head { flex-direction: column; align-items: stretch; gap: .5rem; }
+  .section-head select { width: 100%; }
+
+  /* Summary cards: two per row, tighter */
+  .summary { grid-template-columns: 1fr 1fr; gap: .6rem; }
+  .stat { padding: .6rem .75rem; }
+  .stat .value { font-size: 1.3rem; }
+  .stat .sub { font-size: .8rem; }
+
+  /* Tables: less padding, fewer columns, name column stays put while scrolling sideways */
+  table { min-width: 0; }
+  th, td { padding: .5rem .5rem; font-size: .92rem; }
+  .hide-sm { display: none; }
+  td.why, th.why-col { min-width: 10rem; }
+  td.why { font-size: .85rem; }
+  .atk-pct { display: block; font-size: .82rem; }
+  .bar { display: none; }
+  .gate-card { padding: 1.25rem; }
+  footer > p { padding: 1.25rem .75rem 2rem; }
+}

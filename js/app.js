@@ -2,6 +2,7 @@ import { CONFIG } from './config.js';
 import { hashPassphrase } from './hash.js';
 import { isClanMember, normalizeTag } from './gate.js';
 import { statsFromWars, sortStats, starsText, isEnded } from './stats.js';
+import { buildLineup, WINDOW } from './lineup.js';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -21,6 +22,7 @@ function h(tag, props = {}, ...children) {
 
 const pct = (n) => `${Math.round(n)}%`;
 const fmtDate = (iso) => (iso ? new Date(iso).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : '—');
+const fmtShort = (iso) => (iso ? new Date(iso).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '—');
 const STATE_LABEL = { preparation: 'Preparation', inWar: 'Battle day', warEnded: 'Ended' };
 
 // ---------- Soft gate (player tag or shared passphrase) ----------
@@ -128,7 +130,7 @@ function renderWar(war, p) {
     stat('Us', `${war.clan.stars} ★`, `${pct(war.clan.destructionPercentage)} destruction`),
     stat('Them', `${war.opponent.stars} ★`, `${pct(war.opponent.destructionPercentage)} destruction`),
     stat('Attacks used', `${used} / ${avail}`, ended ? (avail - used ? `${avail - used} unused` : 'everyone used all attacks') : 'war not finished'),
-    stat(ended ? 'Ended' : 'Ends', fmtDate(war.endTime), `${war.teamSize} vs ${war.teamSize}`),
+    stat(ended ? 'Ended' : 'Ends', fmtShort(war.endTime), `${war.teamSize} vs ${war.teamSize}`),
   );
 
   const oppPos = new Map(war.opponent.members.map((m) => [m.tag, m.mapPosition]));
@@ -139,34 +141,34 @@ function renderWar(war, p) {
       const a = attacks[i];
       if (!a) return h('td', { class: ended ? 'missed' : 'dim' }, ended ? 'not used' : 'waiting');
       return h('td', {},
-        h('span', { class: 'stars' }, starsText(a.stars)), ` ${pct(a.destructionPercentage)} `,
-        h('span', { class: 'dim' }, `on #${oppPos.get(a.defenderTag) ?? '?'}`));
+        h('span', { class: 'stars' }, starsText(a.stars)), ' ', h('span', { class: 'atk-pct' }, pct(a.destructionPercentage)), ' ',
+        h('span', { class: 'dim hide-sm' }, `on #${oppPos.get(a.defenderTag) ?? '?'}`));
     });
     return h('tr', {},
-      h('td', { class: 'num dim' }, m.mapPosition),
-      h('td', {}, m.name),
-      h('td', { class: 'num' }, `TH${m.townhallLevel}`),
+      h('td', { class: 'num dim hide-sm' }, m.mapPosition),
+      h('td', { class: 'sticky-col' }, m.name),
+      h('td', { class: 'num hide-sm' }, `TH${m.townhallLevel}`),
       ...cells,
       h('td', { class: 'num' }, `${attacks.length}/${war.attacksPerMember}`));
   });
 
   $(`${p}-table`).replaceChildren(
     h('thead', {}, h('tr', {},
-      h('th', { class: 'num' }, '#'), h('th', {}, 'Player'), h('th', { class: 'num' }, 'TH'),
+      h('th', { class: 'num hide-sm' }, '#'), h('th', { class: 'sticky-col' }, 'Player'), h('th', { class: 'num hide-sm' }, 'TH'),
       ...cols.map((c) => h('th', {}, c)), h('th', { class: 'num' }, 'Used'))),
     h('tbody', {}, rows));
 }
 
 // ---------- Players view ----------
 const PLAYER_COLS = [
-  { key: 'name', label: 'Player', sortDir: 'asc' },
-  { key: 'townhallLevel', label: 'TH', num: true },
+  { key: 'name', label: 'Player', sortDir: 'asc', cls: 'sticky-col' },
+  { key: 'townhallLevel', label: 'TH', num: true, cls: 'hide-sm' },
   { key: 'wars', label: 'Wars', num: true },
   { key: 'reliability', label: 'Attacks used', num: true },
   { key: 'missed', label: 'Missed', num: true },
   { key: 'avgStars', label: 'Avg ★', num: true },
-  { key: 'avgDestruction', label: 'Avg %', num: true },
-  { key: 'threeStarRate', label: '3★ rate', num: true },
+  { key: 'avgDestruction', label: 'Avg %', num: true, cls: 'hide-sm' },
+  { key: 'threeStarRate', label: '3★ rate', num: true, cls: 'hide-sm' },
 ];
 
 const view = { sortKey: 'reliability', sortDir: 'desc', showFormer: false, stats: [], currentTags: new Set(), endedCount: 0 };
@@ -181,7 +183,7 @@ function renderPlayers() {
     : 'No finished wars saved yet. Stats appear once a war has ended.';
 
   const head = h('tr', {}, PLAYER_COLS.map((c) => h('th', {
-    class: `sortable ${c.num ? 'num' : ''}`,
+    class: `sortable ${c.num ? 'num' : ''} ${c.cls ?? ''}`,
     title: 'Click to sort',
     on: { click: () => {
       view.sortDir = view.sortKey === c.key ? (view.sortDir === 'desc' ? 'asc' : 'desc') : (c.sortDir ?? 'desc');
@@ -191,23 +193,70 @@ function renderPlayers() {
   }, c.label + (view.sortKey === c.key ? (view.sortDir === 'desc' ? ' ▾' : ' ▴') : ''))));
 
   const body = rows.map((r) => h('tr', {},
-    h('td', {}, r.name),
-    h('td', { class: 'num' }, `TH${r.townhallLevel}`),
+    h('td', { class: 'sticky-col' }, r.name),
+    h('td', { class: 'num hide-sm' }, `TH${r.townhallLevel}`),
     h('td', { class: 'num' }, `${r.wars}/${r.totalWars}`),
     h('td', { class: 'num' },
       h('span', { class: 'bar' }, h('span', { style: `width:${Math.round(r.reliability * 100)}%` })),
       `${r.used}/${r.available}`),
     h('td', { class: `num ${r.missed ? 'missed' : 'dim'}` }, r.missed),
     h('td', { class: 'num' }, r.avgStars.toFixed(2)),
-    h('td', { class: 'num' }, pct(r.avgDestruction)),
-    h('td', { class: 'num' }, pct(r.threeStarRate * 100))));
+    h('td', { class: 'num hide-sm' }, pct(r.avgDestruction)),
+    h('td', { class: 'num hide-sm' }, pct(r.threeStarRate * 100))));
 
   $('players-table').replaceChildren(h('thead', {}, head), h('tbody', {}, body));
   if (!rows.length) $('players-table').append(h('caption', { class: 'empty' }, 'Nothing to show yet.'));
 }
 
+// ---------- Lineup view ----------
+const lineupView = { wars: [], members: [], teamSize: 25 };
+
+function lineupTable(rows, withPosition) {
+  const head = h('tr', {},
+    withPosition ? h('th', { class: 'num' }, '#') : null,
+    h('th', { class: 'sticky-col' }, 'Player'),
+    h('th', { class: 'num hide-sm' }, 'TH'),
+    h('th', { class: 'why-col' }, 'Why'));
+  const body = rows.map((p) => h('tr', {},
+    withPosition ? h('td', { class: 'num dim' }, p.position) : null,
+    h('td', { class: 'sticky-col' }, p.name),
+    h('td', { class: 'num hide-sm' }, `TH${p.townHallLevel}`),
+    h('td', { class: 'why' }, p.reason)));
+  return [h('thead', {}, head), h('tbody', {}, body)];
+}
+
+function renderLineup() {
+  const { lineup, bench, windowWars, teamSize } = buildLineup({
+    members: lineupView.members, wars: lineupView.wars, teamSize: lineupView.teamSize,
+  });
+  $('lineup-note').textContent = !lineupView.members.length
+    ? 'No member list saved yet.'
+    : windowWars
+      ? `Suggested ${lineup.length} of ${lineupView.members.length} members, based on the last ${windowWars} finished war${windowWars === 1 ? '' : 's'} (up to ${WINDOW}).`
+      : `No finished wars saved yet, so this ranks by town hall and hero levels only. Suggested ${lineup.length} of ${lineupView.members.length} members.`;
+  $('lineup-table').replaceChildren(...lineupTable(lineup, true));
+  $('bench-title').hidden = !bench.length;
+  $('bench-table').parentElement.hidden = !bench.length;
+  $('bench-table').replaceChildren(...lineupTable(bench, false));
+}
+
+function setupLineup(wars, members) {
+  lineupView.wars = wars;
+  lineupView.members = members;
+  const sizes = Array.from({ length: 10 }, (_, i) => (i + 1) * 5);
+  const latest = wars[0]?.teamSize;
+  if (latest && !sizes.includes(latest)) sizes.push(latest);
+  lineupView.teamSize = latest ?? 25;
+  const select = $('lineup-size');
+  for (const n of sizes.sort((a, b) => a - b)) {
+    select.append(h('option', { value: n, selected: n === lineupView.teamSize }, `${n} vs ${n}`));
+  }
+  select.addEventListener('change', () => { lineupView.teamSize = Number(select.value); renderLineup(); });
+  renderLineup();
+}
+
 // ---------- Tabs ----------
-const TABS = ['current', 'past', 'stats'];
+const TABS = ['current', 'past', 'lineup', 'stats'];
 
 function showTab(name) {
   if (!TABS.includes(name)) name = 'current';
@@ -273,6 +322,7 @@ async function main() {
     const { wars, members } = await loadAll();
     setupCurrent(wars);
     setupPast(wars);
+    setupLineup(wars, members);
 
     view.stats = statsFromWars(wars);
     view.endedCount = wars.filter(isEnded).length;

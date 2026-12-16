@@ -24,6 +24,7 @@
 
   /* Tables (the original dark style) */
   --table-bg: #23304f;
+  --table-bg-alt: #27365a;
   --table-head-bg: #12192b;
   --table-head-ink: #f5c542;
   --table-ink: #f4f0e6;

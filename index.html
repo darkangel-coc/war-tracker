@@ -32,6 +32,7 @@
     <nav class="tabs" role="tablist" aria-label="Sections">
       <button class="tab" role="tab" id="tab-current" aria-controls="panel-current" data-tab="current">Active war</button>
       <button class="tab" role="tab" id="tab-past" aria-controls="panel-past" data-tab="past">Past wars</button>
+      <button class="tab" role="tab" id="tab-lineup" aria-controls="panel-lineup" data-tab="lineup">Lineup</button>
       <button class="tab" role="tab" id="tab-stats" aria-controls="panel-stats" data-tab="stats">Stats</button>
     </nav>
 
@@ -54,6 +55,30 @@
         <p class="muted" id="past-empty" hidden></p>
         <div id="past-summary" class="summary"></div>
         <div class="table-wrap" id="past-wrap"><table id="past-table"></table></div>
+      </section>
+
+      <section id="panel-lineup" role="tabpanel" aria-labelledby="tab-lineup" hidden>
+        <div class="section-head">
+          <h2 id="lineup-title">Suggested lineup</h2>
+          <label class="select-wrap">
+            <span class="sr-only">War size</span>
+            <select id="lineup-size"></select>
+          </label>
+        </div>
+        <p class="muted" id="lineup-note"></p>
+        <div class="table-wrap"><table id="lineup-table"></table></div>
+        <h3 id="bench-title">Next in line</h3>
+        <div class="table-wrap"><table id="bench-table"></table></div>
+        <details class="how">
+          <summary>How this works</summary>
+          <ol>
+            <li>Players are grouped by how many of their attacks they used in the last 8 finished wars: <b>reliable</b> (80% or more), <b>fine</b> (50% to 80%, or not enough history yet), <b>shaky</b> (under 50%).</li>
+            <li>Players who were not in any recent war roster go last (new members, or people who sat out).</li>
+            <li>The roster is filled from the most reliable group first. Inside a group, higher town hall and stronger heroes come first.</li>
+            <li>The picked players are shown strongest first, which is the suggested map order. Everyone else is next in line.</li>
+          </ol>
+          <p class="muted">This is only a suggestion for easy planning. Use your own judgement.</p>
+        </details>
       </section>
 
       <section id="panel-stats" role="tabpanel" aria-labelledby="tab-stats" hidden>
