@@ -51,6 +51,22 @@ export function sortStats(rows, key, dir = 'desc') {
   });
 }
 
+/**
+ * New stars per attack, as the game counts them: an attack only earns the stars that beat the best earlier
+ * attack (by order) on the same base. Our attacks only. Returns a Map from attack order to new stars.
+ */
+export function newStarsByOrder(war) {
+  const attacks = war.clan.members.flatMap((m) => m.attacks).sort((a, b) => a.order - b.order);
+  const best = new Map();
+  const out = new Map();
+  for (const a of attacks) {
+    const before = best.get(a.defenderTag) ?? 0;
+    out.set(a.order, Math.max(0, a.stars - before));
+    best.set(a.defenderTag, Math.max(before, a.stars));
+  }
+  return out;
+}
+
 export function starsText(n) {
   return '★'.repeat(n) + '☆'.repeat(Math.max(0, 3 - n));
 }

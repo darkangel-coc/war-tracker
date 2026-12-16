@@ -31,5 +31,21 @@ test('playerWars: newest first, attacks in order, targets by map position', () =
   ];
   const r = playerWars(wars, '#A');
   assert.deepEqual(r.map((x) => x.war.id), ['2', '1']);
-  assert.deepEqual(r[1].attacks, [{ stars: 3, destruction: 100, target: 1 }, { stars: 2, destruction: 80, target: 2 }]);
+  assert.deepEqual(r[1].attacks, [{ stars: 3, newStars: 3, destruction: 100, target: 1 }, { stars: 2, newStars: 2, destruction: 80, target: 2 }]);
+});
+
+test('new stars: only stars that beat the best earlier attack on the same base count', async () => {
+  const { newStarsByOrder } = await import('../js/stats.js');
+  const atk = (defenderTag, stars, order) => ({ defenderTag, stars, destructionPercentage: 50, order });
+  const w = { clan: { members: [
+    { tag: '#A', attacks: [atk('#X', 2, 1), atk('#Y', 3, 4)] },
+    { tag: '#B', attacks: [atk('#X', 3, 2), atk('#X', 3, 3)] },
+    { tag: '#C', attacks: [atk('#Y', 1, 5)] },
+  ] } };
+  const fresh = newStarsByOrder(w);
+  assert.equal(fresh.get(1), 2); // first hit on X
+  assert.equal(fresh.get(2), 1); // X was 2-starred: 1 new
+  assert.equal(fresh.get(3), 0); // X already 3-starred
+  assert.equal(fresh.get(4), 3); // first hit on Y
+  assert.equal(fresh.get(5), 0); // weaker than the earlier 3
 });

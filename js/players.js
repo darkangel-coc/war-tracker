@@ -1,4 +1,5 @@
 // Pure helpers for one player's history (no DOM), shared by the player page, the lineup and the tests.
+import { newStarsByOrder } from './stats.js?v=7d12d0ba';
 
 const DAY = { month: 'short', day: 'numeric' };
 export const fmtDay = (iso) => new Date(iso).toLocaleDateString('en-US', DAY);
@@ -40,8 +41,9 @@ export function playerWars(wars, tag) {
       const m = w.clan.members.find((x) => x.tag === tag);
       if (!m) return null;
       const pos = new Map(w.opponent.members.map((o) => [o.tag, o.mapPosition]));
+      const fresh = newStarsByOrder(w);
       const attacks = [...m.attacks].sort((a, b) => a.order - b.order)
-        .map((a) => ({ stars: a.stars, destruction: a.destructionPercentage, target: pos.get(a.defenderTag) ?? null }));
+        .map((a) => ({ stars: a.stars, newStars: fresh.get(a.order) ?? a.stars, destruction: a.destructionPercentage, target: pos.get(a.defenderTag) ?? null }));
       return { war: w, mapPosition: m.mapPosition, townhallLevel: m.townhallLevel, attacks };
     })
     .filter(Boolean)

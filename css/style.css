@@ -176,6 +176,9 @@ tbody tr + tr td { border-top: 1px solid rgba(255, 255, 255, .04); }
 td.num, th.num { text-align: right; }
 .stars { color: var(--table-star); letter-spacing: .08em; }
 .stars .off { color: var(--table-star-off); }
+.stars .taken { color: var(--table-star); opacity: .35; }
+.atk-pct .target { color: var(--muted); margin-left: .35rem; }
+.star-key { font-size: .8rem; margin: .5rem 0 0; }
 .dim { color: var(--table-muted); }
 .ok { color: var(--table-good); font-weight: 700; }
 .missed { color: var(--table-bad); font-weight: 700; }
@@ -226,8 +229,8 @@ input[type=checkbox] { width: 1.15rem; height: 1.15rem; accent-color: var(--gold
 
   /* Tabs: share the width, stay reachable while scrolling */
   /* In the installed app the page runs under the iPhone status bar: stick below it, not behind it */
-  .pname { max-width: 7.5rem; }
-  .player td.opp .pname { max-width: 5.5rem; display: inline-block; vertical-align: middle; }
+  .pname { max-width: 6.5rem; }
+  .player td.opp .pname { max-width: 5rem; display: inline-block; vertical-align: middle; }
   .tabs { position: sticky; top: env(safe-area-inset-top); z-index: 5; background: var(--bg); padding: .6rem .75rem; gap: .4rem; overflow: visible; }
   .tab { flex: 1 1 0; min-width: 0; font-size: .92rem; padding: .55rem .25rem; text-align: center; }
 
@@ -244,10 +247,12 @@ input[type=checkbox] { width: 1.15rem; height: 1.15rem; accent-color: var(--gold
   /* Tables: less padding, fewer columns, name column stays put while scrolling sideways */
   table { min-width: 0; }
   th, td { padding: .5rem .5rem; font-size: .92rem; }
+  .player th, .player td { padding-left: .4rem; padding-right: .4rem; }
   .hide-sm { display: none; }
   td.why, th.why-col { min-width: 0; }
   td.why { font-size: .85rem; }
-  .atk-pct { display: block; font-size: .82rem; }
+  .atk-pct { display: block; font-size: .82rem; white-space: nowrap; }
+  .atk-pct .target { margin-left: .25rem; }
   .bar { display: none; }
   .gate-card { padding: 1.25rem; }
   footer > p { padding: 1.25rem .75rem 2rem; }

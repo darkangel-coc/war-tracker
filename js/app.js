@@ -1,9 +1,9 @@
-import { CONFIG } from './config.js?v=4c65beb5';
-import { hashPassphrase } from './hash.js?v=4c65beb5';
-import { isClanMember, normalizeTag } from './gate.js?v=4c65beb5';
-import { statsFromWars, sortStats, starsText, isEnded, warResult, warRecord, playerForm } from './stats.js?v=4c65beb5';
-import { buildLineup, WINDOW, ROTATE_AFTER, SIZES, isOptedOut, heroRatio } from './lineup.js?v=4c65beb5';
-import { joinInfo, membershipText, playerWars } from './players.js?v=4c65beb5';
+import { CONFIG } from './config.js?v=7d12d0ba';
+import { hashPassphrase } from './hash.js?v=7d12d0ba';
+import { isClanMember, normalizeTag } from './gate.js?v=7d12d0ba';
+import { statsFromWars, sortStats, starsText, isEnded, warResult, warRecord, playerForm, newStarsByOrder } from './stats.js?v=7d12d0ba';
+import { buildLineup, WINDOW, ROTATE_AFTER, SIZES, isOptedOut, heroRatio } from './lineup.js?v=7d12d0ba';
+import { joinInfo, membershipText, playerWars } from './players.js?v=7d12d0ba';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -162,15 +162,14 @@ function renderWar(war, p) {
   );
 
   const oppPos = new Map(war.opponent.members.map((m) => [m.tag, m.mapPosition]));
+  const fresh = newStarsByOrder(war);
   const cols = Array.from({ length: war.attacksPerMember }, (_, i) => `Attack ${i + 1}`);
   const rows = [...war.clan.members].sort((a, b) => a.mapPosition - b.mapPosition).map((m) => {
     const attacks = [...m.attacks].sort((a, b) => a.order - b.order);
     const cells = cols.map((_, i) => {
       const a = attacks[i];
       if (!a) return h('td', { class: ended ? 'missed' : 'dim' }, ended ? 'not used' : 'waiting');
-      return h('td', {},
-        h('span', { class: 'stars' }, starsText(a.stars)), ' ', h('span', { class: 'atk-pct' }, pct(a.destructionPercentage)), ' ',
-        h('span', { class: 'dim hide-sm' }, `on #${oppPos.get(a.defenderTag) ?? '?'}`));
+      return h('td', {}, ...attackBody(a.stars, fresh.get(a.order) ?? a.stars, a.destructionPercentage, oppPos.get(a.defenderTag)));
     });
     return h('tr', {},
       h('td', { class: 'num dim hide-sm' }, m.mapPosition),
@@ -254,11 +253,30 @@ function renderPlayers() {
 const ROLE_LABEL = { leader: 'Leader', coLeader: 'Co-leader', admin: 'Elder', member: 'Member' };
 const playerView = { wars: [], members: [], roster: null, lastTab: 'stats' };
 
+/**
+ * Stars like the game shows them: new stars bright, stars already taken by an earlier attack on that base dim,
+ * missing stars empty.
+ */
+function starsEl(stars, fresh = stars) {
+  const old = Math.max(0, stars - fresh);
+  const title = old === 0 ? `${stars} new star${stars === 1 ? '' : 's'}`
+    : fresh === 0 ? `${stars} star${stars === 1 ? '' : 's'}, all already taken (no new stars)`
+    : `${stars} stars, ${fresh} new`;
+  return h('span', { class: 'stars', title, 'aria-label': title },
+    old ? h('span', { class: 'taken' }, '★'.repeat(old)) : null,
+    '★'.repeat(stars - old),
+    h('span', { class: 'off' }, '☆'.repeat(Math.max(0, 3 - stars))));
+}
+
+/** One attack: stars, then "100% · #5" (destruction and the base it hit). */
+function attackBody(stars, fresh, destruction, target) {
+  return [starsEl(stars, fresh), ' ', h('span', { class: 'atk-pct' }, pct(destruction),
+    target ? h('span', { class: 'target', title: `Hit base #${target}` }, `#${target}`) : null)];
+}
+
 function attackCell(a) {
   if (!a) return h('td', { class: 'dim' }, '—');
-  return h('td', {},
-    h('span', { class: 'stars' }, starsText(a.stars)), ' ', h('span', { class: 'atk-pct' }, pct(a.destruction)),
-    a.target ? h('span', { class: 'dim hide-sm' }, ` on #${a.target}`) : null);
+  return h('td', {}, ...attackBody(a.stars, a.newStars, a.destruction, a.target));
 }
 
 const HERO_SHORT = { 'Barbarian King': 'BK', 'Archer Queen': 'AQ', 'Grand Warden': 'GW', 'Royal Champion': 'RC', 'Minion Prince': 'MP', 'Dragon Duke': 'DD' };
@@ -607,12 +625,14 @@ function setupCurrent(wars) {
   if (active) {
     $('current-empty').hidden = true;
     $('current-wrap').hidden = false;
+    $('current-key').hidden = false;
     renderWar(active, 'current');
     return;
   }
   $('current-title').textContent = 'No war running';
   $('current-summary').replaceChildren();
   $('current-wrap').hidden = true;
+  $('current-key').hidden = true;
   $('current-empty').hidden = false;
   $('current-empty').replaceChildren(
     wars.length ? 'The last war has ended. ' : 'No wars saved yet. ',
@@ -652,6 +672,7 @@ function setupPast(wars) {
     $('results-table').replaceChildren(); // drop the loading placeholders
     $('details-head').hidden = true;
     $('past-wrap').hidden = true;
+    $('past-key').hidden = true;
     $('past-empty').hidden = false;
     $('past-empty').textContent = 'No finished wars saved yet. They appear here once a war ends.';
     return;
