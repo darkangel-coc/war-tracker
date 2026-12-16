@@ -1,8 +1,8 @@
-import { CONFIG } from './config.js?v=d4f20b5c';
-import { hashPassphrase } from './hash.js?v=d4f20b5c';
-import { isClanMember, normalizeTag } from './gate.js?v=d4f20b5c';
-import { statsFromWars, sortStats, starsText, isEnded } from './stats.js?v=d4f20b5c';
-import { buildLineup, WINDOW } from './lineup.js?v=d4f20b5c';
+import { CONFIG } from './config.js?v=7101b637';
+import { hashPassphrase } from './hash.js?v=7101b637';
+import { isClanMember, normalizeTag } from './gate.js?v=7101b637';
+import { statsFromWars, sortStats, starsText, isEnded, warResult, warRecord, playerForm } from './stats.js?v=7101b637';
+import { buildLineup, WINDOW } from './lineup.js?v=7101b637';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -165,15 +165,28 @@ function renderWar(war, p) {
 const PLAYER_COLS = [
   { key: 'name', label: 'Player', sortDir: 'asc', cls: 'sticky-col' },
   { key: 'townhallLevel', label: 'TH', num: true, cls: 'hide-sm' },
-  { key: 'wars', label: 'Wars', num: true },
+  { key: 'wars', label: 'Wars', num: true, cls: 'hide-sm' },
   { key: 'reliability', label: 'Attacks used', num: true },
-  { key: 'missed', label: 'Missed', num: true },
+  { key: 'form', label: 'Recent', sortable: false },
+  { key: 'missed', label: 'Missed', num: true, cls: 'hide-sm' },
   { key: 'avgStars', label: 'Avg ★', num: true },
   { key: 'avgDestruction', label: 'Avg %', num: true, cls: 'hide-sm' },
   { key: 'threeStarRate', label: '3★ rate', num: true, cls: 'hide-sm' },
 ];
 
-const view = { sortKey: 'reliability', sortDir: 'desc', showFormer: false, stats: [], currentTags: new Set(), endedCount: 0 };
+const FORM_WARS = 6;
+const FORM_TEXT = { full: 'used all attacks', part: 'used some attacks', none: 'did not attack', out: 'not in the roster' };
+const view = { sortKey: 'reliability', sortDir: 'desc', showFormer: false, stats: [], currentTags: new Set(), endedCount: 0, formWars: [] };
+
+/** A row of small dots, oldest war on the left. Hover (or long-press) a dot to see the war. */
+function formDots(tag) {
+  const statuses = playerForm(view.formWars, tag);
+  return h('span', { class: 'form', role: 'img', 'aria-label': `Last ${statuses.length} wars` },
+    statuses.map((st, i) => h('span', {
+      class: `dot ${st}`,
+      title: `${fmtShort(view.formWars[i].startTime)}: ${FORM_TEXT[st]}`,
+    })));
+}
 
 function renderPlayers() {
   let rows = view.stats;
@@ -184,7 +197,7 @@ function renderPlayers() {
     ? `Based on ${view.endedCount} finished war${view.endedCount === 1 ? '' : 's'}. History starts from the first saved war.`
     : 'No finished wars saved yet. Stats appear once a war has ended.';
 
-  const head = h('tr', {}, PLAYER_COLS.map((c) => h('th', {
+  const head = h('tr', {}, PLAYER_COLS.map((c) => c.sortable === false ? h('th', {}, c.label) : h('th', {
     class: `sortable ${c.num ? 'num' : ''} ${c.cls ?? ''}`,
     title: 'Click to sort',
     on: { click: () => {
@@ -197,11 +210,12 @@ function renderPlayers() {
   const body = rows.map((r) => h('tr', {},
     h('td', { class: 'sticky-col' }, r.name),
     h('td', { class: 'num hide-sm' }, `TH${r.townhallLevel}`),
-    h('td', { class: 'num' }, `${r.wars}/${r.totalWars}`),
+    h('td', { class: 'num hide-sm' }, `${r.wars}/${r.totalWars}`),
     h('td', { class: 'num' },
       h('span', { class: 'bar' }, h('span', { style: `width:${Math.round(r.reliability * 100)}%` })),
       `${r.used}/${r.available}`),
-    h('td', { class: `num ${r.missed ? 'missed' : 'dim'}` }, r.missed),
+    h('td', {}, formDots(r.tag)),
+    h('td', { class: `num hide-sm ${r.missed ? 'missed' : 'dim'}` }, r.missed),
     h('td', { class: 'num' }, r.avgStars.toFixed(2)),
     h('td', { class: 'num hide-sm' }, pct(r.avgDestruction)),
     h('td', { class: 'num hide-sm' }, pct(r.threeStarRate * 100))));
@@ -211,40 +225,80 @@ function renderPlayers() {
 }
 
 // ---------- Lineup view ----------
-const lineupView = { wars: [], members: [], teamSize: 25 };
+const OUT_KEY = 'wt-out';
+const lineupView = { wars: [], members: [], teamSize: 25, out: new Set() };
 
-function lineupTable(rows, withPosition) {
+function loadOut() {
+  try { return new Set(JSON.parse(localStorage.getItem(OUT_KEY) ?? '[]')); } catch { return new Set(); }
+}
+function setOut(tag, isOut) {
+  if (isOut) lineupView.out.add(tag); else lineupView.out.delete(tag);
+  localStorage.setItem(OUT_KEY, JSON.stringify([...lineupView.out]));
+  renderLineup();
+}
+
+function outBox(p, label) {
+  return h('input', {
+    type: 'checkbox', checked: lineupView.out.has(p.tag), 'aria-label': `${label} ${p.name}`,
+    on: { change: (e) => setOut(p.tag, e.target.checked) },
+  });
+}
+
+function lineupTable(rows, { withPosition = false, outLabel = 'Out', outHead = 'Out' } = {}) {
   const head = h('tr', {},
     withPosition ? h('th', { class: 'num' }, '#') : null,
     h('th', { class: 'sticky-col' }, 'Player'),
+    h('th', { class: 'num' }, outHead),
     h('th', { class: 'num hide-sm' }, 'TH'),
     h('th', { class: 'why-col' }, 'Why'));
   const body = rows.map((p) => h('tr', {},
     withPosition ? h('td', { class: 'num dim' }, p.position) : null,
     h('td', { class: 'sticky-col' }, p.name),
+    h('td', { class: 'num' }, outBox(p, outLabel)),
     h('td', { class: 'num hide-sm' }, `TH${p.townHallLevel}`),
     h('td', { class: 'why' }, p.reason)));
   return [h('thead', {}, head), h('tbody', {}, body)];
 }
 
 function renderLineup() {
-  const { lineup, bench, windowWars, teamSize } = buildLineup({
-    members: lineupView.members, wars: lineupView.wars, teamSize: lineupView.teamSize,
+  const tags = new Set(lineupView.members.map((m) => m.tag));
+  for (const t of [...lineupView.out]) if (!tags.has(t)) lineupView.out.delete(t); // left the clan
+  const available = lineupView.members.filter((m) => !lineupView.out.has(m.tag));
+  const away = lineupView.members.filter((m) => lineupView.out.has(m.tag));
+
+  const { lineup, bench, windowWars } = buildLineup({
+    members: available, wars: lineupView.wars, teamSize: lineupView.teamSize,
   });
+  const basis = windowWars
+    ? `based on the last ${windowWars} finished war${windowWars === 1 ? '' : 's'} (up to ${WINDOW})`
+    : 'ranked by town hall and hero levels only, since no wars have finished yet';
   $('lineup-note').textContent = !lineupView.members.length
     ? 'No member list saved yet.'
-    : windowWars
-      ? `Suggested ${lineup.length} of ${lineupView.members.length} members, based on the last ${windowWars} finished war${windowWars === 1 ? '' : 's'} (up to ${WINDOW}).`
-      : `No finished wars saved yet, so this ranks by town hall and hero levels only. Suggested ${lineup.length} of ${lineupView.members.length} members.`;
-  $('lineup-table').replaceChildren(...lineupTable(lineup, true));
+    : `Suggested ${lineup.length} of ${available.length} available members, ${basis}.`
+      + (lineup.length < lineupView.teamSize ? ` Fewer than ${lineupView.teamSize} members are available.` : '');
+
+  $('lineup-table').replaceChildren(...lineupTable(lineup, { withPosition: true }));
   $('bench-title').hidden = !bench.length;
   $('bench-table').parentElement.hidden = !bench.length;
-  $('bench-table').replaceChildren(...lineupTable(bench, false));
+  $('bench-table').replaceChildren(...lineupTable(bench));
+
+  // Marked out: shown in their own list, with a "back in" box
+  $('out-section').hidden = !away.length;
+  $('out-table').replaceChildren(
+    h('thead', {}, h('tr', {}, h('th', { class: 'sticky-col' }, 'Player'), h('th', { class: 'num hide-sm' }, 'TH'), h('th', { class: 'num' }, 'Back in'))),
+    h('tbody', {}, away.map((m) => h('tr', {},
+      h('td', { class: 'sticky-col' }, m.name),
+      h('td', { class: 'num hide-sm' }, `TH${m.townHallLevel ?? '?'}`),
+      h('td', { class: 'num' }, h('input', {
+        type: 'checkbox', checked: true, 'aria-label': `Back in: ${m.name}`,
+        on: { change: () => setOut(m.tag, false) },
+      }))))));
 }
 
 function setupLineup(wars, members) {
   lineupView.wars = wars;
   lineupView.members = members;
+  lineupView.out = loadOut();
   const sizes = Array.from({ length: 10 }, (_, i) => (i + 1) * 5);
   const latest = wars[0]?.teamSize;
   if (latest && !sizes.includes(latest)) sizes.push(latest);
@@ -254,6 +308,11 @@ function setupLineup(wars, members) {
     select.append(h('option', { value: n, selected: n === lineupView.teamSize }, `${n} vs ${n}`));
   }
   select.addEventListener('change', () => { lineupView.teamSize = Number(select.value); renderLineup(); });
+  $('out-clear').addEventListener('click', () => {
+    lineupView.out.clear();
+    localStorage.removeItem(OUT_KEY);
+    renderLineup();
+  });
   renderLineup();
 }
 
@@ -298,11 +357,37 @@ function setupCurrent(wars) {
     wars.length ? h('a', { href: '#past' }, 'See it under Past wars') : null);
 }
 
+function renderResults(past, pick) {
+  const rec = warRecord(past);
+  $('record').textContent = `${rec.win} won · ${rec.loss} lost · ${rec.draw} drawn`;
+  const label = { win: 'Win', loss: 'Loss', draw: 'Draw' };
+  const rows = past.map((w) => {
+    const used = w.clan.members.reduce((n, m) => n + m.attacks.length, 0);
+    const avail = w.clan.members.length * w.attacksPerMember;
+    const r = warResult(w);
+    return h('tr', {},
+      h('td', { class: 'sticky-col' }, h('button', { class: 'linkbtn', title: 'Show this war below', on: { click: () => pick(w.id) } }, fmtShort(w.startTime))),
+      h('td', {}, w.opponent.name),
+      h('td', {}, h('span', { class: `badge res-${r}` }, label[r])),
+      h('td', { class: 'num' }, `${w.clan.stars}–${w.opponent.stars} ★`),
+      h('td', { class: 'num' },
+        h('span', { class: 'bar' }, h('span', { style: `width:${avail ? Math.round((used / avail) * 100) : 0}%` })),
+        `${used}/${avail}`));
+  });
+  $('results-table').replaceChildren(
+    h('thead', {}, h('tr', {}, h('th', { class: 'sticky-col' }, 'War'), h('th', {}, 'Opponent'), h('th', {}, 'Result'),
+      h('th', { class: 'num' }, 'Stars'), h('th', { class: 'num' }, 'Attacks used'))),
+    h('tbody', {}, rows));
+}
+
 function setupPast(wars) {
   const past = wars.filter(isEnded);
   const select = $('past-select');
   if (!past.length) {
     select.hidden = true;
+    $('record').hidden = true;
+    $('results-wrap').hidden = true;
+    $('details-head').hidden = true;
     $('past-wrap').hidden = true;
     $('past-empty').hidden = false;
     $('past-empty').textContent = 'No finished wars saved yet. They appear here once a war ends.';
@@ -311,8 +396,13 @@ function setupPast(wars) {
   for (const w of past) {
     select.append(h('option', { value: w.id }, `${fmtDate(w.startTime)} vs ${w.opponent.name}`));
   }
-  select.addEventListener('change', () => renderWar(past.find((w) => w.id === select.value), 'past'));
-  renderWar(past[0], 'past');
+  const show = (id) => {
+    select.value = id;
+    renderWar(past.find((w) => w.id === id), 'past');
+  };
+  select.addEventListener('change', () => show(select.value));
+  show(past[0].id);
+  renderResults(past, (id) => { show(id); $('details-head').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
 }
 
 async function main() {
@@ -328,6 +418,7 @@ async function main() {
 
     view.stats = statsFromWars(wars);
     view.endedCount = wars.filter(isEnded).length;
+    view.formWars = wars.filter(isEnded).sort((a, b) => a.id.localeCompare(b.id)).slice(-FORM_WARS);
     view.currentTags = new Set(members.map((m) => m.tag));
     $('show-former').addEventListener('change', (e) => { view.showFormer = e.target.checked; renderPlayers(); });
     renderPlayers();

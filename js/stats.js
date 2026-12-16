@@ -54,3 +54,28 @@ export function sortStats(rows, key, dir = 'desc') {
 export function starsText(n) {
   return '★'.repeat(n) + '☆'.repeat(Math.max(0, 3 - n));
 }
+
+/** Clash of Clans rule: more stars wins, then higher destruction, otherwise a draw. */
+export function warResult(war) {
+  const a = war.clan.stars, b = war.opponent.stars;
+  if (a !== b) return a > b ? 'win' : 'loss';
+  const x = war.clan.destructionPercentage, y = war.opponent.destructionPercentage;
+  if (x !== y) return x > y ? 'win' : 'loss';
+  return 'draw';
+}
+
+export function warRecord(wars) {
+  const rec = { win: 0, loss: 0, draw: 0 };
+  for (const w of wars) rec[warResult(w)] += 1;
+  return rec;
+}
+
+/** One status per war, oldest first: 'full' (all attacks), 'part', 'none', or 'out' (not in the roster). */
+export function playerForm(endedWarsOldestFirst, tag) {
+  return endedWarsOldestFirst.map((w) => {
+    const m = w.clan.members.find((x) => x.tag === tag);
+    if (!m) return 'out';
+    const n = m.attacks.length;
+    return n >= w.attacksPerMember ? 'full' : n > 0 ? 'part' : 'none';
+  });
+}

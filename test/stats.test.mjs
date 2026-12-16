@@ -50,3 +50,28 @@ test('passphrase hash ignores case and outer spaces', async () => {
   assert.equal(await hashPassphrase(' Hello ', 's'), await hashPassphrase('hello', 's'));
   assert.notEqual(await hashPassphrase('hello', 's'), await hashPassphrase('hello', 't'));
 });
+
+import { warResult, warRecord, playerForm } from '../js/stats.js';
+
+const side = (stars, destruction) => ({ stars, destructionPercentage: destruction });
+
+test('warResult: stars first, then destruction, then draw', () => {
+  const w = (a, b) => ({ clan: side(...a), opponent: side(...b) });
+  assert.equal(warResult(w([50, 80], [49, 99])), 'win');
+  assert.equal(warResult(w([48, 90], [49, 10])), 'loss');
+  assert.equal(warResult(w([50, 80.5], [50, 80.1])), 'win');
+  assert.equal(warResult(w([50, 70], [50, 80])), 'loss');
+  assert.equal(warResult(w([50, 80], [50, 80])), 'draw');
+});
+
+test('warRecord counts each result', () => {
+  const w = (a, b) => ({ clan: side(a, 50), opponent: side(b, 50) });
+  assert.deepEqual(warRecord([w(5, 1), w(5, 2), w(1, 5), w(3, 3)]), { win: 2, loss: 1, draw: 1 });
+});
+
+test('playerForm: full, part, none and out of the roster, oldest first', () => {
+  const mk = (id, members) => ({ id, attacksPerMember: 2, clan: { members } });
+  const m = (tag, n) => ({ tag, attacks: Array.from({ length: n }, () => ({})) });
+  const wars = [mk('1', [m('#A', 2)]), mk('2', [m('#A', 1)]), mk('3', [m('#A', 0)]), mk('4', [m('#B', 2)])];
+  assert.deepEqual(playerForm(wars, '#A'), ['full', 'part', 'none', 'out']);
+});

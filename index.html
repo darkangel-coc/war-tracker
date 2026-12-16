@@ -7,8 +7,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Lilita+One&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/theme.css?v=d4f20b5c">
-  <link rel="stylesheet" href="css/style.css?v=d4f20b5c">
+  <link rel="stylesheet" href="css/theme.css?v=7101b637">
+  <link rel="stylesheet" href="css/style.css?v=7101b637">
 </head>
 <body>
   <div id="gate" hidden>
@@ -46,13 +46,19 @@
 
       <section id="panel-past" role="tabpanel" aria-labelledby="tab-past" hidden>
         <div class="section-head">
-          <h2 id="past-title">Past wars</h2>
+          <h2 id="results-title">Results</h2>
+          <span class="badge" id="record"></span>
+        </div>
+        <p class="muted" id="past-empty" hidden></p>
+        <div class="table-wrap" id="results-wrap"><table id="results-table"></table></div>
+
+        <div class="section-head details-head" id="details-head">
+          <h2 id="past-title">War details</h2>
           <label class="select-wrap">
             <span class="sr-only">Choose a war</span>
             <select id="past-select"></select>
           </label>
         </div>
-        <p class="muted" id="past-empty" hidden></p>
         <div id="past-summary" class="summary"></div>
         <div class="table-wrap" id="past-wrap"><table id="past-table"></table></div>
       </section>
@@ -69,6 +75,14 @@
         <div class="table-wrap"><table id="lineup-table"></table></div>
         <h3 id="bench-title">Next in line</h3>
         <div class="table-wrap"><table id="bench-table"></table></div>
+        <div id="out-section" hidden>
+          <div class="section-head">
+            <h3 id="out-title">Marked out</h3>
+            <button class="btn small" id="out-clear" type="button">Clear all</button>
+          </div>
+          <div class="table-wrap"><table id="out-table"></table></div>
+        </div>
+        <p class="muted out-help">Tick <b>Out</b> for anyone who said they can't play (for example from a co-leader's survey in chat). The lineup updates straight away. This is saved on this device only.</p>
         <details class="how">
           <summary>How this works</summary>
           <ol>
@@ -87,6 +101,11 @@
           <label class="check"><input type="checkbox" id="show-former"> Show former members</label>
         </div>
         <p class="muted" id="players-note"></p>
+        <p class="muted legend"><b>Recent</b> = last 6 wars, oldest first:
+          <span class="dot full"></span> all attacks
+          <span class="dot part"></span> some
+          <span class="dot none"></span> none
+          <span class="dot out"></span> not in that war</p>
         <div class="table-wrap"><table id="players-table"></table></div>
       </section>
     </main>
@@ -100,6 +119,6 @@
   </div>
 
   <noscript><p style="padding:1rem">This page needs JavaScript.</p></noscript>
-  <script type="module" src="js/app.js?v=d4f20b5c"></script>
+  <script type="module" src="js/app.js?v=7101b637"></script>
 </body>
 </html>

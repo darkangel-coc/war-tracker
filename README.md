@@ -1,5 +1,43 @@
 # war-tracker
 
-Casual war tracker for the Dark Angel clan. Shows who attacked in each war, whether both attacks were used, and a suggested lineup.
+Casual war tracker for the Dark Angel clan. Shows who attacked in each war, whether both attacks were used, recent form, results, and a suggested lineup with reasons.
+
+Live site: https://darkangel-coc.github.io/war-tracker/
 
 Unofficial fan project. Not affiliated with, endorsed by, or sponsored by Supercell. Clash of Clans is a trademark of Supercell.
+
+## How it works
+
+1. A GitHub Action (`.github/workflows/fetch.yml`) runs every hour, and can be run by hand from the Actions tab.
+2. It runs `scripts/fetch.mjs`, which reads the clan's current war and member list from the official Clash of Clans API and saves JSON under `data/`.
+3. If the data changed, the Action commits it. GitHub Pages then serves the static site (`index.html`, `css/`, `js/`) which reads those JSON files.
+
+The API only exposes the current war, so history exists only from the first saved war. The hourly run is what captures each war's final attacks before the next war replaces it.
+
+There is no server and no build step.
+
+## Data
+
+- `data/wars/<start-time>.json` one file per war
+- `data/index.json` list of wars, rebuilt on every run
+- `data/members.json` current members with town hall and hero levels
+
+All of this is public. The site's player-tag gate is a soft gate only: it keeps casual visitors out, but the JSON files can be fetched by anyone.
+
+## Keeping it running
+
+- **API key.** The Action reads the repo secret `COC_API_KEY`. Keys are created at developer.clashofclans.com and are locked to an IP address. The Action calls the API through the RoyaleAPI proxy, so the key must allow the proxy's IP, `45.79.218.79`. To replace the key: create a new one with that IP, then `gh secret set COC_API_KEY --repo darkangel-coc/war-tracker` and paste it when prompted.
+- **If data stops updating,** open the Actions tab. A red run usually means the key or the proxy IP changed, or the clan's war log was set to private. GitHub also pauses scheduled workflows after 60 days with no repo activity, in which case re-enable it there.
+- **Wars not saved.** A war is only saved if a run happens while it is current. Hourly runs make a gap very unlikely, but the history cannot be backfilled.
+
+## Working on it
+
+```
+npm test            # unit tests (Node 20+, no dependencies)
+python3 -m http.server 8000   # preview at http://localhost:8000
+npm run stamp       # cache-busting stamps (a commit hook does this for you)
+```
+
+Enable the hook once per clone: `git config core.hooksPath .githooks`.
+
+Settings (clan tag, gate mode) are in `js/config.js`. The look is in `css/theme.css`. The lineup rules are in `js/lineup.js` and are explained on the Lineup tab.

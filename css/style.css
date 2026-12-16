@@ -121,6 +121,25 @@ details.how ol { padding-left: 1.2rem; margin: .6rem 0; }
 details.how li { margin: .35rem 0; }
 details.how .muted { margin-bottom: 0; }
 
+/* Results, recent-form dots, out boxes */
+.linkbtn { background: none; border: 0; padding: 0; font: inherit; color: var(--table-head-ink); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.badge.res-win { background: #7ed957; border-color: #3f9a2a; color: #14340a; }
+.badge.res-loss { background: #ff8f80; border-color: #b3382a; color: #3d0d07; }
+.badge.res-draw { background: #c9d3e6; border-color: #7d8aa6; color: #1d2740; }
+.details-head { margin-top: 2rem; }
+.section-head .badge { align-self: flex-start; }
+.form { display: inline-flex; gap: 4px; vertical-align: middle; }
+.dot { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
+.dot.full { background: var(--table-good); }
+.dot.part { background: var(--table-star); }
+.dot.none { background: var(--table-bad); }
+.dot.out { background: transparent; border: 2px solid var(--table-star-off); }
+input[type=checkbox] { width: 1.15rem; height: 1.15rem; accent-color: var(--gold); cursor: pointer; }
+.btn.small { font-size: .9rem; padding: .3rem .9rem; }
+.out-help { margin-top: 1rem; }
+.legend { font-size: .85rem; }
+.legend .dot { margin: 0 .2rem 0 .6rem; vertical-align: -1px; }
+
 /* ---------- Phones ---------- */
 @media (max-width: 640px) {
   h1 { font-size: 1.4rem; } h2 { font-size: 1.25rem; }
