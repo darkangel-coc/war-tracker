@@ -1,0 +1,20 @@
+# Cloudflare Worker: a reliable timer that presses "Run workflow" on the fetch workflow.
+# GitHub's own schedule stays as a backup. The workflow skips a run if a fetch already ran in the
+# last 20 minutes, so both timers firing costs no extra API calls.
+#
+# Deploy (from this folder):   npx wrangler deploy
+# Set the token once:          npx wrangler secret put GITHUB_TOKEN
+name = "war-tracker-timer"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+# No public URL: this Worker only runs on its timer.
+workers_dev = false
+
+[triggers]
+# Every 30 minutes, offset from GitHub's :17 and :47 so the two timers fill each other's gaps.
+crons = ["2,32 * * * *"]
+
+[vars]
+GITHUB_REPO = "darkangel-coc/war-tracker"
+WORKFLOW_FILE = "fetch.yml"

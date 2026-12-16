@@ -5,3 +5,4 @@ node_modules/
 *.log
 .fetch-marker
 .profiles-marker
+.wrangler/
