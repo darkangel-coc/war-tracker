@@ -1,8 +1,8 @@
-import { CONFIG } from './config.js?v=febbc435';
-import { hashPassphrase } from './hash.js?v=febbc435';
-import { isClanMember, normalizeTag } from './gate.js?v=febbc435';
-import { statsFromWars, sortStats, starsText, isEnded, warResult, warRecord, playerForm } from './stats.js?v=febbc435';
-import { buildLineup, WINDOW } from './lineup.js?v=febbc435';
+import { CONFIG } from './config.js?v=12ed5927';
+import { hashPassphrase } from './hash.js?v=12ed5927';
+import { isClanMember, normalizeTag } from './gate.js?v=12ed5927';
+import { statsFromWars, sortStats, starsText, isEnded, warResult, warRecord, playerForm } from './stats.js?v=12ed5927';
+import { buildLineup, WINDOW } from './lineup.js?v=12ed5927';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -89,6 +89,8 @@ async function unlocked() {
 async function getJson(path) {
   const res = await fetch(path, { cache: 'no-cache' });
   if (!res.ok) throw new Error(`${path}: ${res.status}`);
+  // The service worker marks answers that came from its saved copy because the network failed
+  $('offline').hidden = res.headers.get('X-From-Saved-Copy') !== '1';
   return res.json();
 }
 
@@ -574,17 +576,8 @@ function setupInstall() {
   $('ios-install-close').addEventListener('click', () => { $('ios-install').hidden = true; });
 }
 
-// "Offline" note while there's no connection (the service worker then serves the saved copy)
-function setupOffline() {
-  const update = () => { $('offline').hidden = navigator.onLine; };
-  addEventListener('online', update);
-  addEventListener('offline', update);
-  update();
-}
-
 async function main() {
   setupInstall();
-  setupOffline();
   if (!(await unlocked())) return;
   $('app').hidden = false;
   setupTabs();

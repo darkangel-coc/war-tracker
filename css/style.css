@@ -1,4 +1,6 @@
 * { box-sizing: border-box; }
+/* Elements hidden from code must stay hidden even when a class gives them a display value */
+[hidden] { display: none !important; }
 html { background: var(--bg); }
 body {
   margin: 0; color: var(--text); font-family: var(--font-body); line-height: 1.45; min-height: 100vh; min-height: 100dvh;

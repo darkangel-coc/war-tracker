@@ -1,7 +1,7 @@
 // Service worker: makes the site installable and lets it open with weak or no signal.
 // Network first for everything, so war data is never staler than the live site. The saved copy is used
 // only when the network fails. Only this site's own files are handled (not the Worker, fonts or analytics).
-const CACHE = 'wt-v1';
+const CACHE = 'wt-v1'; // keep the name: changing it would throw away everyone's saved copy
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png'];
 
 self.addEventListener('install', (event) => {
@@ -25,7 +25,12 @@ self.addEventListener('fetch', (event) => {
 async function networkFirst(req, url) {
   const cache = await caches.open(CACHE);
   try {
-    const res = await fetch(req);
+    // Ask the server every time for the page, data and other unversioned files (GitHub Pages would otherwise
+    // let the phone reuse its copy for 10 minutes, so the installed app could run an old page). Stamped files
+    // (?v=…) never change under the same name, so the normal browser cache is fine for them.
+    const res = req.mode === 'navigate'
+      ? await fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' })
+      : await fetch(req, url.searchParams.has('v') ? {} : { cache: 'no-cache' });
     if (res.ok) {
       await cache.put(req, res.clone());
       if (url.searchParams.has('v')) await dropOldVersions(cache, url);
@@ -33,9 +38,17 @@ async function networkFirst(req, url) {
     return res;
   } catch (err) {
     const hit = await cache.match(req) ?? (req.mode === 'navigate' ? await cache.match('./') : undefined);
-    if (hit) return hit;
+    if (hit) return markSaved(hit);
     throw err;
   }
+}
+
+// Tell the page this came from the saved copy, so it can show the "Offline" note. (navigator.onLine is not
+// reliable in an installed iPhone app, so the page goes by this instead.)
+function markSaved(res) {
+  const headers = new Headers(res.headers);
+  headers.set('X-From-Saved-Copy', '1');
+  return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
 }
 
 // Stamped files (style.css?v=abc) change name on every deploy: keep only the newest copy of each.
