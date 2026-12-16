@@ -1,9 +1,9 @@
-import { CONFIG } from './config.js?v=94b15175';
-import { hashPassphrase } from './hash.js?v=94b15175';
-import { isClanMember, normalizeTag } from './gate.js?v=94b15175';
-import { statsFromWars, sortStats, starsText, isEnded, warResult, warRecord, playerForm } from './stats.js?v=94b15175';
-import { buildLineup, WINDOW, ROTATE_AFTER, SIZES, isOptedOut, heroRatio } from './lineup.js?v=94b15175';
-import { joinInfo, membershipText, playerWars } from './players.js?v=94b15175';
+import { CONFIG } from './config.js?v=4c65beb5';
+import { hashPassphrase } from './hash.js?v=4c65beb5';
+import { isClanMember, normalizeTag } from './gate.js?v=4c65beb5';
+import { statsFromWars, sortStats, starsText, isEnded, warResult, warRecord, playerForm } from './stats.js?v=4c65beb5';
+import { buildLineup, WINDOW, ROTATE_AFTER, SIZES, isOptedOut, heroRatio } from './lineup.js?v=4c65beb5';
+import { joinInfo, membershipText, playerWars } from './players.js?v=4c65beb5';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -42,6 +42,7 @@ async function unlocked() {
       if (mode === 'passphrase' ? saved === CONFIG.passphraseHash : isClanMember(saved, await currentMembers())) return true;
     } catch {}
     localStorage.removeItem(STORE_KEY);
+    $('app').hidden = true; // it was shown early with placeholders; back to the gate
   }
 
   $('gate-hint').textContent = mode === 'tag'
@@ -264,6 +265,13 @@ const HERO_SHORT = { 'Barbarian King': 'BK', 'Archer Queen': 'AQ', 'Grand Warden
 const heroShort = (name) => HERO_SHORT[name] ?? name.split(/\s+/).map((w) => w[0]).join('').toUpperCase();
 
 function renderPlayer(tag) {
+  if (!playerView.loaded) { // opened from a link: data still on its way
+    $('panel-player').replaceChildren(
+      h('a', { class: 'back', href: `#${playerView.lastTab}` }, '← Back'),
+      h('div', { class: 'player-head', 'aria-busy': 'true' }, h('span', { class: 'skel skel-dot big' }), h('div', {}, skelLine('10rem'), skelLine('6rem'))),
+      h('div', { class: 'summary' }, skelCards(4)));
+    return;
+  }
   const member = playerView.members.find((m) => m.tag === tag);
   const history = playerWars(playerView.wars, tag);
   const ended = history.filter((x) => isEnded(x.war));
@@ -554,12 +562,42 @@ function showTab(name) {
   }
 }
 
+let tabsReady = false;
 function setupTabs() {
+  if (tabsReady) return showTab(location.hash.slice(1));
+  tabsReady = true;
   for (const t of TABS) {
     $(`tab-${t}`).addEventListener('click', () => { location.hash = t; });
   }
   addEventListener('hashchange', () => showTab(location.hash.slice(1)));
   showTab(location.hash.slice(1));
+}
+
+// ---------- Loading placeholders ----------
+// Gray shimmering shapes where the cards and tables will be, until the data arrives.
+// Each render replaces them, so nothing needs removing by hand.
+const skelLine = (w) => h('span', { class: 'skel', style: `width:${w}` });
+const skelCards = (n) => Array.from({ length: n }, () => h('div', { class: 'stat skel-card', 'aria-hidden': 'true' },
+  skelLine('55%'), skelLine('35%'), skelLine('70%')));
+function skelTable(cols, rows = 8) {
+  const widths = ['70%', '45%', '60%', '35%', '50%'];
+  return [
+    h('thead', {}, h('tr', {}, Array.from({ length: cols }, (_, c) => h('th', {}, skelLine(c ? '60%' : '80%'))))),
+    h('tbody', {}, Array.from({ length: rows }, (_, r) => h('tr', {},
+      Array.from({ length: cols }, (_, c) => h('td', {}, c === 0
+        ? h('span', { class: 'who' }, h('span', { class: 'skel skel-dot' }), skelLine(widths[r % widths.length]))
+        : skelLine(widths[(r + c) % widths.length])))))),
+  ];
+}
+function showSkeletons() {
+  $('current-summary').replaceChildren(...skelCards(4));
+  for (const [id, cols] of [['current-table', 4], ['results-table', 5], ['lineup-table', 4], ['players-table', 5]]) {
+    $(id).replaceChildren(...skelTable(cols));
+    $(id).setAttribute('aria-busy', 'true');
+  }
+}
+function clearSkeletons() {
+  for (const el of document.querySelectorAll('[aria-busy="true"]')) el.removeAttribute('aria-busy');
 }
 
 // ---------- Boot ----------
@@ -611,6 +649,7 @@ function setupPast(wars) {
     select.hidden = true;
     $('record').hidden = true;
     $('results-wrap').hidden = true;
+    $('results-table').replaceChildren(); // drop the loading placeholders
     $('details-head').hidden = true;
     $('past-wrap').hidden = true;
     $('past-empty').hidden = false;
@@ -799,13 +838,15 @@ function setupInstall() {
 
 async function main() {
   setupInstall();
+  // Returning visitor: show the page with loading placeholders while their tag is checked (no data yet)
+  const early = CONFIG.gate !== 'off' && !!localStorage.getItem(STORE_KEY);
+  if (early) { $('app').hidden = false; setupTabs(); showSkeletons(); }
   if (!(await unlocked())) return;
-  $('app').hidden = false;
-  setupTabs();
+  if (!early || $('app').hidden) { $('app').hidden = false; setupTabs(); showSkeletons(); }
   showUpdated();
   try {
     const { wars, members, roster } = await loadAll();
-    Object.assign(playerView, { wars, members, roster });
+    Object.assign(playerView, { wars, members, roster, loaded: true });
     setupCurrent(wars);
     const ours = wars.find((w) => w.clan?.badge)?.clan.badge; // newest saved war that has the badge
     if (ours) $('our-badge').replaceChildren(badgeImg(ours, 'lg'));
@@ -821,8 +862,11 @@ async function main() {
     view.currentTags = new Set(members.map((m) => m.tag));
     $('show-former').addEventListener('change', (e) => { view.showFormer = e.target.checked; renderPlayers(); });
     renderPlayers();
+    clearSkeletons();
     if (location.hash.startsWith('#player/')) showTab(location.hash.slice(1)); // opened from a link: draw now the data is here
   } catch (e) {
+    for (const id of ['current-summary', 'current-table', 'results-table', 'lineup-table', 'players-table']) $(id).replaceChildren();
+    clearSkeletons();
     $('current-title').textContent = 'Could not load data';
     $('players-note').textContent = String(e.message);
   }
