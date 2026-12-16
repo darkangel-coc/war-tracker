@@ -79,10 +79,10 @@
     },
     "#QUJV9UGYP": {
       "watchingSince": "2026-12-16T21:05:49Z",
-      "lastActive": null,
+      "lastActive": "2026-12-16T23:05:48Z",
       "sig": {
         "d": 2107,
-        "r": 3085,
+        "r": 3115,
         "b": 4303,
         "x": 209,
         "a": null
@@ -244,9 +244,9 @@
     },
     "#2Q0LVCYV0": {
       "watchingSince": "2026-12-16T21:05:49Z",
-      "lastActive": null,
+      "lastActive": "2026-12-16T23:05:48Z",
       "sig": {
-        "d": 0,
+        "d": 30,
         "r": 417,
         "b": 2452,
         "x": 198,
