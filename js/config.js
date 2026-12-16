@@ -11,6 +11,9 @@ export const CONFIG = {
   passphraseHash: '',
   // Shared "out" list on the Lineup tab, served by the Worker in worker/. Empty = feature off.
   availabilityUrl: 'https://war-tracker-timer.portiq.workers.dev',
+  // Web Push public key for war reminders (the private half is the Worker secret VAPID_PRIVATE_JWK).
+  // Reminders use the same Worker as availabilityUrl. Empty = reminders off.
+  vapidPublicKey: 'BAvkof_MBTWpIviYN7T6RWcNxidxBhu8yiy7A2lrSqfNoOHL0OC0Us5otnxYGri5sFEUHS06gPycghpP60MzGjY',
   // Tags allowed to edit the out list besides leaders and co-leaders. Keep in step with EXTRA_EDITORS
   // in worker/wrangler.toml (the Worker is what actually enforces it).
   extraEditors: [],

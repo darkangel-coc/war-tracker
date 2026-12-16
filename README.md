@@ -28,6 +28,23 @@ from the **Install app** link in the footer (Android/desktop Chrome), or in iPho
 Home Screen. The service worker loads everything from the network first and only falls back to the saved copy
 when offline, so the data is never staler than the live site.
 
+## War reminders (push notifications)
+
+Members turn them on from the footer (**Turn on war reminders**). On iPhone this only works in the installed
+app (iOS 16.4 or newer). The Worker sends, once per war per player:
+
+- **Battle day has started**, within the first 2 hours, if they still have attacks.
+- **War ends in about 3 hours**, if they still have attacks.
+- **War ended: Won/Lost X–Y. Time to start the next war search.**, to leaders and co-leaders only, within
+  6 hours of the end, and only if the next war hasn't started yet.
+
+Players marked out on the Lineup tab get none. The reminder timer runs at :25 each hour, after the :05 data
+fetch is live. Code: `worker/src/push.js` (Web Push encryption and VAPID), `worker/src/reminders.js` (rules),
+`sw.js` (shows the notification). Devices are stored in KV (`sub:` keys); expired ones are removed.
+
+Keys: the private push key is the Worker secret `VAPID_PRIVATE_JWK`; its public half is `vapidPublicKey` in
+`js/config.js`. If you ever replace the key pair, everyone has to turn reminders on again.
+
 ## Shared "out" list
 
 On the Lineup tab, leaders and co-leaders tick **Out** for players who can't play. The list is shared: the

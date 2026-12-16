@@ -45,3 +45,27 @@ async function dropOldVersions(cache, url) {
     if (u.pathname === url.pathname && u.search !== url.search) await cache.delete(old);
   }
 }
+
+// ---------- War reminders (Web Push from the Worker) ----------
+self.addEventListener('push', (event) => {
+  let msg = {};
+  try { msg = event.data ? event.data.json() : {}; } catch {}
+  event.waitUntil(self.registration.showNotification(msg.title || 'Dark Angel', {
+    body: msg.body || '',
+    icon: 'icons/icon-192.png',
+    badge: 'icons/icon-192.png',
+    tag: msg.tag, // a newer reminder of the same kind replaces the older one
+    data: { url: msg.url || './' },
+  }));
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const url = event.notification.data?.url || './';
+  event.waitUntil((async () => {
+    for (const c of await self.clients.matchAll({ type: 'window', includeUncontrolled: true })) {
+      if ('focus' in c) { await c.focus(); if ('navigate' in c) await c.navigate(url).catch(() => {}); return; }
+    }
+    await self.clients.openWindow(url);
+  })());
+});

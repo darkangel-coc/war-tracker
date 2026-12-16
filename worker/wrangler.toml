@@ -13,8 +13,9 @@ workers_dev = true
 preview_urls = false
 
 [triggers]
-# Hourly at :05. GitHub's backup schedule is at :35, half an hour later.
-crons = ["5 * * * *"]
+# :05 starts the data fetch (GitHub's backup schedule is at :35).
+# :25 sends war reminders, by then the :05 data is saved and live on the site. Must match REMINDER_CRON.
+crons = ["5 * * * *", "25 * * * *"]
 
 [[kv_namespaces]]
 binding = "AVAIL"
@@ -28,3 +29,6 @@ SITE_URL = "https://darkangel-coc.github.io/war-tracker"
 ALLOWED_ORIGINS = "https://darkangel-coc.github.io,http://localhost:8000"
 # Extra tags allowed to edit the out list besides leaders and co-leaders (comma separated), e.g. the site owner.
 EXTRA_EDITORS = ""
+# Web Push sender id (a URL or mailto:). The private key is the secret VAPID_PRIVATE_JWK.
+VAPID_SUBJECT = "https://darkangel-coc.github.io/war-tracker"
+REMINDER_CRON = "25 * * * *"

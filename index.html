@@ -16,8 +16,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Lilita+One&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/theme.css?v=d8ffd2c8">
-  <link rel="stylesheet" href="css/style.css?v=d8ffd2c8">
+  <link rel="stylesheet" href="css/theme.css?v=34f44f54">
+  <link rel="stylesheet" href="css/style.css?v=34f44f54">
 </head>
 <body>
   <div id="gate" hidden>
@@ -121,9 +121,11 @@
     </main>
 
     <footer>
-      <p class="session" id="session" hidden><span id="session-who"></span> · <button type="button" class="linkbtn" id="sign-out">Sign out</button><span id="install-wrap" hidden> · <button type="button" class="linkbtn" id="install">Install app</button></span></p>
+      <p class="session" id="session" hidden><span id="session-who"></span> · <span id="reminders-wrap" hidden><button type="button" class="linkbtn" id="reminders">Turn on war reminders</button> · </span><button type="button" class="linkbtn" id="sign-out">Sign out</button><span id="install-wrap" hidden> · <button type="button" class="linkbtn" id="install">Install app</button></span></p>
+      <p class="session" id="reminders-msg" role="status" hidden></p>
       <div id="ios-install" class="card ios-install" hidden>
         <p>To install on iPhone: tap <b>Share</b> <span aria-hidden="true">⎋</span> in Safari, then <b>Add to Home Screen</b>.</p>
+        <p id="ios-install-push" hidden>War reminders work once it's installed: open it from your home screen and turn them on there.</p>
         <button type="button" class="linkbtn" id="ios-install-close">Got it</button>
       </div>
       <p>
@@ -134,7 +136,7 @@
   </div>
 
   <noscript><p style="padding:1rem">This page needs JavaScript.</p></noscript>
-  <script type="module" src="js/app.js?v=d8ffd2c8"></script>
+  <script type="module" src="js/app.js?v=34f44f54"></script>
   <!-- Cloudflare Web Analytics: anonymous visit counts, no cookies. The token is public by design. -->
   <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "67a08811f0ae4e17a23b162bc6018cb6"}'></script>
 </body>

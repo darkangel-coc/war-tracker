@@ -1,8 +1,8 @@
-import { CONFIG } from './config.js?v=d8ffd2c8';
-import { hashPassphrase } from './hash.js?v=d8ffd2c8';
-import { isClanMember, normalizeTag } from './gate.js?v=d8ffd2c8';
-import { statsFromWars, sortStats, starsText, isEnded, warResult, warRecord, playerForm } from './stats.js?v=d8ffd2c8';
-import { buildLineup, WINDOW } from './lineup.js?v=d8ffd2c8';
+import { CONFIG } from './config.js?v=34f44f54';
+import { hashPassphrase } from './hash.js?v=34f44f54';
+import { isClanMember, normalizeTag } from './gate.js?v=34f44f54';
+import { statsFromWars, sortStats, starsText, isEnded, warResult, warRecord, playerForm } from './stats.js?v=34f44f54';
+import { buildLineup, WINDOW } from './lineup.js?v=34f44f54';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -476,26 +476,97 @@ function setupSession(members) {
   const me = CONFIG.gate === 'tag' ? members.find((m) => m.tag === saved) : null;
   $('session-who').textContent = me ? `Signed in as ${me.name}` : 'Signed in';
   $('session').hidden = false;
-  $('sign-out').addEventListener('click', () => {
+  $('sign-out').addEventListener('click', async () => {
+    await stopReminders().catch(() => {}); // reminders belong to the signed-in player
     localStorage.removeItem(STORE_KEY);
     location.replace(location.pathname); // back to the gate, without the tab in the address
+  });
+}
+
+// ---------- War reminders (push notifications) ----------
+const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const pushSupported = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+
+function remindersMsg(text, isError = false) {
+  $('reminders-msg').textContent = text;
+  $('reminders-msg').className = isError ? 'session error' : 'session';
+  $('reminders-msg').hidden = !text;
+}
+
+async function currentPushSub() {
+  if (!pushSupported()) return null;
+  const reg = await navigator.serviceWorker.ready;
+  return reg.pushManager.getSubscription();
+}
+
+async function stopReminders() {
+  const sub = await currentPushSub();
+  if (!sub) return;
+  await fetch(`${CONFIG.availabilityUrl}/push/unsubscribe`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ endpoint: sub.endpoint }),
+  }).catch(() => {});
+  await sub.unsubscribe();
+}
+
+async function startReminders() {
+  if (Notification.permission === 'denied') {
+    throw new Error('Notifications are blocked for this site. Allow them in your phone or browser settings, then try again.');
+  }
+  if ((await Notification.requestPermission()) !== 'granted') throw new Error('Notifications were not allowed.');
+  const reg = await navigator.serviceWorker.ready;
+  const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: CONFIG.vapidPublicKey });
+  const res = await fetch(`${CONFIG.availabilityUrl}/push/subscribe`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ tag: localStorage.getItem(STORE_KEY), subscription: sub.toJSON() }),
+  });
+  if (!res.ok) {
+    await sub.unsubscribe().catch(() => {});
+    const data = await res.json().catch(() => ({}));
+    throw new Error(data.message || `The server answered ${res.status}.`);
+  }
+}
+
+async function setupReminders() {
+  if (!CONFIG.vapidPublicKey || !CONFIG.availabilityUrl || CONFIG.gate !== 'tag' || !localStorage.getItem(STORE_KEY)) return;
+  const button = $('reminders');
+  const show = (label) => { button.textContent = label; $('reminders-wrap').hidden = false; };
+
+  if (!pushSupported() || (isIOS() && !isStandalone())) {
+    // iPhone Safari only allows notifications for the installed app
+    if (isIOS() && !isStandalone()) {
+      show('War reminders');
+      button.addEventListener('click', () => { $('ios-install').hidden = false; $('ios-install-push').hidden = false; });
+    }
+    return;
+  }
+  let on = !!(await currentPushSub().catch(() => null));
+  show(on ? 'War reminders on ✓ (turn off)' : 'Turn on war reminders');
+  button.addEventListener('click', async () => {
+    button.disabled = true;
+    remindersMsg(on ? 'Turning off…' : 'Turning on…');
+    try {
+      if (on) { await stopReminders(); on = false; remindersMsg('War reminders are off.'); }
+      else { await startReminders(); on = true; remindersMsg('War reminders are on. A test notification is on its way.'); }
+    } catch (e) {
+      remindersMsg(String(e.message ?? e), true);
+    }
+    button.textContent = on ? 'War reminders on ✓ (turn off)' : 'Turn on war reminders';
+    button.disabled = false;
   });
 }
 
 // ---------- App install (PWA) ----------
 function setupInstall() {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
-  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-  if (standalone) return; // already installed
+  if (isStandalone()) return; // already installed
   const show = () => { $('install-wrap').hidden = false; };
   // Android / desktop Chrome: the browser hands us an install prompt to use from our own button
   let prompt = null;
   addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); prompt = e; show(); });
   addEventListener('appinstalled', () => { $('install-wrap').hidden = true; });
   // iPhone / iPad Safari has no prompt: show how to do it by hand
-  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent)
-    || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  if (ios) show();
+  if (isIOS()) show();
   $('install').addEventListener('click', async () => {
     if (prompt) { prompt.prompt(); await prompt.userChoice; prompt = null; $('install-wrap').hidden = true; }
     else $('ios-install').hidden = false;
@@ -524,6 +595,7 @@ async function main() {
     setupPast(wars);
     setupLineup(wars, members);
     setupSession(members);
+    setupReminders();
 
     view.stats = statsFromWars(wars);
     view.endedCount = wars.filter(isEnded).length;
