@@ -1,0 +1,17 @@
+{
+  "wars": [
+    {
+      "id": "20261216T151505",
+      "state": "preparation",
+      "startTime": "2026-12-16T15:15:05Z",
+      "endTime": "2026-12-17T15:15:05Z",
+      "teamSize": 25,
+      "attacksPerMember": 2,
+      "opponentName": "Pakistan",
+      "clanStars": 0,
+      "opponentStars": 0,
+      "attacksUsed": 0,
+      "attacksAvailable": 50
+    }
+  ]
+}

@@ -1,0 +1,1328 @@
+{
+  "members": [
+    {
+      "tag": "#RJVYJYGY",
+      "name": "wayne",
+      "role": "coLeader",
+      "townHallLevel": 19,
+      "warStars": 2517,
+      "heroes": [
+        {
+          "name": "Barbarian King",
+          "level": 110,
+          "maxLevel": 115
+        },
+        {
+          "name": "Archer Queen",
+          "level": 110,
+          "maxLevel": 115
+        },
+        {
+          "name": "Grand Warden",
+          "level": 86,
+          "maxLevel": 90
+        },
+        {
+          "name": "Royal Champion",
+          "level": 55,
+          "maxLevel": 60
+        },
+        {
+          "name": "Minion Prince",
+          "level": 95,
+          "maxLevel": 100
+        },
+        {
+          "name": "Dragon Duke",
+          "level": 30,
+          "maxLevel": 30
+        }
+      ]
+    },
+    {
+      "tag": "#PCYCVCCUU",
+      "name": "Robb",
+      "role": "admin",
+      "townHallLevel": 19,
+      "warStars": 1563,
+      "heroes": [
+        {
+          "name": "Barbarian King",
+          "level": 81,
+          "maxLevel": 115
+        },
+        {
+          "name": "Archer Queen",
+          "level": 91,
+          "maxLevel": 115
+        },
+        {
+          "name": "Grand Warden",
+          "level": 60,
+          "maxLevel": 90
+        },
+        {
+          "name": "Royal Champion",
+          "level": 41,
+          "maxLevel": 60
+        },
+        {
+          "name": "Minion Prince",
+          "level": 53,
+          "maxLevel": 100
+        },
+        {
+          "name": "Dragon Duke",
+          "level": 24,
+          "maxLevel": 30
+        }
+      ]
+    },
+    {
+      "tag": "#2Y9CVVLU0",
+      "name": "--ampatuan--",
+      "role": "admin",
+      "townHallLevel": 18,
+      "warStars": 5468,
+      "heroes": [
+        {
+          "name": "Barbarian King",
+          "level": 100,
+          "maxLevel": 115
+        },
+        {
+          "name": "Archer Queen",
+          "level": 105,
+          "maxLevel": 115
+        },
+        {
+          "name": "Grand Warden",
+          "level": 75,
+          "maxLevel": 90
+        },
+        {
+          "name": "Royal Champion",
+          "level": 55,
+          "maxLevel": 60
+        },
+        {
+          "name": "Minion Prince",
+          "level": 90,
+          "maxLevel": 100
+        },
+        {
+          "name": "Dragon Duke",
+          "level": 20,
+          "maxLevel": 30
+        }
+      ]
+    },
+    {
+      "tag": "#Y9LRU2C9",
+      "name": "Flash⚡️",
+      "role": "admin",
+      "townHallLevel": 17,
+      "warStars": 2440,
+      "heroes": [
+        {
+          "name": "Barbarian King",
+          "level": 100,
+          "maxLevel": 115
+        },
+        {
+          "name": "Archer Queen",
+          "level": 100,
+          "maxLevel": 115
+        },
+        {
+          "name": "Grand Warden",
+          "level": 75,
+          "maxLevel": 90
+        },
+        {
+          "name": "Royal Champion",
+          "level": 50,
+          "maxLevel": 60
+        },
+        {
+          "name": "Minion Prince",
+          "level": 86,
+          "maxLevel": 100
+        },
+        {
+          "name": "Dragon Duke",
+          "level": 20,
+          "maxLevel": 30
+        }
+      ]
+    },
+    {
+      "tag": "#2YVLP0QJC",
+      "name": "kiyan :)",
+      "role": "member",
+      "townHallLevel": 19,
+      "warStars": 3394,
+      "heroes": [
+        {
+          "name": "Barbarian King",
+          "level": 108,
+          "maxLevel": 115
+        },
+        {
+          "name": "Archer Queen",
+          "level": 110,
+          "maxLevel": 115
+        },
+        {
+          "name": "Grand Warden",
+          "level": 85,
+          "maxLevel": 90
+        },
+        {
+          "name": "Royal Champion",
+          "level": 55,
+          "maxLevel": 60
+        },
+        {
+          "name": "Minion Prince",
+          "level": 91,
+          "maxLevel": 100
+        },
+        {
+          "name": "Dragon Duke",
+          "level": 23,
+          "maxLevel": 30
+        }
+      ]
+    },
+    {
+      "tag": "#22VVY228V",
+      "name": "ClarkDevil14",
+      "role": "admin",
+      "townHallLevel": 17,
+      "warStars": 2271,
+      "heroes": [
+        {
+          "name": "Barbarian King",
+          "level": 96,
+          "maxLevel": 115
+        },
+        {
+          "name": "Archer Queen",
+          "level": 100,
+          "maxLevel": 115
+        },
+        {
+          "name": "Grand Warden",
+          "level": 70,
+          "maxLevel": 90
+        },
+        {
+          "name": "Royal Champion",
+          "level": 47,
+          "maxLevel": 60
+        },
+        {
+          "name": "Minion Prince",
+          "level": 80,
+          "maxLevel": 100
+        },
+        {
+          "name": "Dragon Duke",
+          "level": 15,
+          "maxLevel": 30
+        }
+      ]
+    },
+    {
+      "tag": "#CQP0G0CJ",
+      "name": "kidflash⚡️",
+      "role": "admin",
+      "townHallLevel": 17,
+      "warStars": 1700,
+      "heroes": [
+        {
+          "name": "Barbarian King",
+          "level": 92,
+          "maxLevel": 115
+        },
+        {
+          "name": "Archer Queen",
+          "level": 91,
+          "maxLevel": 115
+        },
+        {
+          "name": "Grand Warden",
+          "level": 70,
+          "maxLevel": 90
+        },
+        {
+          "name": "Royal Champion",
+          "level": 44,
+          "maxLevel": 60
+        },
+        {
+          "name": "Minion Prince",
+          "level": 74,
+          "maxLevel": 100
+        },
+        {
+          "name": "Dragon Duke",
+          "level": 15,
+          "maxLevel": 30
+        }
+      ]
+    },
+    {
+      "tag": "#QUJV9UGYP",
+      "name": "ChLoBeNa",
+      "role": "admin",
+      "townHallLevel": 18,
+      "warStars": 1037,
+      "heroes": [
+        {
+          "name": "Barbarian King",
+          "level": 107,
+          "maxLevel": 115
+        },
+        {
+          "name": "Archer Queen",
+          "level": 105,
+          "maxLevel": 115
+        },
+        {
+          "name": "Grand Warden",
+          "level": 84,
+          "maxLevel": 90
+        },
+        {
+          "name": "Royal Champion",
+          "level": 55,
+          "maxLevel": 60
+        },
+        {
+          "name": "Minion Prince",
+          "level": 94,
+          "maxLevel": 100
+        },
+        {
+          "name": "Dragon Duke",
+          "level": 25,
+          "maxLevel": 30
+        }
+      ]
+    },
+    {
+      "tag": "#G0VJQJ2VQ",
+      "name": "jhelbeth",
+      "role": "admin",
+      "townHallLevel": 16,
+      "warStars": 1728,
+      "heroes": [
+        {
+          "name": "Barbarian King",
+          "level": 94,
+          "maxLevel": 115
+        },
+        {
+          "name": "Archer Queen",
+          "level": 95,
+          "maxLevel": 115
+        },
+        {
+          "name": "Grand Warden",
+          "level": 70,
+          "maxLevel": 90
+        },
+        {
+          "name": "Royal Champion",
+          "level": 40,
+          "maxLevel": 60
+        },
+        {
+          "name": "Minion Prince",
+          "level": 71,
+          "maxLevel": 100
+        },
+        {
+          "name": "Dragon Duke",
+          "level": 11,
+          "maxLevel": 30
+        }
+      ]
+    },
+    {
+      "tag": "#2UYY8JYPP",
+      "name": "Ecyor <3",
+      "role": "leader",
+      "townHallLevel": 19,
+      "warStars": 3857,
+      "heroes": [
+        {
+          "name": "Barbarian King",
+          "level": 108,
+          "maxLevel": 115
+        },
+        {
+          "name": "Archer Queen",
+          "level": 104,
+          "maxLevel": 115
+        },
+        {
+          "name": "Grand Warden",
+          "level": 80,
+          "maxLevel": 90
+        },
+        {
+          "name": "Royal Champion",
+          "level": 55,
+          "maxLevel": 60
+        },
+        {
+          "name": "Minion Prince",
+          "level": 59,
+          "maxLevel": 100
+        },
+        {
+          "name": "Dragon Duke",
+          "level": 25,
+          "maxLevel": 30
+        }
+      ]
+    },
+    {
+      "tag": "#2LQ9CVCY9",
+      "name": "hasby cland",
+      "role": "admin",
+      "townHallLevel": 19,
+      "warStars": 2389,
+      "heroes": [
+        {
+          "name": "Barbarian King",
+          "level": 62,
+          "maxLevel": 115
+        },
+        {
+          "name": "Archer Queen",
+          "level": 67,
+          "maxLevel": 115
+        },
+        {
+          "name": "Grand Warden",
+          "level": 63,
+          "maxLevel": 90
+        },
+        {
+          "name": "Royal Champion",
+          "level": 40,
+          "maxLevel": 60
+        },
+        {
+          "name": "Minion Prince",
+          "level": 57,
+          "maxLevel": 100
+        },
+        {
+          "name": "Dragon Duke",
+          "level": 17,
+          "maxLevel": 30
+        }
+      ]
+    },
+    {
+      "tag": "#LYG88990",
+      "name": "AKAGAMI_SHANKS",
+      "role": "member",
+      "townHallLevel": 18,
+      "warStars": 2005,
+      "heroes": [
+        {
+          "name": "Barbarian King",
+          "level": 101,
+          "maxLevel": 115
+        },
+        {
+          "name": "Archer Queen",
+          "level": 110,
+          "maxLevel": 115
+        },
+        {
+          "name": "Grand Warden",
+          "level": 79,
+          "maxLevel": 90
+        },
+        {
+          "name": "Royal Champion",
+          "level": 51,
+          "maxLevel": 60
+        },
+        {
+          "name": "Minion Prince",
+          "level": 91,
+          "maxLevel": 100
+        },
+        {
+          "name": "Dragon Duke",
+          "level": 22,
+          "maxLevel": 30
+        }
+      ]
+    },
+    {
+      "tag": "#2J822Q20Q",
+      "name": "LISTER#26",
+      "role": "admin",
+      "townHallLevel": 16,
+      "warStars": 1981,
+      "heroes": [
+        {
+          "name": "Barbarian King",
+          "level": 79,
+          "maxLevel": 115
+        },
+        {
+          "name": "Archer Queen",
+          "level": 75,
+          "maxLevel": 115
+        },
+        {
+          "name": "Grand Warden",
+          "level": 40,
+          "maxLevel": 90
+        },
+        {
+          "name": "Royal Champion",
+          "level": 23,
+          "maxLevel": 60
+        },
+        {
+          "name": "Minion Prince",
+          "level": 47,
+          "maxLevel": 100
+        },
+        {
+          "name": "Dragon Duke",
+          "level": 10,
+          "maxLevel": 30
+        }
+      ]
+    },
+    {
+      "tag": "#GRQLL9G0Y",
+      "name": "Breezy",
+      "role": "admin",
+      "townHallLevel": 18,
+      "warStars": 597,
+      "heroes": [
+        {
+          "name": "Barbarian King",
+          "level": 100,
+          "maxLevel": 115
+        },
+        {
+          "name": "Archer Queen",
+          "level": 110,
+          "maxLevel": 115
+        },
+        {
+          "name": "Grand Warden",
+          "level": 82,
+          "maxLevel": 90
+        },
+        {
+          "name": "Royal Champion",
+          "level": 52,
+          "maxLevel": 60
+        },
+        {
+          "name": "Minion Prince",
+          "level": 90,
+          "maxLevel": 100
+        },
+        {
+          "name": "Dragon Duke",
+          "level": 22,
+          "maxLevel": 30
+        }
+      ]
+    },
+    {
+      "tag": "#UCL2J2Y9",
+      "name": "Chariray13",
+      "role": "member",
+      "townHallLevel": 15,
+      "warStars": 925,
+      "heroes": [
+        {
+          "name": "Barbarian King",
+          "level": 85,
+          "maxLevel": 115
+        },
+        {
+          "name": "Archer Queen",
+          "level": 85,
+          "maxLevel": 115
+        },
+        {
+          "name": "Grand Warden",
+          "level": 60,
+          "maxLevel": 90
+        },
+        {
+          "name": "Royal Champion",
+          "level": 30,
+          "maxLevel": 60
+        },
+        {
+          "name": "Minion Prince",
+          "level": 60,
+          "maxLevel": 100
+        },
+        {
+          "name": "Dragon Duke",
+          "level": 10,
+          "maxLevel": 30
+        }
+      ]
+    },
+    {
+      "tag": "#QCYJJYLUJ",
+      "name": "danlaps23",
+      "role": "member",
+      "townHallLevel": 18,
+      "warStars": 1966,
+      "heroes": [
+        {
+          "name": "Barbarian King",
+          "level": 99,
+          "maxLevel": 115
+        },
+        {
+          "name": "Archer Queen",
+          "level": 96,
+          "maxLevel": 115
+        },
+        {
+          "name": "Grand Warden",
+          "level": 64,
+          "maxLevel": 90
+        },
+        {
+          "name": "Royal Champion",
+          "level": 50,
+          "maxLevel": 60
+        },
+        {
+          "name": "Minion Prince",
+          "level": 73,
+          "maxLevel": 100
+        },
+        {
+          "name": "Dragon Duke",
+          "level": 17,
+          "maxLevel": 30
+        }
+      ]
+    },
+    {
+      "tag": "#R0YG008YV",
+      "name": "Zoe",
+      "role": "coLeader",
+      "townHallLevel": 14,
+      "warStars": 196,
+      "heroes": [
+        {
+          "name": "Barbarian King",
+          "level": 81,
+          "maxLevel": 115
+        },
+        {
+          "name": "Archer Queen",
+          "level": 85,
+          "maxLevel": 115
+        },
+        {
+          "name": "Grand Warden",
+          "level": 57,
+          "maxLevel": 90
+        },
+        {
+          "name": "Royal Champion",
+          "level": 30,
+          "maxLevel": 60
+        },
+        {
+          "name": "Minion Prince",
+          "level": 60,
+          "maxLevel": 100
+        }
+      ]
+    },
+    {
+      "tag": "#2UYQ00UCV",
+      "name": ".EGME.",
+      "role": "admin",
+      "townHallLevel": 15,
+      "warStars": 2627,
+      "heroes": [
+        {
+          "name": "Barbarian King",
+          "level": 88,
+          "maxLevel": 115
+        },
+        {
+          "name": "Archer Queen",
+          "level": 89,
+          "maxLevel": 115
+        },
+        {
+          "name": "Grand Warden",
+          "level": 63,
+          "maxLevel": 90
+        },
+        {
+          "name": "Royal Champion",
+          "level": 34,
+          "maxLevel": 60
+        },
+        {
+          "name": "Minion Prince",
+          "level": 65,
+          "maxLevel": 100
+        },
+        {
+          "name": "Dragon Duke",
+          "level": 10,
+          "maxLevel": 30
+        }
+      ]
+    },
+    {
+      "tag": "#2JP2QRLUY",
+      "name": ".eng-galing.",
+      "role": "member",
+      "townHallLevel": 15,
+      "warStars": 2726,
+      "heroes": [
+        {
+          "name": "Barbarian King",
+          "level": 85,
+          "maxLevel": 115
+        },
+        {
+          "name": "Archer Queen",
+          "level": 85,
+          "maxLevel": 115
+        },
+        {
+          "name": "Grand Warden",
+          "level": 62,
+          "maxLevel": 90
+        },
+        {
+          "name": "Royal Champion",
+          "level": 31,
+          "maxLevel": 60
+        },
+        {
+          "name": "Minion Prince",
+          "level": 58,
+          "maxLevel": 100
+        },
+        {
+          "name": "Dragon Duke",
+          "level": 10,
+          "maxLevel": 30
+        }
+      ]
+    },
+    {
+      "tag": "#80YU9R89C",
+      "name": ".PENGGAPLUK.",
+      "role": "admin",
+      "townHallLevel": 15,
+      "warStars": 2800,
+      "heroes": [
+        {
+          "name": "Barbarian King",
+          "level": 85,
+          "maxLevel": 115
+        },
+        {
+          "name": "Archer Queen",
+          "level": 85,
+          "maxLevel": 115
+        },
+        {
+          "name": "Grand Warden",
+          "level": 61,
+          "maxLevel": 90
+        },
+        {
+          "name": "Royal Champion",
+          "level": 33,
+          "maxLevel": 60
+        },
+        {
+          "name": "Minion Prince",
+          "level": 61,
+          "maxLevel": 100
+        },
+        {
+          "name": "Dragon Duke",
+          "level": 9,
+          "maxLevel": 30
+        }
+      ]
+    },
+    {
+      "tag": "#2YYJ2QGYY",
+      "name": "kim",
+      "role": "member",
+      "townHallLevel": 16,
+      "warStars": 682,
+      "heroes": [
+        {
+          "name": "Barbarian King",
+          "level": 89,
+          "maxLevel": 115
+        },
+        {
+          "name": "Archer Queen",
+          "level": 95,
+          "maxLevel": 115
+        },
+        {
+          "name": "Grand Warden",
+          "level": 67,
+          "maxLevel": 90
+        },
+        {
+          "name": "Royal Champion",
+          "level": 40,
+          "maxLevel": 60
+        },
+        {
+          "name": "Minion Prince",
+          "level": 63,
+          "maxLevel": 100
+        },
+        {
+          "name": "Dragon Duke",
+          "level": 14,
+          "maxLevel": 30
+        }
+      ]
+    },
+    {
+      "tag": "#YVRRVVU9J",
+      "name": "marc",
+      "role": "member",
+      "townHallLevel": 15,
+      "warStars": 494,
+      "heroes": [
+        {
+          "name": "Barbarian King",
+          "level": 68,
+          "maxLevel": 115
+        },
+        {
+          "name": "Archer Queen",
+          "level": 67,
+          "maxLevel": 115
+        },
+        {
+          "name": "Grand Warden",
+          "level": 38,
+          "maxLevel": 90
+        },
+        {
+          "name": "Royal Champion",
+          "level": 26,
+          "maxLevel": 60
+        },
+        {
+          "name": "Minion Prince",
+          "level": 59,
+          "maxLevel": 100
+        },
+        {
+          "name": "Dragon Duke",
+          "level": 10,
+          "maxLevel": 30
+        }
+      ]
+    },
+    {
+      "tag": "#2Q0LVCYV0",
+      "name": "leafar",
+      "role": "admin",
+      "townHallLevel": 13,
+      "warStars": 4742,
+      "heroes": [
+        {
+          "name": "Barbarian King",
+          "level": 75,
+          "maxLevel": 115
+        },
+        {
+          "name": "Archer Queen",
+          "level": 75,
+          "maxLevel": 115
+        },
+        {
+          "name": "Grand Warden",
+          "level": 50,
+          "maxLevel": 90
+        },
+        {
+          "name": "Royal Champion",
+          "level": 25,
+          "maxLevel": 60
+        },
+        {
+          "name": "Minion Prince",
+          "level": 50,
+          "maxLevel": 100
+        }
+      ]
+    },
+    {
+      "tag": "#88QP9G9J8",
+      "name": "C9ll911",
+      "role": "member",
+      "townHallLevel": 14,
+      "warStars": 534,
+      "heroes": [
+        {
+          "name": "Barbarian King",
+          "level": 71,
+          "maxLevel": 115
+        },
+        {
+          "name": "Archer Queen",
+          "level": 76,
+          "maxLevel": 115
+        },
+        {
+          "name": "Grand Warden",
+          "level": 49,
+          "maxLevel": 90
+        },
+        {
+          "name": "Royal Champion",
+          "level": 27,
+          "maxLevel": 60
+        },
+        {
+          "name": "Minion Prince",
+          "level": 54,
+          "maxLevel": 100
+        }
+      ]
+    },
+    {
+      "tag": "#QGQL8C8GV",
+      "name": "sweet potato.",
+      "role": "member",
+      "townHallLevel": 16,
+      "warStars": 983,
+      "heroes": [
+        {
+          "name": "Barbarian King",
+          "level": 92,
+          "maxLevel": 115
+        },
+        {
+          "name": "Archer Queen",
+          "level": 95,
+          "maxLevel": 115
+        },
+        {
+          "name": "Grand Warden",
+          "level": 70,
+          "maxLevel": 90
+        },
+        {
+          "name": "Royal Champion",
+          "level": 41,
+          "maxLevel": 60
+        },
+        {
+          "name": "Minion Prince",
+          "level": 70,
+          "maxLevel": 100
+        },
+        {
+          "name": "Dragon Duke",
+          "level": 12,
+          "maxLevel": 30
+        }
+      ]
+    },
+    {
+      "tag": "#LCYULUR9L",
+      "name": "tabios",
+      "role": "admin",
+      "townHallLevel": 15,
+      "warStars": 378,
+      "heroes": [
+        {
+          "name": "Barbarian King",
+          "level": 46,
+          "maxLevel": 115
+        },
+        {
+          "name": "Archer Queen",
+          "level": 60,
+          "maxLevel": 115
+        },
+        {
+          "name": "Grand Warden",
+          "level": 35,
+          "maxLevel": 90
+        },
+        {
+          "name": "Royal Champion",
+          "level": 23,
+          "maxLevel": 60
+        },
+        {
+          "name": "Minion Prince",
+          "level": 30,
+          "maxLevel": 100
+        },
+        {
+          "name": "Dragon Duke",
+          "level": 9,
+          "maxLevel": 30
+        }
+      ]
+    },
+    {
+      "tag": "#GPJQ80RQV",
+      "name": "NIGHT MARE",
+      "role": "member",
+      "townHallLevel": 14,
+      "warStars": 353,
+      "heroes": [
+        {
+          "name": "Barbarian King",
+          "level": 78,
+          "maxLevel": 115
+        },
+        {
+          "name": "Archer Queen",
+          "level": 84,
+          "maxLevel": 115
+        },
+        {
+          "name": "Grand Warden",
+          "level": 58,
+          "maxLevel": 90
+        },
+        {
+          "name": "Royal Champion",
+          "level": 30,
+          "maxLevel": 60
+        },
+        {
+          "name": "Minion Prince",
+          "level": 50,
+          "maxLevel": 100
+        }
+      ]
+    },
+    {
+      "tag": "#YY9U2P90P",
+      "name": "BozxMapagMahaL",
+      "role": "member",
+      "townHallLevel": 13,
+      "warStars": 554,
+      "heroes": [
+        {
+          "name": "Barbarian King",
+          "level": 75,
+          "maxLevel": 115
+        },
+        {
+          "name": "Archer Queen",
+          "level": 75,
+          "maxLevel": 115
+        },
+        {
+          "name": "Grand Warden",
+          "level": 50,
+          "maxLevel": 90
+        },
+        {
+          "name": "Royal Champion",
+          "level": 25,
+          "maxLevel": 60
+        },
+        {
+          "name": "Minion Prince",
+          "level": 50,
+          "maxLevel": 100
+        }
+      ]
+    },
+    {
+      "tag": "#R0QPU98CL",
+      "name": "sauron",
+      "role": "admin",
+      "townHallLevel": 13,
+      "warStars": 150,
+      "heroes": [
+        {
+          "name": "Barbarian King",
+          "level": 65,
+          "maxLevel": 115
+        },
+        {
+          "name": "Archer Queen",
+          "level": 65,
+          "maxLevel": 115
+        },
+        {
+          "name": "Grand Warden",
+          "level": 40,
+          "maxLevel": 90
+        },
+        {
+          "name": "Minion Prince",
+          "level": 40,
+          "maxLevel": 100
+        }
+      ]
+    },
+    {
+      "tag": "#R0JQQ9UUJ",
+      "name": "Justine",
+      "role": "member",
+      "townHallLevel": 13,
+      "warStars": 283,
+      "heroes": [
+        {
+          "name": "Barbarian King",
+          "level": 42,
+          "maxLevel": 115
+        },
+        {
+          "name": "Archer Queen",
+          "level": 48,
+          "maxLevel": 115
+        },
+        {
+          "name": "Grand Warden",
+          "level": 34,
+          "maxLevel": 90
+        },
+        {
+          "name": "Royal Champion",
+          "level": 3,
+          "maxLevel": 60
+        },
+        {
+          "name": "Minion Prince",
+          "level": 40,
+          "maxLevel": 100
+        }
+      ]
+    },
+    {
+      "tag": "#GCVG0JPLL",
+      "name": "BABY AMA",
+      "role": "member",
+      "townHallLevel": 13,
+      "warStars": 292,
+      "heroes": [
+        {
+          "name": "Barbarian King",
+          "level": 35,
+          "maxLevel": 115
+        },
+        {
+          "name": "Archer Queen",
+          "level": 33,
+          "maxLevel": 115
+        },
+        {
+          "name": "Grand Warden",
+          "level": 17,
+          "maxLevel": 90
+        },
+        {
+          "name": "Royal Champion",
+          "level": 14,
+          "maxLevel": 60
+        },
+        {
+          "name": "Minion Prince",
+          "level": 33,
+          "maxLevel": 100
+        }
+      ]
+    },
+    {
+      "tag": "#GU80QPP9L",
+      "name": "Onix",
+      "role": "member",
+      "townHallLevel": 12,
+      "warStars": 207,
+      "heroes": [
+        {
+          "name": "Barbarian King",
+          "level": 46,
+          "maxLevel": 115
+        },
+        {
+          "name": "Archer Queen",
+          "level": 45,
+          "maxLevel": 115
+        },
+        {
+          "name": "Grand Warden",
+          "level": 21,
+          "maxLevel": 90
+        },
+        {
+          "name": "Minion Prince",
+          "level": 33,
+          "maxLevel": 100
+        }
+      ]
+    },
+    {
+      "tag": "#R0JRJJLL9",
+      "name": "Papi P.",
+      "role": "member",
+      "townHallLevel": 10,
+      "warStars": 45,
+      "heroes": [
+        {
+          "name": "Barbarian King",
+          "level": 35,
+          "maxLevel": 115
+        },
+        {
+          "name": "Archer Queen",
+          "level": 38,
+          "maxLevel": 115
+        },
+        {
+          "name": "Minion Prince",
+          "level": 16,
+          "maxLevel": 100
+        }
+      ]
+    },
+    {
+      "tag": "#GQ0QLU9YQ",
+      "name": "kiffy",
+      "role": "member",
+      "townHallLevel": 11,
+      "warStars": 23,
+      "heroes": [
+        {
+          "name": "Barbarian King",
+          "level": 20,
+          "maxLevel": 115
+        },
+        {
+          "name": "Archer Queen",
+          "level": 6,
+          "maxLevel": 115
+        },
+        {
+          "name": "Minion Prince",
+          "level": 4,
+          "maxLevel": 100
+        },
+        {
+          "name": "Grand Warden",
+          "level": 1,
+          "maxLevel": 90
+        }
+      ]
+    },
+    {
+      "tag": "#GJPJUPGJU",
+      "name": "JogoLawang",
+      "role": "admin",
+      "townHallLevel": 18,
+      "warStars": 895,
+      "heroes": [
+        {
+          "name": "Barbarian King",
+          "level": 13,
+          "maxLevel": 115
+        },
+        {
+          "name": "Archer Queen",
+          "level": 28,
+          "maxLevel": 115
+        },
+        {
+          "name": "Grand Warden",
+          "level": 26,
+          "maxLevel": 90
+        },
+        {
+          "name": "Royal Champion",
+          "level": 20,
+          "maxLevel": 60
+        },
+        {
+          "name": "Minion Prince",
+          "level": 13,
+          "maxLevel": 100
+        },
+        {
+          "name": "Dragon Duke",
+          "level": 13,
+          "maxLevel": 30
+        }
+      ]
+    },
+    {
+      "tag": "#LGRJVJLUV",
+      "name": "OM3GA",
+      "role": "member",
+      "townHallLevel": 15,
+      "warStars": 803,
+      "heroes": [
+        {
+          "name": "Barbarian King",
+          "level": 56,
+          "maxLevel": 115
+        },
+        {
+          "name": "Archer Queen",
+          "level": 56,
+          "maxLevel": 115
+        },
+        {
+          "name": "Grand Warden",
+          "level": 40,
+          "maxLevel": 90
+        },
+        {
+          "name": "Royal Champion",
+          "level": 32,
+          "maxLevel": 60
+        },
+        {
+          "name": "Minion Prince",
+          "level": 44,
+          "maxLevel": 100
+        },
+        {
+          "name": "Dragon Duke",
+          "level": 4,
+          "maxLevel": 30
+        }
+      ]
+    }
+  ]
+}

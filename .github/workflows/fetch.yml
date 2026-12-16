@@ -1,0 +1,47 @@
+name: Fetch war data
+
+on:
+  # "Run workflow" button on the Actions tab (and what the dashboard Refresh button will call)
+  workflow_dispatch:
+  # Safety net so a war is never lost: hourly. Commits only happen when data changed.
+  schedule:
+    - cron: '7 * * * *'
+
+permissions:
+  contents: write
+
+# Never run two fetches at once (avoids push conflicts)
+concurrency:
+  group: fetch-war-data
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Test
+        run: npm test
+
+      - name: Fetch from the Clash of Clans API
+        env:
+          COC_API_KEY: ${{ secrets.COC_API_KEY }}
+        run: node scripts/fetch.mjs
+
+      - name: Commit data if changed
+        run: |
+          git config user.name "war-tracker bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          if git diff --cached --quiet; then
+            echo "No data changes."
+          else
+            git commit -m "data: update war snapshot"
+            git push
+          fi

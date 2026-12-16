@@ -1,0 +1,379 @@
+{
+  "id": "20261216T151505",
+  "state": "preparation",
+  "teamSize": 25,
+  "attacksPerMember": 2,
+  "preparationStartTime": "2026-12-15T16:15:05Z",
+  "startTime": "2026-12-16T15:15:05Z",
+  "endTime": "2026-12-17T15:15:05Z",
+  "clan": {
+    "tag": "#2J9R2R2PP",
+    "name": "*Dark Angel 2™",
+    "clanLevel": 22,
+    "stars": 0,
+    "destructionPercentage": 0,
+    "attacks": 0,
+    "members": [
+      {
+        "tag": "#2UYY8JYPP",
+        "name": "Ecyor <3",
+        "townhallLevel": 19,
+        "mapPosition": 2,
+        "attacks": [],
+        "opponentAttacks": 0
+      },
+      {
+        "tag": "#YY9U2P90P",
+        "name": "BozxMapagMahaL",
+        "townhallLevel": 13,
+        "mapPosition": 22,
+        "attacks": [],
+        "opponentAttacks": 0
+      },
+      {
+        "tag": "#2Q0LVCYV0",
+        "name": "leafar",
+        "townhallLevel": 13,
+        "mapPosition": 21,
+        "attacks": [],
+        "opponentAttacks": 0
+      },
+      {
+        "tag": "#QCYJJYLUJ",
+        "name": "danlaps23",
+        "townhallLevel": 18,
+        "mapPosition": 6,
+        "attacks": [],
+        "opponentAttacks": 0
+      },
+      {
+        "tag": "#88QP9G9J8",
+        "name": "C9ll911",
+        "townhallLevel": 14,
+        "mapPosition": 20,
+        "attacks": [],
+        "opponentAttacks": 0
+      },
+      {
+        "tag": "#2JP2QRLUY",
+        "name": ".eng-galing.",
+        "townhallLevel": 15,
+        "mapPosition": 16,
+        "attacks": [],
+        "opponentAttacks": 0
+      },
+      {
+        "tag": "#Y9LRU2C9",
+        "name": "Flash⚡️",
+        "townhallLevel": 17,
+        "mapPosition": 8,
+        "attacks": [],
+        "opponentAttacks": 0
+      },
+      {
+        "tag": "#GPJQ80RQV",
+        "name": "NIGHT MARE",
+        "townhallLevel": 14,
+        "mapPosition": 19,
+        "attacks": [],
+        "opponentAttacks": 0
+      },
+      {
+        "tag": "#22VVY228V",
+        "name": "ClarkDevil14",
+        "townhallLevel": 17,
+        "mapPosition": 9,
+        "attacks": [],
+        "opponentAttacks": 0
+      },
+      {
+        "tag": "#QUJV9UGYP",
+        "name": "ChLoBeNa",
+        "townhallLevel": 18,
+        "mapPosition": 7,
+        "attacks": [],
+        "opponentAttacks": 0
+      },
+      {
+        "tag": "#R0JQQ9UUJ",
+        "name": "Justine",
+        "townhallLevel": 13,
+        "mapPosition": 25,
+        "attacks": [],
+        "opponentAttacks": 0
+      },
+      {
+        "tag": "#R0YG008YV",
+        "name": "Zoe",
+        "townhallLevel": 14,
+        "mapPosition": 18,
+        "attacks": [],
+        "opponentAttacks": 0
+      },
+      {
+        "tag": "#2LQ9CVCY9",
+        "name": "hasby cland",
+        "townhallLevel": 19,
+        "mapPosition": 4,
+        "attacks": [],
+        "opponentAttacks": 0
+      },
+      {
+        "tag": "#G0VJQJ2VQ",
+        "name": "jhelbeth",
+        "townhallLevel": 16,
+        "mapPosition": 11,
+        "attacks": [],
+        "opponentAttacks": 0
+      },
+      {
+        "tag": "#CQP0G0CJ",
+        "name": "kidflash⚡️",
+        "townhallLevel": 17,
+        "mapPosition": 10,
+        "attacks": [],
+        "opponentAttacks": 0
+      },
+      {
+        "tag": "#80YU9R89C",
+        "name": ".PENGGAPLUK.",
+        "townhallLevel": 15,
+        "mapPosition": 17,
+        "attacks": [],
+        "opponentAttacks": 0
+      },
+      {
+        "tag": "#RJVYJYGY",
+        "name": "wayne",
+        "townhallLevel": 19,
+        "mapPosition": 1,
+        "attacks": [],
+        "opponentAttacks": 0
+      },
+      {
+        "tag": "#YVRRVVU9J",
+        "name": "marc",
+        "townhallLevel": 15,
+        "mapPosition": 13,
+        "attacks": [],
+        "opponentAttacks": 0
+      },
+      {
+        "tag": "#2UYQ00UCV",
+        "name": ".EGME.",
+        "townhallLevel": 15,
+        "mapPosition": 14,
+        "attacks": [],
+        "opponentAttacks": 0
+      },
+      {
+        "tag": "#PCYCVCCUU",
+        "name": "Robb",
+        "townhallLevel": 19,
+        "mapPosition": 3,
+        "attacks": [],
+        "opponentAttacks": 0
+      },
+      {
+        "tag": "#2J822Q20Q",
+        "name": "LISTER#26",
+        "townhallLevel": 16,
+        "mapPosition": 12,
+        "attacks": [],
+        "opponentAttacks": 0
+      },
+      {
+        "tag": "#2Y9CVVLU0",
+        "name": "--ampatuan--",
+        "townhallLevel": 18,
+        "mapPosition": 5,
+        "attacks": [],
+        "opponentAttacks": 0
+      },
+      {
+        "tag": "#UCL2J2Y9",
+        "name": "Chariray13",
+        "townhallLevel": 15,
+        "mapPosition": 15,
+        "attacks": [],
+        "opponentAttacks": 0
+      },
+      {
+        "tag": "#R0QPU98CL",
+        "name": "sauron",
+        "townhallLevel": 13,
+        "mapPosition": 24,
+        "attacks": [],
+        "opponentAttacks": 0
+      },
+      {
+        "tag": "#GCVG0JPLL",
+        "name": "BABY AMA",
+        "townhallLevel": 13,
+        "mapPosition": 23,
+        "attacks": [],
+        "opponentAttacks": 0
+      }
+    ]
+  },
+  "opponent": {
+    "tag": "#2P0RJRU9J",
+    "name": "Pakistan",
+    "clanLevel": 24,
+    "stars": 0,
+    "destructionPercentage": 0,
+    "attacks": 0,
+    "members": [
+      {
+        "tag": "#V2YY9Q0U",
+        "name": "+beuwolf",
+        "townhallLevel": 16,
+        "mapPosition": 13
+      },
+      {
+        "tag": "#8UJ9P0PJY",
+        "name": "NicoRobin",
+        "townhallLevel": 19,
+        "mapPosition": 1
+      },
+      {
+        "tag": "#LJPRRV2GY",
+        "name": "Danger Here",
+        "townhallLevel": 17,
+        "mapPosition": 10
+      },
+      {
+        "tag": "#Q0GUC8GY0",
+        "name": "1NotYourShafiq",
+        "townhallLevel": 17,
+        "mapPosition": 11
+      },
+      {
+        "tag": "#QRU2GUPGR",
+        "name": "Daniyal ♥️",
+        "townhallLevel": 15,
+        "mapPosition": 16
+      },
+      {
+        "tag": "#8C8Y0UY9U",
+        "name": "Monkey D LuffY",
+        "townhallLevel": 17,
+        "mapPosition": 8
+      },
+      {
+        "tag": "#QP0RJVRYR",
+        "name": "تلاش عشق",
+        "townhallLevel": 15,
+        "mapPosition": 15
+      },
+      {
+        "tag": "#PLVJRYR0L",
+        "name": "KARTIK",
+        "townhallLevel": 14,
+        "mapPosition": 18
+      },
+      {
+        "tag": "#QCUQU2LQ9",
+        "name": "Legeñd Huñter",
+        "townhallLevel": 18,
+        "mapPosition": 7
+      },
+      {
+        "tag": "#QRUC9QUJ8",
+        "name": "Mr.GhøsT",
+        "townhallLevel": 19,
+        "mapPosition": 3
+      },
+      {
+        "tag": "#Y8YLVLGQ",
+        "name": "soheb",
+        "townhallLevel": 18,
+        "mapPosition": 4
+      },
+      {
+        "tag": "#Q99YLUVJQ",
+        "name": "dogy",
+        "townhallLevel": 13,
+        "mapPosition": 23
+      },
+      {
+        "tag": "#2PJLJYLC2",
+        "name": "saad shah",
+        "townhallLevel": 14,
+        "mapPosition": 20
+      },
+      {
+        "tag": "#2Y8LJ8JPY",
+        "name": "Sohaib Rumi",
+        "townhallLevel": 18,
+        "mapPosition": 5
+      },
+      {
+        "tag": "#2UC9QRQJY",
+        "name": "Raees",
+        "townhallLevel": 17,
+        "mapPosition": 9
+      },
+      {
+        "tag": "#QC2R8Q0QV",
+        "name": "Sultan",
+        "townhallLevel": 15,
+        "mapPosition": 17
+      },
+      {
+        "tag": "#GPV9PVCYV",
+        "name": "waleedzaman",
+        "townhallLevel": 15,
+        "mapPosition": 14
+      },
+      {
+        "tag": "#GLVLLJ0P",
+        "name": "Xander",
+        "townhallLevel": 18,
+        "mapPosition": 6
+      },
+      {
+        "tag": "#Q0YRJCGGL",
+        "name": "WARRIOR",
+        "townhallLevel": 13,
+        "mapPosition": 24
+      },
+      {
+        "tag": "#GR2CJ2GQP",
+        "name": "PHOENIX",
+        "townhallLevel": 18,
+        "mapPosition": 12
+      },
+      {
+        "tag": "#Y828PP2LQ",
+        "name": "CHEEMA",
+        "townhallLevel": 19,
+        "mapPosition": 2
+      },
+      {
+        "tag": "#RPRC8J2YY",
+        "name": "raja",
+        "townhallLevel": 11,
+        "mapPosition": 25
+      },
+      {
+        "tag": "#V2U8YYGY",
+        "name": "DORA~",
+        "townhallLevel": 13,
+        "mapPosition": 21
+      },
+      {
+        "tag": "#G0L0P9U92",
+        "name": "hamza",
+        "townhallLevel": 13,
+        "mapPosition": 22
+      },
+      {
+        "tag": "#G8VY9RCJR",
+        "name": "MONKEY D. LUFFY",
+        "townhallLevel": 14,
+        "mapPosition": 19
+      }
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "name": "war-tracker",
+  "private": true,
+  "type": "module",
+  "description": "Casual war tracker for the Dark Angel clan (unofficial fan project)",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "fetch": "node scripts/fetch.mjs",
+    "test": "node --test test/*.test.mjs"
+  }
+}
