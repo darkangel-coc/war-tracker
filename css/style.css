@@ -197,7 +197,9 @@ input[type=checkbox] { width: 1.15rem; height: 1.15rem; accent-color: var(--gold
 .btn.small { font-size: .9rem; padding: .3rem .9rem; }
 .out-help { margin-top: 1rem; }
 .legend { font-size: .85rem; }
-.legend .dot { margin: 0 .2rem 0 .6rem; vertical-align: -1px; }
+.legend { display: flex; flex-wrap: wrap; column-gap: .75rem; row-gap: .2rem; align-items: center; }
+.legend .lg { white-space: nowrap; }
+.legend .dot { margin: 0 .3rem 0 0; vertical-align: -1px; }
 
 /* ---------- Phones ---------- */
 @media (max-width: 640px) {
