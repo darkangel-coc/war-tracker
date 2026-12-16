@@ -1,8 +1,14 @@
 name: Fetch war data
 
 on:
-  # "Run workflow" button on the Actions tab (and what the dashboard Refresh button will call)
+  # "Run workflow" button on the Actions tab, and what an outside timer (e.g. a Cloudflare cron) calls.
+  # Tick "force" to fetch even if another run fetched in the last 20 minutes.
   workflow_dispatch:
+    inputs:
+      force:
+        description: Fetch even if a fetch ran in the last 20 minutes
+        type: boolean
+        default: false
   # Safety net so a war is never lost. Twice an hour, off the busy top-of-hour slot, because GitHub
   # sometimes skips scheduled runs on quiet repos. Commits only happen when data changed.
   schedule:
@@ -12,7 +18,7 @@ on:
 permissions:
   contents: write
 
-# Never run two fetches at once (avoids push conflicts)
+# Never run two fetches at once (avoids push conflicts). A second trigger waits for the first.
 concurrency:
   group: fetch-war-data
   cancel-in-progress: false
@@ -22,21 +28,58 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      # Time slots: a 20-minute slot for "did we fetch recently" and a 6-hour slot for player profiles.
+      # A marker is saved in the Actions cache only after a real fetch, so a skipped run never counts.
+      - name: Time slots
+        id: slot
+        run: |
+          now=$(date -u +%s)
+          echo "fetch=$(( now / 1200 ))" >> "$GITHUB_OUTPUT"
+          echo "profiles=$(( now / 21600 ))" >> "$GITHUB_OUTPUT"
+
+      - name: Fetched in the last 20 minutes?
+        id: recent
+        if: ${{ !inputs.force }}
+        uses: actions/cache/restore@v4
+        with:
+          path: .fetch-marker
+          key: fetch-${{ steps.slot.outputs.fetch }}
+          lookup-only: true
+
+      - name: Profiles refreshed in this 6-hour slot?
+        id: profiles
+        if: steps.recent.outputs.cache-hit != 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: .profiles-marker
+          key: profiles-${{ steps.slot.outputs.profiles }}
+          lookup-only: true
+
+      - name: Skip (fetched recently)
+        if: steps.recent.outputs.cache-hit == 'true'
+        run: echo "A fetch already ran in this 20-minute slot. Nothing to do."
+
       - uses: actions/checkout@v4
+        if: steps.recent.outputs.cache-hit != 'true'
 
       - uses: actions/setup-node@v4
+        if: steps.recent.outputs.cache-hit != 'true'
         with:
           node-version: 22
 
       - name: Test
+        if: steps.recent.outputs.cache-hit != 'true'
         run: npm test
 
       - name: Fetch from the Clash of Clans API
+        if: steps.recent.outputs.cache-hit != 'true'
         env:
           COC_API_KEY: ${{ secrets.COC_API_KEY }}
+          REFRESH_PROFILES: ${{ steps.profiles.outputs.cache-hit != 'true' }}
         run: node scripts/fetch.mjs
 
       - name: Commit data if changed
+        if: steps.recent.outputs.cache-hit != 'true'
         run: |
           git config user.name "war-tracker bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -47,3 +90,23 @@ jobs:
             git commit -m "data: update war snapshot"
             git push
           fi
+
+      - name: Write markers
+        if: steps.recent.outputs.cache-hit != 'true'
+        run: |
+          date -u > .fetch-marker
+          date -u > .profiles-marker
+
+      - name: Remember this fetch
+        if: steps.recent.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .fetch-marker
+          key: fetch-${{ steps.slot.outputs.fetch }}
+
+      - name: Remember the profile refresh
+        if: steps.recent.outputs.cache-hit != 'true' && steps.profiles.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .profiles-marker
+          key: profiles-${{ steps.slot.outputs.profiles }}

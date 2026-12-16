@@ -10,6 +10,8 @@ Unofficial fan project. Not affiliated with, endorsed by, or sponsored by Superc
 
 1. A GitHub Action (`.github/workflows/fetch.yml`) runs twice an hour, and can be run by hand from the Actions tab.
 2. It runs `scripts/fetch.mjs`, which reads the clan's current war and member list from the official Clash of Clans API and saves JSON under `data/`.
+   - If a fetch already ran in the last 20 minutes, the run stops before calling the API (so several timers can trigger it without extra calls). Tick **force** on the Run workflow button to fetch anyway.
+   - Player profiles (hero levels) are refreshed every 6 hours, and straight away for new members. Other runs make just 2 API calls.
 3. If the data changed, the Action commits it. GitHub Pages then serves the static site (`index.html`, `css/`, `js/`) which reads those JSON files.
 
 The API only exposes the current war, so history exists only from the first saved war. The hourly run is what captures each war's final attacks before the next war replaces it.

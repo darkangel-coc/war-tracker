@@ -86,3 +86,50 @@ test('an ended war is not overwritten by older in-progress data', async () => {
   const war = JSON.parse(await readFile(path.join(dataDir, 'wars', '20261216T120000.json'), 'utf8'));
   assert.equal(war.state, 'warEnded');
 });
+
+// ---- profile refresh: only when asked, or for new members ----
+function countingApi(memberItems) {
+  const calls = [];
+  const api = async (p) => {
+    calls.push(p);
+    if (p.endsWith('/currentwar')) return { state: 'notInWar' };
+    if (p.endsWith('/members')) return { items: memberItems };
+    if (p.startsWith('/players/')) return { townHallLevel: 16, warStars: 50, heroes: [{ name: 'Archer Queen', level: 70, maxLevel: 95, village: 'home' }] };
+    throw new Error('unexpected ' + p);
+  };
+  return { api, profileCalls: () => calls.filter((c) => c.startsWith('/players/')).length };
+}
+
+test('without a refresh, saved profiles are kept and no profile calls are made', async () => {
+  const dataDir = await tmp();
+  const items = [{ tag: '#A', name: 'Alice', role: 'leader', townHallLevel: 16 }, { tag: '#B', name: 'Bob', role: 'member', townHallLevel: 15 }];
+  await run({ fetchJson: countingApi(items).api, dataDir, log: quiet, refreshProfiles: true });
+
+  const renamed = [{ ...items[0], name: 'Alice2', role: 'coLeader', townHallLevel: 17 }, items[1]];
+  const c = countingApi(renamed);
+  await run({ fetchJson: c.api, dataDir, log: quiet, refreshProfiles: false });
+  assert.equal(c.profileCalls(), 0);
+  const { members } = JSON.parse(await readFile(path.join(dataDir, 'members.json'), 'utf8'));
+  assert.equal(members[0].name, 'Alice2');
+  assert.equal(members[0].role, 'coLeader');
+  assert.equal(members[0].townHallLevel, 17); // taken from the member list
+  assert.equal(members[0].heroes[0].name, 'Archer Queen'); // kept from the saved profile
+});
+
+test('a new member gets a profile fetched even without a refresh', async () => {
+  const dataDir = await tmp();
+  const items = [{ tag: '#A', name: 'Alice', role: 'leader' }];
+  await run({ fetchJson: countingApi(items).api, dataDir, log: quiet });
+  const c = countingApi([...items, { tag: '#N', name: 'Newbie', role: 'member' }]);
+  await run({ fetchJson: c.api, dataDir, log: quiet, refreshProfiles: false });
+  assert.equal(c.profileCalls(), 1);
+});
+
+test('a refresh fetches every profile', async () => {
+  const dataDir = await tmp();
+  const items = [{ tag: '#A', name: 'Alice', role: 'leader' }, { tag: '#B', name: 'Bob', role: 'member' }];
+  await run({ fetchJson: countingApi(items).api, dataDir, log: quiet });
+  const c = countingApi(items);
+  await run({ fetchJson: c.api, dataDir, log: quiet, refreshProfiles: true });
+  assert.equal(c.profileCalls(), 2);
+});

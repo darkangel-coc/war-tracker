@@ -4,6 +4,7 @@
 // Usage: COC_API_KEY=... node scripts/fetch.mjs
 // Env:   CLAN_TAG   default "#2J9R2R2PP"
 //        COC_API_BASE default "https://cocproxy.royaleapi.dev/v1"
+//        REFRESH_PROFILES "false" = only fetch profiles for new members (the workflow sets this)
 
 import { readFile, writeFile, readdir, mkdir } from 'node:fs/promises';
 import path from 'node:path';
@@ -93,24 +94,41 @@ async function mapLimit(items, limit, fn) {
   return out;
 }
 
-async function saveMembers({ fetchJson, clanTag, dataDir, log }) {
+/**
+ * The member list (1 call) is read every run. Player profiles (1 call each, for hero levels) are only
+ * fetched for everyone when refreshProfiles is true (the workflow sets this every 6 hours), and
+ * otherwise only for players who are new to the list. Everyone else keeps their saved profile,
+ * with name, role and town hall updated from the member list.
+ */
+async function saveMembers({ fetchJson, clanTag, dataDir, log, refreshProfiles }) {
+  const file = path.join(dataDir, 'members.json');
   const { items = [] } = await fetchJson(`/clans/${encodeURIComponent(clanTag)}/members`);
+  const saved = new Map(((await readJson(file))?.members ?? []).map((m) => [m.tag, m]));
+
+  let fetched = 0;
   const players = await mapLimit(items, 5, async (m) => {
+    const kept = saved.get(m.tag);
+    if (kept && !refreshProfiles) {
+      return { ...kept, name: m.name, role: m.role, townHallLevel: m.townHallLevel ?? kept.townHallLevel };
+    }
+    fetched += 1;
     try {
       return normalizePlayer(m, await fetchJson(`/players/${encodeURIComponent(m.tag)}`));
     } catch (e) {
       log(`Player ${m.tag} skipped: ${e.message}`);
-      return normalizePlayer(m, null);
+      return kept ?? normalizePlayer(m, null);
     }
   });
-  const changed = await writeIfChanged(path.join(dataDir, 'members.json'), toJson({ members: players }));
-  log(`Members: ${players.length}, ${changed ? 'updated' : 'unchanged'}.`);
+  const changed = await writeIfChanged(file, toJson({ members: players }));
+  log(`Members: ${players.length}, ${fetched} profile(s) fetched, ${changed ? 'updated' : 'unchanged'}.`);
 }
 
-export async function run({ fetchJson, clanTag = DEFAULT_CLAN_TAG, dataDir = path.join(ROOT, 'data'), log = console.log }) {
+export async function run({
+  fetchJson, clanTag = DEFAULT_CLAN_TAG, dataDir = path.join(ROOT, 'data'), log = console.log, refreshProfiles = true,
+}) {
   await saveWar({ fetchJson, clanTag, dataDir, log });
   await rebuildIndex({ dataDir, log });
-  await saveMembers({ fetchJson, clanTag, dataDir, log });
+  await saveMembers({ fetchJson, clanTag, dataDir, log, refreshProfiles });
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
@@ -122,6 +140,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   run({
     fetchJson: makeFetchJson({ apiKey, base: process.env.COC_API_BASE || DEFAULT_BASE }),
     clanTag: process.env.CLAN_TAG || DEFAULT_CLAN_TAG,
+    refreshProfiles: process.env.REFRESH_PROFILES !== 'false',
   }).catch((e) => {
     console.error(e.message);
     process.exit(1);
