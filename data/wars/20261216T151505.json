@@ -10,6 +10,7 @@
     "tag": "#2J9R2R2PP",
     "name": "*Dark Angel 2™",
     "clanLevel": 22,
+    "badge": "https://api-assets.clashofclans.com/badges/200/9gu7ZfUljm0fX4EftXljEz2w3cvSqH68XTvkKSjjtqk.png",
     "stars": 23,
     "destructionPercentage": 31.48,
     "attacks": 8,
@@ -100,7 +101,7 @@
         "townhallLevel": 17,
         "mapPosition": 9,
         "attacks": [],
-        "opponentAttacks": 0
+        "opponentAttacks": 1
       },
       {
         "tag": "#QUJV9UGYP",
@@ -108,7 +109,7 @@
         "townhallLevel": 18,
         "mapPosition": 7,
         "attacks": [],
-        "opponentAttacks": 0
+        "opponentAttacks": 1
       },
       {
         "tag": "#R0JQQ9UUJ",
@@ -132,7 +133,7 @@
         "townhallLevel": 19,
         "mapPosition": 4,
         "attacks": [],
-        "opponentAttacks": 0
+        "opponentAttacks": 1
       },
       {
         "tag": "#G0VJQJ2VQ",
@@ -163,7 +164,7 @@
             "duration": 160
           }
         ],
-        "opponentAttacks": 0
+        "opponentAttacks": 1
       },
       {
         "tag": "#80YU9R89C",
@@ -273,7 +274,7 @@
         "townhallLevel": 13,
         "mapPosition": 23,
         "attacks": [],
-        "opponentAttacks": 0
+        "opponentAttacks": 1
       }
     ]
   },
@@ -281,9 +282,10 @@
     "tag": "#2P0RJRU9J",
     "name": "Pakistan",
     "clanLevel": 24,
-    "stars": 33,
-    "destructionPercentage": 44,
-    "attacks": 12,
+    "badge": "https://api-assets.clashofclans.com/badges/200/5Avr9Bja7u_8PL-9CaVGovasIIq-EO6lWMgon2Olb9Y.png",
+    "stars": 48,
+    "destructionPercentage": 64,
+    "attacks": 17,
     "members": [
       {
         "tag": "#V2YY9Q0U",
