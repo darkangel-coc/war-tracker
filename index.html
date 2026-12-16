@@ -16,8 +16,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Lilita+One&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/theme.css?v=ed3dfdd8">
-  <link rel="stylesheet" href="css/style.css?v=ed3dfdd8">
+  <link rel="stylesheet" href="css/theme.css?v=3f9e93ce">
+  <link rel="stylesheet" href="css/style.css?v=3f9e93ce">
 </head>
 <body>
   <div id="gate" hidden>
@@ -82,6 +82,7 @@
           </label>
         </div>
         <p class="muted" id="lineup-note"></p>
+        <label class="check"><input type="checkbox" id="lineup-rotate"> Rotate: rest players after 3 wars in a row when someone is waiting</label>
         <div class="table-wrap"><table id="lineup-table"></table></div>
         <h3 id="bench-title">Next in line</h3>
         <div class="table-wrap"><table id="bench-table"></table></div>
@@ -96,9 +97,11 @@
         <details class="how">
           <summary>How this works</summary>
           <ol>
-            <li>Players are grouped by how many of their attacks they used in the last 8 finished wars: <b>reliable</b> (80% or more), <b>fine</b> (50% to 80%, or not enough history yet), <b>shaky</b> (under 50%).</li>
-            <li>Players who were not in any recent war roster go last (new members, or people who sat out).</li>
-            <li>The roster is filled from the most reliable group first. Inside a group, higher town hall and stronger heroes come first.</li>
+            <li>Players who switched war off in game, or are marked out, are left out.</li>
+            <li>Players are grouped by how many of their attacks they used in the last 8 finished wars: <b>reliable</b> (80% or more), <b>fine</b> (50% to 80%), <b>shaky</b> (under 50%).</li>
+            <li>New, returning, or players with little history count as <b>fine</b> if they attacked in multiplayer this season, and go last if they did not.</li>
+            <li>Inside a group, better hitters come first. The <b>hit score</b> is average stars, where a hit on a stronger base counts more (×1.25) and a hit on a weaker base counts less (×0.75 one town hall lower, ×0.5 two or more). After that, higher town hall and stronger heroes come first.</li>
+            <li><b>Rotation</b> (can be switched off): a player who played the last 3 wars in a row rests if a reliable, fine or new player is waiting. The longest streak rests first.</li>
             <li>The picked players are shown strongest first, which is the suggested map order. Everyone else is next in line.</li>
           </ol>
           <p class="muted">This is only a suggestion for easy planning. Use your own judgement.</p>
@@ -138,7 +141,7 @@
   </div>
 
   <noscript><p style="padding:1rem">This page needs JavaScript.</p></noscript>
-  <script type="module" src="js/app.js?v=ed3dfdd8"></script>
+  <script type="module" src="js/app.js?v=3f9e93ce"></script>
   <!-- Cloudflare Web Analytics: anonymous visit counts, no cookies. The token is public by design. -->
   <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "67a08811f0ae4e17a23b162bc6018cb6"}'></script>
 </body>

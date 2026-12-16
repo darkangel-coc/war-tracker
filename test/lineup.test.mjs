@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildLineup, classify, heroRatio, isOptedOut, activityUsable } from '../js/lineup.js';
+import { buildLineup, classify, heroRatio, isOptedOut, activityUsable, hitStats, hitWeight, playStreak } from '../js/lineup.js';
 
 const atk = (stars = 2) => ({ defenderTag: '#X', stars, destructionPercentage: 70, order: 1 });
 // attacks: how many of 2 attacks the player used in this war; null = not in the roster
@@ -116,4 +116,82 @@ test('war preference "out" is detected', () => {
   assert.equal(isOptedOut({ warPreference: 'out' }), true);
   assert.equal(isOptedOut({ warPreference: 'in' }), false);
   assert.equal(isOptedOut({}), false);
+});
+
+// ---- harder hits ----
+// rows: [tag, name, ownTH, [[targetTH, stars], ...]]
+const hitWar = (id, rows) => {
+  const opp = [];
+  const members = rows.map(([tag, name, th, hits]) => ({
+    tag, name, townhallLevel: th,
+    attacks: hits.map(([tth, stars]) => {
+      const dt = `#T${opp.length}`;
+      opp.push({ tag: dt, townhallLevel: tth });
+      return { defenderTag: dt, stars, destructionPercentage: stars * 33, order: 1 };
+    }),
+  }));
+  return { id, state: 'warEnded', attacksPerMember: 2, clan: { members }, opponent: { members: opp } };
+};
+
+test('hitWeight rewards hitting up and discounts hitting down', () => {
+  assert.equal(hitWeight(2), 1.25);
+  assert.equal(hitWeight(0), 1);
+  assert.equal(hitWeight(-1), 0.75);
+  assert.equal(hitWeight(-3), 0.5);
+});
+
+test('hitStats weights stars by target town hall', () => {
+  const w = hitWar('1', [['#A', 'A', 15, [[15, 3], [13, 3]]]]);
+  const h = hitStats([w], '#A');
+  assert.equal(h.hits, 2);
+  assert.equal(h.up, 1);
+  assert.equal(h.down, 1);
+  assert.equal(h.score, (3 * 1 + 3 * 0.5) / 2);
+  assert.equal(hitStats([w], '#Z').score, null);
+});
+
+test('a player who 3-stars equal bases beats one farming weaker bases in the same tier', () => {
+  const rows = [['#F', 'Farmer', 16, [[13, 3], [13, 3]]], ['#H', 'Hitter', 15, [[15, 3], [15, 2]]]];
+  const wars = [hitWar('2', rows), hitWar('1', rows)];
+  const r = buildLineup({ members: [member('#F', 'Farmer', 16), member('#H', 'Hitter', 15)], wars, teamSize: 1, rotateAfter: 0 });
+  assert.equal(r.lineup[0].name, 'Hitter');
+  assert.match(r.lineup[0].reason, /hit score 2\.5★ \(all on equal or stronger bases\)/);
+  assert.match(r.bench[0].reason, /hit score 1\.5★ \(all on weaker bases\)/);
+});
+
+// ---- rotation ----
+test('playStreak counts wars in a row from the newest', () => {
+  const wars = [war('3', [['#A', 'A', 2]]), war('2', [['#A', 'A', 2]]), war('1', [['#B', 'B', 2]])];
+  assert.equal(playStreak(wars, '#A'), 2);
+  assert.equal(playStreak(wars, '#B'), 0);
+});
+
+test('rotation rests a long-streak player when a reliable one waits on the bench', () => {
+  // #A and #B played the last 3 wars; #C (reliable) sat out the newest one.
+  const wars = [
+    war('4', [['#A', 'A', 2], ['#B', 'B', 2]]),
+    war('3', [['#A', 'A', 2], ['#B', 'B', 2], ['#C', 'C', 2]]),
+    war('2', [['#A', 'A', 2], ['#B', 'B', 2], ['#C', 'C', 2]]),
+  ];
+  const members = [member('#A', 'A', 17), member('#B', 'B', 14), member('#C', 'C', 13)];
+  const r = buildLineup({ members, wars, teamSize: 2 });
+  // B is the weaker of the two tied streaks, so B rests and C comes in
+  assert.deepEqual(r.lineup.map((p) => p.name), ['A', 'C']);
+  assert.equal(r.rotated, 1);
+  assert.match(r.bench[0].reason, /^Resting: played the last 3 wars in a row/);
+  assert.match(r.lineup[1].reason, /^Rotated in for a rested player\. Reliable/);
+  // switched off: no rotation
+  const off = buildLineup({ members, wars, teamSize: 2, rotateAfter: 0 });
+  assert.deepEqual(off.lineup.map((p) => p.name), ['A', 'B']);
+});
+
+test('rotation never brings in a shaky or inactive player', () => {
+  const wars = [
+    war('3', [['#A', 'A', 2], ['#S', 'S', 0]]),
+    war('2', [['#A', 'A', 2], ['#S', 'S', 0]]),
+    war('1', [['#A', 'A', 2], ['#S', 'S', 0]]),
+  ];
+  const r = buildLineup({ members: [member('#A', 'A', 15), member('#S', 'S', 15)], wars, teamSize: 1 });
+  assert.equal(r.lineup[0].name, 'A');
+  assert.equal(r.rotated, 0);
 });

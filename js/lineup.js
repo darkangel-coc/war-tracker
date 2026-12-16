@@ -12,19 +12,33 @@
 //       tier 1  active this season (multiplayer attacks > 0), or activity unknown
 //       tier 3  not active this season
 //     Activity is ignored while most of the clan shows 0 (a new season just started).
-//  3. The roster is filled from tier 0 first, then 1, 2, 3. Inside a tier the stronger player comes first:
-//     town hall, then hero levels (as % of max), then war stars.
+//  3. The roster is filled from tier 0 first, then 1, 2, 3. Inside a tier, better hitters come first (hit score,
+//     in half-star steps), then the stronger player: town hall, hero levels (as % of max), war stars.
+//     Hit score = average stars, where a hit on a stronger base counts more and a hit on a weaker base less
+//     (HIT_WEIGHT). Players with no hits to judge count as an average hitter (NEUTRAL_HIT).
+//  3b. Rotation (casual daily wars): a picked player who played the last ROTATE_AFTER+ wars in a row rests,
+//     if a reliable/fine/new player is waiting on the bench. Longest streak rests first; ties rest the
+//     weaker player first, so the war stays as strong as possible.
 //  4. The picked players are listed strongest first, which is the suggested map order.
 //  5. Everyone else is "next in line", in the same order.
 
-import { statsFromWars, isEnded } from './stats.js?v=ed3dfdd8';
-import { joinInfo, fmtDay } from './players.js?v=ed3dfdd8';
+import { statsFromWars, isEnded } from './stats.js?v=3f9e93ce';
+import { joinInfo, fmtDay } from './players.js?v=3f9e93ce';
 
 export const WINDOW = 8;
 export const RELIABLE_AT = 0.8;
 export const FINE_AT = 0.5;
 const TIER = { reliable: 0, fine: 1, limited: 1, new: 1, absent: 1, shaky: 2, inactive: 3 };
 const LITTLE_HISTORY = new Set(['new', 'absent', 'limited']);
+export const ROTATE_AFTER = 3;
+export const NEUTRAL_HIT = 2;
+/** Weight of a hit by target town hall minus own town hall. */
+export function hitWeight(diff) {
+  if (diff >= 1) return 1.25;
+  if (diff === 0) return 1;
+  if (diff === -1) return 0.75;
+  return 0.5;
+}
 
 export const isOptedOut = (m) => m.warPreference === 'out';
 
@@ -39,6 +53,35 @@ export function heroRatio(heroes = []) {
   return max ? heroes.reduce((n, h) => n + (h.level || 0), 0) / max : 0;
 }
 
+/** Hit quality over the given wars: stars weighted by how strong the target was. */
+export function hitStats(wars, tag) {
+  let score = 0, n = 0, up = 0, down = 0;
+  for (const w of wars) {
+    const me = w.clan.members.find((m) => m.tag === tag);
+    if (!me) continue;
+    const ths = new Map((w.opponent?.members ?? []).map((o) => [o.tag, o.townhallLevel]));
+    for (const a of me.attacks) {
+      const th = ths.get(a.defenderTag);
+      if (!th || !me.townhallLevel) continue;
+      const diff = th - me.townhallLevel;
+      score += a.stars * hitWeight(diff);
+      n += 1;
+      if (diff >= 0) up += 1; else down += 1;
+    }
+  }
+  return { hits: n, score: n ? score / n : null, up, down };
+}
+
+/** Wars in a row (newest first, finished wars only) the player was in the war roster. */
+export function playStreak(endedNewestFirst, tag) {
+  let n = 0;
+  for (const w of endedNewestFirst) {
+    if (!w.clan.members.some((m) => m.tag === tag)) break;
+    n += 1;
+  }
+  return n;
+}
+
 export function classify(stat, windowWars) {
   if (!windowWars) return 'new';
   if (!stat || stat.wars === 0) return 'absent';
@@ -50,6 +93,8 @@ export function classify(stat, windowWars) {
 
 const byStrength = (a, b) =>
   b.townHallLevel - a.townHallLevel || b.heroPct - a.heroPct || b.warStars - a.warStars || a.name.localeCompare(b.name);
+const hitBand = (p) => Math.round((p.hit.score ?? NEUTRAL_HIT) * 2) / 2;
+const byPick = (a, b) => a.tier - b.tier || hitBand(b) - hitBand(a) || byStrength(a, b);
 
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
@@ -58,7 +103,16 @@ function strengthText(p) {
 }
 
 function usedText(p) {
-  return `${p.stat.used}/${p.stat.available} attacks used in ${plural(p.stat.wars, 'war')}`;
+  return `${p.stat.used}/${p.stat.available} attacks used in ${plural(p.stat.wars, 'war')}` + hitText(p);
+}
+
+function hitText(p) {
+  const h = p.hit;
+  if (!h?.hits) return '';
+  const where = h.down === 0 ? 'all on equal or stronger bases'
+    : h.up === 0 ? 'all on weaker bases'
+    : `${h.up} of ${h.hits} on equal or stronger bases`;
+  return `, hit score ${h.score.toFixed(1)}★ (${where})`;
 }
 
 function historyText(p, windowWars) {
@@ -80,6 +134,8 @@ function signalsText(p) {
 /** One friendly sentence per player: why they are in, or why they are next in line. */
 export function explain(p, windowWars, picked) {
   const strength = strengthText(p);
+  if (p.rested) return `Resting: played the last ${plural(p.streak, 'war')} in a row, so someone waiting gets a turn. ${strength}.`;
+  if (p.rotatedIn) return `Rotated in for a rested player. ${explain({ ...p, rotatedIn: false }, windowWars, true)}`;
   if (LITTLE_HISTORY.has(p.status) || p.status === 'inactive') {
     const head = historyText(p, windowWars);
     if (p.status === 'inactive') {
@@ -92,11 +148,11 @@ export function explain(p, windowWars, picked) {
     case 'reliable':
       return picked
         ? `Reliable: ${usedText(p)}. ${strength}.`
-        : `Reliable, just behind the picks on strength. ${strength}.`;
+        : `Reliable: ${usedText(p)}. Just behind the picks. ${strength}.`;
     case 'fine':
       return picked
         ? `${usedText(p)}. ${strength}.`
-        : `${usedText(p)}. Just behind the picks on strength (${strength}).`;
+        : `${usedText(p)}. Just behind the picks. ${strength}.`;
     default: // shaky
       return picked
         ? `Fills a spot: ${usedText(p)}. ${strength}.`
@@ -104,8 +160,9 @@ export function explain(p, windowWars, picked) {
   }
 }
 
-export function buildLineup({ members, wars, teamSize, window = WINDOW, roster = null }) {
-  const recent = wars.filter(isEnded).sort((a, b) => b.id.localeCompare(a.id)).slice(0, window);
+export function buildLineup({ members, wars, teamSize, window = WINDOW, roster = null, rotateAfter = ROTATE_AFTER }) {
+  const ended = wars.filter(isEnded).sort((a, b) => b.id.localeCompare(a.id));
+  const recent = ended.slice(0, window);
   const stats = new Map(statsFromWars(recent).map((s) => [s.tag, s]));
   const useActivity = activityUsable(members);
 
@@ -124,15 +181,36 @@ export function buildLineup({ members, wars, teamSize, window = WINDOW, roster =
       attackWins: m.attackWins ?? null,
       active,
       join: joinInfo(roster, m.tag),
+      hit: hitStats(recent, m.tag),
+      streak: playStreak(ended, m.tag),
       status,
       tier: TIER[status],
       stat,
     };
   });
 
-  const ranked = [...players].sort((a, b) => a.tier - b.tier || byStrength(a, b));
+  const ranked = [...players].sort(byPick);
   const size = Math.max(0, Math.min(teamSize, players.length));
-  const lineup = ranked.slice(0, size).sort(byStrength).map((p, i) => ({ ...p, position: i + 1, reason: explain(p, recent.length, true) }));
-  const bench = ranked.slice(size).map((p) => ({ ...p, reason: explain(p, recent.length, false) }));
-  return { lineup, bench, windowWars: recent.length, teamSize: size };
+  let picks = ranked.slice(0, size);
+  let rest = ranked.slice(size);
+
+  let rested = [];
+  if (rotateAfter > 0) {
+    const waiting = rest.filter((p) => p.tier <= 1);
+    const tired = picks.filter((p) => p.streak >= rotateAfter)
+      .sort((a, b) => b.streak - a.streak || byStrength(b, a));
+    const swaps = Math.min(waiting.length, tired.length);
+    if (swaps) {
+      rested = tired.slice(0, swaps).map((p) => ({ ...p, rested: true }));
+      const out = new Set(rested.map((p) => p.tag));
+      const comingIn = waiting.slice(0, swaps).map((p) => ({ ...p, rotatedIn: true }));
+      const inTags = new Set(comingIn.map((p) => p.tag));
+      picks = [...picks.filter((p) => !out.has(p.tag)), ...comingIn];
+      rest = rest.filter((p) => !inTags.has(p.tag));
+    }
+  }
+
+  const lineup = picks.sort(byStrength).map((p, i) => ({ ...p, position: i + 1, reason: explain(p, recent.length, true) }));
+  const bench = [...rested, ...rest].map((p) => ({ ...p, reason: explain(p, recent.length, false) }));
+  return { lineup, bench, windowWars: recent.length, teamSize: size, rotated: rested.length };
 }

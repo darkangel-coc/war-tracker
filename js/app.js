@@ -1,9 +1,9 @@
-import { CONFIG } from './config.js?v=ed3dfdd8';
-import { hashPassphrase } from './hash.js?v=ed3dfdd8';
-import { isClanMember, normalizeTag } from './gate.js?v=ed3dfdd8';
-import { statsFromWars, sortStats, starsText, isEnded, warResult, warRecord, playerForm } from './stats.js?v=ed3dfdd8';
-import { buildLineup, WINDOW, isOptedOut, heroRatio } from './lineup.js?v=ed3dfdd8';
-import { joinInfo, membershipText, playerWars } from './players.js?v=ed3dfdd8';
+import { CONFIG } from './config.js?v=3f9e93ce';
+import { hashPassphrase } from './hash.js?v=3f9e93ce';
+import { isClanMember, normalizeTag } from './gate.js?v=3f9e93ce';
+import { statsFromWars, sortStats, starsText, isEnded, warResult, warRecord, playerForm } from './stats.js?v=3f9e93ce';
+import { buildLineup, WINDOW, ROTATE_AFTER, isOptedOut, heroRatio } from './lineup.js?v=3f9e93ce';
+import { joinInfo, membershipText, playerWars } from './players.js?v=3f9e93ce';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -260,6 +260,9 @@ function attackCell(a) {
     a.target ? h('span', { class: 'dim hide-sm' }, ` on #${a.target}`) : null);
 }
 
+const HERO_SHORT = { 'Barbarian King': 'BK', 'Archer Queen': 'AQ', 'Grand Warden': 'GW', 'Royal Champion': 'RC', 'Minion Prince': 'MP', 'Dragon Duke': 'DD' };
+const heroShort = (name) => HERO_SHORT[name] ?? name.split(/\s+/).map((w) => w[0]).join('').toUpperCase();
+
 function renderPlayer(tag) {
   const member = playerView.members.find((m) => m.tag === tag);
   const history = playerWars(playerView.wars, tag);
@@ -297,7 +300,9 @@ function renderPlayer(tag) {
   ];
 
   const heroes = member?.heroes?.length
-    ? h('p', { class: 'muted heroes' }, member.heroes.map((x) => `${x.name} ${x.level}/${x.maxLevel}`).join(' · '))
+    ? h('div', { class: 'heroes' }, member.heroes.map((x) => h('span', {
+      class: `hero${x.level >= x.maxLevel ? ' maxed' : ''}`, title: `${x.name} ${x.level}/${x.maxLevel}`,
+    }, h('b', {}, heroShort(x.name)), ` ${x.level}`, h('span', { class: 'dim' }, `/${x.maxLevel}`))))
     : null;
 
   const per = Math.max(2, ...history.map((x) => x.war.attacksPerMember ?? 2));
@@ -334,7 +339,7 @@ function renderPlayer(tag) {
 // Anyone can read it. Leaders and co-leaders (by the tag entered at the gate) can change it; the Worker
 // checks this too. Marks stay until someone ticks the player back in.
 const EDIT_ROLES = new Set(['leader', 'coLeader']);
-const lineupView = { wars: [], members: [], roster: null, teamSize: 25, out: new Map(), canEdit: false, myTag: '', busy: false, error: '' };
+const lineupView = { rotate: localStorage.getItem('wt-rotate') !== 'off', wars: [], members: [], roster: null, teamSize: 25, out: new Map(), canEdit: false, myTag: '', busy: false, error: '' };
 
 async function availabilityApi(path, body) {
   const res = await fetch(CONFIG.availabilityUrl + path, body
@@ -406,8 +411,9 @@ function renderLineup() {
   const available = lineupView.members.filter((m) => !isAway(m));
   const away = lineupView.members.filter(isAway);
 
-  const { lineup, bench, windowWars } = buildLineup({
+  const { lineup, bench, windowWars, rotated } = buildLineup({
     members: available, wars: lineupView.wars, teamSize: lineupView.teamSize, roster: lineupView.roster,
+    rotateAfter: lineupView.rotate ? ROTATE_AFTER : 0,
   });
   const basis = windowWars
     ? `based on the last ${windowWars} finished war${windowWars === 1 ? '' : 's'} (up to ${WINDOW})`
@@ -415,7 +421,8 @@ function renderLineup() {
   $('lineup-note').textContent = !lineupView.members.length
     ? 'No member list saved yet.'
     : `Suggested ${lineup.length} of ${available.length} available members, ${basis}.`
-      + (lineup.length < lineupView.teamSize ? ` Fewer than ${lineupView.teamSize} members are available.` : '');
+      + (lineup.length < lineupView.teamSize ? ` Fewer than ${lineupView.teamSize} members are available.` : '')
+      + (rotated ? ` ${rotated} resting after ${ROTATE_AFTER}+ wars in a row, so others get a turn.` : '');
 
   $('lineup-table').replaceChildren(...lineupTable(lineup, { withPosition: true }));
   $('bench-title').hidden = !bench.length;
@@ -473,6 +480,13 @@ function setupLineup(wars, members, roster) {
   const latest = wars[0]?.teamSize;
   if (latest && !sizes.includes(latest)) sizes.push(latest);
   lineupView.teamSize = latest ?? 25;
+  const rotate = $('lineup-rotate');
+  rotate.checked = lineupView.rotate;
+  rotate.addEventListener('change', () => {
+    lineupView.rotate = rotate.checked;
+    localStorage.setItem('wt-rotate', rotate.checked ? 'on' : 'off');
+    renderLineup();
+  });
   const select = $('lineup-size');
   for (const n of sizes.sort((a, b) => a - b)) {
     select.append(h('option', { value: n, selected: n === lineupView.teamSize }, `${n} vs ${n}`));
