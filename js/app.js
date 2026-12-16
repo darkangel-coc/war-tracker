@@ -1,8 +1,8 @@
-import { CONFIG } from './config.js?v=34f44f54';
-import { hashPassphrase } from './hash.js?v=34f44f54';
-import { isClanMember, normalizeTag } from './gate.js?v=34f44f54';
-import { statsFromWars, sortStats, starsText, isEnded, warResult, warRecord, playerForm } from './stats.js?v=34f44f54';
-import { buildLineup, WINDOW } from './lineup.js?v=34f44f54';
+import { CONFIG } from './config.js?v=febbc435';
+import { hashPassphrase } from './hash.js?v=febbc435';
+import { isClanMember, normalizeTag } from './gate.js?v=febbc435';
+import { statsFromWars, sortStats, starsText, isEnded, warResult, warRecord, playerForm } from './stats.js?v=febbc435';
+import { buildLineup, WINDOW } from './lineup.js?v=febbc435';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';

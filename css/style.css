@@ -8,6 +8,12 @@ body::before {
   background-image: var(--pattern); background-size: var(--pattern-size) var(--pattern-size);
   opacity: var(--pattern-opacity);
 }
+/* Solid strip behind the status bar (clock, battery) in the installed app, so content scrolls under it
+   instead of showing through. Zero height in a normal browser tab. */
+#app::before {
+  content: ''; position: fixed; top: 0; left: 0; right: 0; height: env(safe-area-inset-top); z-index: 10;
+  background: var(--bg-deep); pointer-events: none;
+}
 h1, h2 {
   font-family: var(--font-display); font-weight: normal; letter-spacing: .02em; margin: 0; color: #fff;
   text-shadow: 0 2px 0 var(--bg-edge), 2px 0 0 var(--bg-edge), -2px 0 0 var(--bg-edge), 0 -1px 0 var(--bg-edge), 0 4px 8px rgba(0,0,0,.35);
@@ -155,7 +161,8 @@ input[type=checkbox] { width: 1.15rem; height: 1.15rem; accent-color: var(--gold
   .top > div { padding: .9rem 1rem .75rem; }
 
   /* Tabs: share the width, stay reachable while scrolling */
-  .tabs { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: .6rem .75rem; gap: .4rem; overflow: visible; }
+  /* In the installed app the page runs under the iPhone status bar: stick below it, not behind it */
+  .tabs { position: sticky; top: env(safe-area-inset-top); z-index: 5; background: var(--bg); padding: .6rem .75rem; gap: .4rem; overflow: visible; }
   .tab { flex: 1 1 0; min-width: 0; font-size: .92rem; padding: .55rem .25rem; text-align: center; }
 
   main { padding: .5rem .75rem 1.5rem; }
