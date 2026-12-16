@@ -384,6 +384,17 @@
         "x": 156,
         "a": null
       }
+    },
+    "#GULL8GRVV": {
+      "watchingSince": "2026-12-16T22:05:55Z",
+      "lastActive": null,
+      "sig": {
+        "d": 0,
+        "r": 0,
+        "b": 3868,
+        "x": 186,
+        "a": 0
+      }
     }
   }
 }

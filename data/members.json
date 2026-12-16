@@ -391,6 +391,49 @@
       ]
     },
     {
+      "tag": "#GULL8GRVV",
+      "name": "パウロ",
+      "role": "member",
+      "townHallLevel": 17,
+      "warStars": 872,
+      "warPreference": "in",
+      "attackWins": 0,
+      "donations": 0,
+      "donationsReceived": 0,
+      "heroes": [
+        {
+          "name": "Barbarian King",
+          "level": 95,
+          "maxLevel": 115
+        },
+        {
+          "name": "Archer Queen",
+          "level": 95,
+          "maxLevel": 115
+        },
+        {
+          "name": "Grand Warden",
+          "level": 71,
+          "maxLevel": 90
+        },
+        {
+          "name": "Royal Champion",
+          "level": 45,
+          "maxLevel": 60
+        },
+        {
+          "name": "Minion Prince",
+          "level": 80,
+          "maxLevel": 100
+        },
+        {
+          "name": "Dragon Duke",
+          "level": 17,
+          "maxLevel": 30
+        }
+      ]
+    },
+    {
       "tag": "#2LQ9CVCY9",
       "name": "hasby cland",
       "role": "admin",
