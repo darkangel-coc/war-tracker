@@ -120,7 +120,7 @@
     {
       "tag": "#Y9LRU2C9",
       "name": "Flash⚡️",
-      "role": "admin",
+      "role": "coLeader",
       "townHallLevel": 17,
       "warStars": 2440,
       "heroes": [
@@ -243,7 +243,7 @@
       "heroes": [
         {
           "name": "Barbarian King",
-          "level": 92,
+          "level": 93,
           "maxLevel": 115
         },
         {
@@ -682,7 +682,7 @@
         },
         {
           "name": "Royal Champion",
-          "level": 34,
+          "level": 35,
           "maxLevel": 60
         },
         {
@@ -857,7 +857,7 @@
       "tag": "#2Q0LVCYV0",
       "name": "leafar",
       "role": "admin",
-      "townHallLevel": 13,
+      "townHallLevel": 14,
       "warStars": 4742,
       "heroes": [
         {
@@ -1036,7 +1036,7 @@
     {
       "tag": "#YY9U2P90P",
       "name": "BozxMapagMahaL",
-      "role": "member",
+      "role": "admin",
       "townHallLevel": 13,
       "warStars": 554,
       "heroes": [
@@ -1156,35 +1156,6 @@
           "name": "Royal Champion",
           "level": 14,
           "maxLevel": 60
-        },
-        {
-          "name": "Minion Prince",
-          "level": 33,
-          "maxLevel": 100
-        }
-      ]
-    },
-    {
-      "tag": "#GU80QPP9L",
-      "name": "Onix",
-      "role": "member",
-      "townHallLevel": 12,
-      "warStars": 207,
-      "heroes": [
-        {
-          "name": "Barbarian King",
-          "level": 46,
-          "maxLevel": 115
-        },
-        {
-          "name": "Archer Queen",
-          "level": 45,
-          "maxLevel": 115
-        },
-        {
-          "name": "Grand Warden",
-          "level": 21,
-          "maxLevel": 90
         },
         {
           "name": "Minion Prince",
