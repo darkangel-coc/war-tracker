@@ -12,7 +12,7 @@
 //  4. Everyone else is "next in line", in the same order.
 // With no finished wars yet everyone is tier 1, so it is purely a strength ranking.
 
-import { statsFromWars, isEnded } from './stats.js?v=8a40c3ed';
+import { statsFromWars, isEnded } from './stats.js?v=c730b6e8';
 
 export const WINDOW = 8;
 export const RELIABLE_AT = 0.8;
