@@ -43,7 +43,9 @@ footer > p.session + p { padding-top: .5rem; }
 .clan-badge.lg { width: 1.9em; height: 1.9em; margin-right: .4em; vertical-align: -.45em; }
 td.opp { white-space: nowrap; }
 /* Town hall icon before player names. The level number only shows when there's no image for that level. */
-.who { display: inline-flex; align-items: center; gap: .45rem; }
+.who { display: inline-flex; align-items: center; gap: .45rem; max-width: 100%; }
+/* Long names end in "…" instead of widening the table (full name on hover) */
+.pname { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 14rem; }
 .th { display: inline-block; flex: none; width: 30px; height: 30px; }
 .th img { width: 30px; height: 30px; display: block; object-fit: contain; }
 .th-lvl { display: none; }
@@ -181,6 +183,7 @@ input[type=checkbox] { width: 1.15rem; height: 1.15rem; accent-color: var(--gold
 
   /* Tabs: share the width, stay reachable while scrolling */
   /* In the installed app the page runs under the iPhone status bar: stick below it, not behind it */
+  .pname { max-width: 7.5rem; }
   .tabs { position: sticky; top: env(safe-area-inset-top); z-index: 5; background: var(--bg); padding: .6rem .75rem; gap: .4rem; overflow: visible; }
   .tab { flex: 1 1 0; min-width: 0; font-size: .92rem; padding: .55rem .25rem; text-align: center; }
 
@@ -198,7 +201,7 @@ input[type=checkbox] { width: 1.15rem; height: 1.15rem; accent-color: var(--gold
   table { min-width: 0; }
   th, td { padding: .5rem .5rem; font-size: .92rem; }
   .hide-sm { display: none; }
-  td.why, th.why-col { min-width: 10rem; }
+  td.why, th.why-col { min-width: 0; }
   td.why { font-size: .85rem; }
   .atk-pct { display: block; font-size: .82rem; }
   .bar { display: none; }

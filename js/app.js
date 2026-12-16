@@ -1,8 +1,8 @@
-import { CONFIG } from './config.js?v=2eb35137';
-import { hashPassphrase } from './hash.js?v=2eb35137';
-import { isClanMember, normalizeTag } from './gate.js?v=2eb35137';
-import { statsFromWars, sortStats, starsText, isEnded, warResult, warRecord, playerForm } from './stats.js?v=2eb35137';
-import { buildLineup, WINDOW } from './lineup.js?v=2eb35137';
+import { CONFIG } from './config.js?v=51130862';
+import { hashPassphrase } from './hash.js?v=51130862';
+import { isClanMember, normalizeTag } from './gate.js?v=51130862';
+import { statsFromWars, sortStats, starsText, isEnded, warResult, warRecord, playerForm } from './stats.js?v=51130862';
+import { buildLineup, WINDOW } from './lineup.js?v=51130862';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -124,7 +124,7 @@ function thIcon(level) {
   chip.append(img, h('span', { class: 'th-lvl' }, n));
   return chip;
 }
-const nameCell = (name, level) => h('td', { class: 'sticky-col' }, h('span', { class: 'who' }, thIcon(level), h('span', {}, name)));
+const nameCell = (name, level) => h('td', { class: 'sticky-col' }, h('span', { class: 'who' }, thIcon(level), h('span', { class: 'pname', title: name }, name)));
 
 // Clan badge from the API. Only Supercell's API image host is used, and a broken image just disappears.
 function badgeImg(url, size = 'sm') {
@@ -604,6 +604,7 @@ async function main() {
     setupCurrent(wars);
     const ours = wars.find((w) => w.clan?.badge)?.clan.badge; // newest saved war that has the badge
     if (ours) $('our-badge').replaceChildren(badgeImg(ours, 'lg'));
+    if (wars[0]?.clan?.name) $('clan-name').textContent = wars[0].clan.name; // the in-game name, as it is now
     setupPast(wars);
     setupLineup(wars, members);
     setupSession(members);
