@@ -33,7 +33,7 @@ test('needs two signs; one alone is not enough', () => {
   const members = [mem('#IDLE', { attackWins: 0, donations: 0 }), mem('#NODON', { donations: 0 }), mem('#OK')];
   const r = checkInList({ members, wars: [], roster: roster(), now: NOW });
   assert.deepEqual(r.list.map((x) => x.tag), ['#IDLE']);
-  assert.deepEqual(r.list[0].reasons, ['0 multiplayer attacks this season', '0 donations this season']);
+  assert.deepEqual(r.list[0].reasons, ['0 attacks', '0 donations']);
   assert.equal(r.tooEarly, false);
 });
 
@@ -41,7 +41,7 @@ test('missed wars count as a sign, and the in-game war switch is mentioned', () 
   const wars = [war('2', [['#W', 0]]), war('1', [['#W', 0]])];
   const r = checkInList({ members: [mem('#W', { attackWins: 0, warPreference: 'out' })], wars, roster: roster(), now: NOW });
   assert.equal(r.list.length, 1);
-  assert.deepEqual(r.list[0].reasons, ['0 multiplayer attacks this season', 'used no attacks in their last 2 wars', 'war switched off in game']);
+  assert.deepEqual(r.list[0].reasons, ['0 attacks', 'missed 2 wars', 'war off']);
 });
 
 test('new members are left alone for 14 days', () => {
@@ -61,4 +61,25 @@ test('unknown season numbers never count against anyone', () => {
   const r = checkInList({ members: [mem('#X', { attackWins: null, donations: null })], wars: [], roster: null, now: NOW });
   assert.equal(r.list.length, 0);
   assert.equal(r.noData, true);
+});
+
+test('no activity for 7+ days is a sign, and shows as last active', async () => {
+  const { lastActiveText } = await import('../js/checkin.js');
+  const activity = { players: {
+    '#S': { watchingSince: '2026-12-01T00:00:00Z', lastActive: '2026-12-10T00:00:00Z' }, // 10 days idle
+    '#F': { watchingSince: '2026-12-01T00:00:00Z', lastActive: '2026-12-19T12:00:00Z' }, // active yesterday-ish
+  } };
+  const members = [mem('#S', { attackWins: 0 }), mem('#F', { attackWins: 0 })];
+  const r = checkInList({ members, wars: [], roster: roster(), activity, now: NOW });
+  assert.deepEqual(r.list.map((x) => x.tag), ['#S']);
+  assert.deepEqual(r.list[0].reasons, ['0 attacks', 'idle 10 days']);
+  assert.equal(lastActiveText(r.list[0].seen, NOW), '10d ago');
+  assert.equal(lastActiveText({ at: '2026-12-19T21:00:00Z' }, NOW), '3h ago');
+  assert.equal(lastActiveText({ at: null, watchingSince: '2026-12-17T00:00:00Z' }, NOW), 'not since Dec 17');
+});
+
+test('never seen active only counts after 7 days of watching', () => {
+  const activity = { players: { '#N': { watchingSince: '2026-12-17T00:00:00Z', lastActive: null } } };
+  const r = checkInList({ members: [mem('#N', { attackWins: 0 })], wars: [], roster: roster(), activity, now: NOW });
+  assert.equal(r.list.length, 0); // only 3 days of watching
 });

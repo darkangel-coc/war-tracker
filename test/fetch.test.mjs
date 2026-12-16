@@ -4,7 +4,7 @@ import { mkdtemp, readFile, readdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { parseCocTime, normalizeWar, summarizeWar } from '../scripts/lib.mjs';
-import { run, updateRoster } from '../scripts/fetch.mjs';
+import { run, updateRoster, updateActivity } from '../scripts/fetch.mjs';
 
 const rawWar = (state = 'inWar', extra = {}) => ({
   state,
@@ -228,4 +228,32 @@ test('profile fields for war preference and season activity are kept', async () 
   assert.deepEqual(
     [members[0].warPreference, members[0].attackWins, members[0].donations, members[0].donationsReceived],
     ['out', 42, 300, 120]);
+});
+
+// ---------- last active ----------
+const mi = (tag, over = {}) => ({ tag, donations: 10, donationsReceived: 5, builderBaseTrophies: 2000, expLevel: 150, trophies: 4000, ...over });
+
+test('activity: first sighting starts watching, no activity yet', () => {
+  const a = updateActivity(null, [mi('#A')], [], 'T1');
+  assert.deepEqual(a.players['#A'].watchingSince, 'T1');
+  assert.equal(a.players['#A'].lastActive, null);
+});
+
+test('activity: donating, builder battles, XP and attacks count; trophies alone do not', () => {
+  let a = updateActivity(null, [mi('#D'), mi('#B'), mi('#X'), mi('#T'), mi('#Q'), mi('#W')], [{ tag: '#W', attackWins: 3 }], 'T1');
+  a = updateActivity(a, [
+    mi('#D', { donations: 11 }), mi('#B', { builderBaseTrophies: 1980 }), mi('#X', { expLevel: 151 }),
+    mi('#T', { trophies: 3950 }), mi('#Q'), mi('#W'),
+  ], [{ tag: '#W', attackWins: 4 }], 'T2');
+  const last = Object.fromEntries(Object.entries(a.players).map(([t, p]) => [t, p.lastActive]));
+  assert.deepEqual(last, { '#D': 'T2', '#B': 'T2', '#X': 'T2', '#T': null, '#Q': null, '#W': 'T2' });
+});
+
+test('activity: season reset (donations back to 0) is not activity; leavers are dropped', () => {
+  let a = updateActivity(null, [mi('#R'), mi('#L')], [], 'T1');
+  a = updateActivity(a, [mi('#R', { donations: 0, donationsReceived: 0 })], [], 'T2');
+  assert.equal(a.players['#R'].lastActive, null);
+  assert.equal(a.players['#L'], undefined);
+  a = updateActivity(a, [mi('#R', { donations: 4, donationsReceived: 0 })], [], 'T3');
+  assert.equal(a.players['#R'].lastActive, 'T3');
 });

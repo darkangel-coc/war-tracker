@@ -25,8 +25,8 @@
 //  4. The picked players are listed strongest first, which is the suggested map order.
 //  5. Everyone else is "next in line", in the same order.
 
-import { statsFromWars, isEnded, newStarsByOrder } from './stats.js?v=73b3a2ff';
-import { joinInfo, fmtDay } from './players.js?v=73b3a2ff';
+import { statsFromWars, isEnded, newStarsByOrder } from './stats.js?v=4c2da709';
+import { joinInfo, fmtDay } from './players.js?v=4c2da709';
 
 export const WINDOW = 8;
 export const RELIABLE_AT = 0.8;
@@ -110,64 +110,43 @@ const byPick = (a, b) => a.tier - b.tier || hitBand(b) - hitBand(a) || byStrengt
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 function strengthText(p) {
-  return `TH${p.townHallLevel}` + (p.heroPct ? `, heroes ${Math.round(p.heroPct * 100)}% of max` : '');
+  return `TH${p.townHallLevel}` + (p.heroPct ? `, heroes ${Math.round(p.heroPct * 100)}%` : '');
 }
 
 function usedText(p) {
-  return `${p.stat.used}/${p.stat.available} attacks used in ${plural(p.stat.wars, 'war')}` + hitText(p);
+  return `${p.stat.used}/${p.stat.available} attacks` + hitText(p);
 }
 
 function hitText(p) {
   const h = p.hit;
   if (!h?.hits) return '';
-  const where = h.down === 0 ? 'all on equal or stronger bases'
-    : h.up === 0 ? 'all on weaker bases'
-    : `${h.up} of ${h.hits} on equal or stronger bases`;
-  return `, hit score ${h.score.toFixed(1)}★ (${where})`;
+  return ` · hit ${h.score.toFixed(1)}★` + (h.up === 0 ? ' (weaker bases)' : '');
 }
 
 function historyText(p, windowWars) {
   const j = p.join;
-  if (j?.kind === 'new') return `New member (joined ${fmtDay(j.since)})`;
-  if (j?.kind === 'returning') return `Returning member (back since ${fmtDay(j.since)})`;
-  if (p.stat?.wars === 1) return `Only 1 war tracked so far (${p.stat.used}/${p.stat.available} attacks used)`;
-  if (!windowWars) return 'No war history yet';
-  return `Not in the last ${plural(windowWars, 'war')}`;
+  if (j?.kind === 'new') return `New (${fmtDay(j.since)})`;
+  if (j?.kind === 'returning') return `Returning (${fmtDay(j.since)})`;
+  if (p.stat?.wars === 1) return `1 war: ${p.stat.used}/${p.stat.available} attacks`;
+  if (!windowWars) return ''; // the note above already says no wars have finished
+  return `Not in last ${plural(windowWars, 'war')}`;
 }
 
-function signalsText(p) {
-  const parts = [];
-  if (p.active === true) parts.push(`active this season (${plural(p.attackWins, 'attack')})`);
-  if (p.warStars) parts.push(`${p.warStars.toLocaleString('en-US')} war stars`);
-  return parts.join(', ');
-}
-
-/** One friendly sentence per player: why they are in, or why they are next in line. */
+/** Short parts joined by " · ": why they are in, or why they are next in line. */
 export function explain(p, windowWars, picked) {
   const strength = strengthText(p);
-  if (p.rested) return `Resting: played the last ${plural(p.streak, 'war')} in a row, so someone waiting gets a turn. ${strength}.`;
-  if (p.rotatedIn) return `Rotated in for a rested player. ${explain({ ...p, rotatedIn: false }, windowWars, true)}`;
+  const join = (...parts) => parts.filter(Boolean).join(' · ');
+  if (p.rested) return join(`Resting: ${p.streak} wars in a row`, strength);
+  if (p.rotatedIn) return join('Rotated in', explain({ ...p, rotatedIn: false }, windowWars, true));
   if (LITTLE_HISTORY.has(p.status) || p.status === 'inactive') {
     const head = historyText(p, windowWars);
-    if (p.status === 'inactive') {
-      return `${head}, and not active this season (0 attacks), so placed last. ${strength}.`;
-    }
-    const signals = signalsText(p);
-    return `${head}${signals ? `: ${signals}` : ''}. ${picked ? '' : 'Just behind the picks. '}${strength}.`;
+    if (p.status === 'inactive') return join(head, 'inactive (0)', strength);
+    return join(head, p.active === true ? `active (${p.attackWins})` : '', strength);
   }
   switch (p.status) {
-    case 'reliable':
-      return picked
-        ? `Reliable: ${usedText(p)}. ${strength}.`
-        : `Reliable: ${usedText(p)}. Just behind the picks. ${strength}.`;
-    case 'fine':
-      return picked
-        ? `${usedText(p)}. ${strength}.`
-        : `${usedText(p)}. Just behind the picks. ${strength}.`;
-    default: // shaky
-      return picked
-        ? `Fills a spot: ${usedText(p)}. ${strength}.`
-        : `${usedText(p)}, so placed after the more active players. ${strength}.`;
+    case 'reliable': return join('Reliable', usedText(p), strength);
+    case 'fine': return join(usedText(p), strength);
+    default: return join('Shaky', usedText(p), strength);
   }
 }
 

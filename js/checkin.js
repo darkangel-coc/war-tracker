@@ -9,16 +9,19 @@
 //      no-attacks   0 multiplayer attacks this season
 //      no-donations 0 troops donated this season
 //      missed-wars  used none of their attacks in their last MISSED_WARS+ finished wars in a row
+//      not-seen     no activity seen for INACTIVE_DAYS+ days (see "last active" in scripts/fetch.mjs: donations,
+//                   builder battles, XP and attacks; the game's own "last online" is not in the API)
 // Unknown values (not fetched yet) never count against anyone.
 // There is no "last online" in the API, so attacks and donations stand in for it.
 
-import { isEnded } from './stats.js?v=73b3a2ff';
-import { joinInfo, fmtDay } from './players.js?v=73b3a2ff';
+import { isEnded } from './stats.js?v=4c2da709';
+import { joinInfo, fmtDay } from './players.js?v=4c2da709';
 
 export const MIN_DAYS_IN_CLAN = 14;
 export const MIN_SEASON_DAYS = 7;
 export const MIN_SIGNS = 2;
 export const MISSED_WARS = 2;
+export const INACTIVE_DAYS = 7;
 const DAY = 24 * 3600 * 1000;
 
 /** Last Monday of a month at 05:00 UTC: when a Clash of Clans season ends and the next one starts. */
@@ -34,6 +37,32 @@ export function seasonStart(now = new Date()) {
   let y = d.getUTCFullYear(), m = d.getUTCMonth();
   if (d < seasonEnd(y, m)) { m -= 1; if (m < 0) { m = 11; y -= 1; } }
   return seasonEnd(y, m);
+}
+
+/**
+ * Last activity we saw: { at, watchingSince } or null when there is no data. `at` is null when nothing changed
+ * since we started watching.
+ */
+export function lastActive(activity, tag) {
+  const p = activity?.players?.[tag];
+  return p ? { at: p.lastActive ?? null, watchingSince: p.watchingSince } : null;
+}
+
+/** Days since the player was last seen active (or since watching began, if never seen). */
+export function idleDays(info, now = new Date()) {
+  if (!info) return null;
+  return Math.floor((now - Date.parse(info.at ?? info.watchingSince)) / DAY);
+}
+
+/** "2h ago", "5d ago"; or "not since Dec 17" when nothing changed since we started watching. */
+export function lastActiveText(info, now = new Date()) {
+  if (!info) return '—';
+  if (!info.at) return `not since ${fmtDay(info.watchingSince)}`;
+  const ms = now - Date.parse(info.at);
+  const hours = Math.floor(ms / 3600000);
+  if (hours < 1) return 'just now';
+  if (hours < 24) return `${hours}h ago`;
+  return `${Math.floor(ms / DAY)}d ago`;
 }
 
 /** Finished wars in a row (newest first) the player was in and used none of their attacks. */
@@ -53,7 +82,7 @@ const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 /**
  * Returns { list, seasonDay, tooEarly, noData }. Each listed member has { tag, name, role, signs, reasons, since }.
  */
-export function checkInList({ members, wars, roster, now = new Date() }) {
+export function checkInList({ members, wars, roster, activity = null, now = new Date() }) {
   const start = seasonStart(now);
   const seasonDay = Math.floor((now - start) / DAY) + 1;
   const tooEarly = seasonDay <= MIN_SEASON_DAYS;
@@ -68,18 +97,21 @@ export function checkInList({ members, wars, roster, now = new Date() }) {
 
     const signs = [];
     const reasons = [];
-    if (!tooEarly && m.attackWins === 0) { signs.push('no-attacks'); reasons.push('0 multiplayer attacks this season'); }
-    if (!tooEarly && m.donations === 0) { signs.push('no-donations'); reasons.push('0 donations this season'); }
+    if (!tooEarly && m.attackWins === 0) { signs.push('no-attacks'); reasons.push('0 attacks'); }
+    if (!tooEarly && m.donations === 0) { signs.push('no-donations'); reasons.push('0 donations'); }
     const missed = missedWarStreak(ended, m.tag);
-    if (missed >= MISSED_WARS) { signs.push('missed-wars'); reasons.push(`used no attacks in their last ${plural(missed, 'war')}`); }
+    if (missed >= MISSED_WARS) { signs.push('missed-wars'); reasons.push(`missed ${plural(missed, 'war')}`); }
+    const seen = lastActive(activity, m.tag);
+    const idle = idleDays(seen, now);
+    if (idle != null && idle >= INACTIVE_DAYS) {
+      signs.push('not-seen');
+      reasons.push(`idle ${idle} days`);
+    }
     if (signs.length < MIN_SIGNS) continue;
 
-    if (m.warPreference === 'out') reasons.push('war switched off in game');
-    list.push({ tag: m.tag, name: m.name, role: m.role, townHallLevel: m.townHallLevel, signs, reasons, since });
+    if (m.warPreference === 'out') reasons.push('war off');
+    list.push({ tag: m.tag, name: m.name, role: m.role, townHallLevel: m.townHallLevel, signs, reasons, since, seen });
   }
   list.sort((a, b) => b.signs.length - a.signs.length || a.name.localeCompare(b.name));
   return { list, seasonDay, tooEarly, noData, seasonStart: start };
 }
-
-export const sinceText = (since, roster) =>
-  since ? fmtDay(since) : `before ${fmtDay(roster?.trackingSince ?? new Date())}`;

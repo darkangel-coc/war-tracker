@@ -1,10 +1,10 @@
-import { CONFIG } from './config.js?v=73b3a2ff';
-import { hashPassphrase } from './hash.js?v=73b3a2ff';
-import { isClanMember, normalizeTag } from './gate.js?v=73b3a2ff';
-import { statsFromWars, sortStats, starsText, isEnded, warResult, warRecord, playerForm, newStarsByOrder } from './stats.js?v=73b3a2ff';
-import { buildLineup, WINDOW, ROTATE_AFTER, SIZES, isOptedOut, heroRatio } from './lineup.js?v=73b3a2ff';
-import { checkInList, sinceText, MIN_SEASON_DAYS } from './checkin.js?v=73b3a2ff';
-import { joinInfo, membershipText, playerWars } from './players.js?v=73b3a2ff';
+import { CONFIG } from './config.js?v=4c2da709';
+import { hashPassphrase } from './hash.js?v=4c2da709';
+import { isClanMember, normalizeTag } from './gate.js?v=4c2da709';
+import { statsFromWars, sortStats, starsText, isEnded, warResult, warRecord, playerForm, newStarsByOrder } from './stats.js?v=4c2da709';
+import { buildLineup, ROTATE_AFTER, SIZES, isOptedOut, heroRatio } from './lineup.js?v=4c2da709';
+import { checkInList, lastActive, lastActiveText } from './checkin.js?v=4c2da709';
+import { joinInfo, membershipText, playerWars } from './players.js?v=4c2da709';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -98,13 +98,14 @@ async function getJson(path) {
 }
 
 async function loadAll() {
-  const [index, membersFile, roster] = await Promise.all([
+  const [index, membersFile, roster, activity] = await Promise.all([
     getJson('data/index.json'),
     getJson('data/members.json').catch(() => ({ members: [] })),
     getJson('data/roster.json').catch(() => null), // join/leave history, saved by the fetch from Dec 17
+    getJson('data/activity.json').catch(() => null), // last active, worked out by the fetch
   ]);
   const wars = await Promise.all(index.wars.map((w) => getJson(`data/wars/${w.id}.json`)));
-  return { wars: wars.sort((a, b) => b.id.localeCompare(a.id)), members: membersFile.members, roster };
+  return { wars: wars.sort((a, b) => b.id.localeCompare(a.id)), members: membersFile.members, roster, activity };
 }
 
 /** When the data last changed, from the repo's latest commit touching data/. Best effort. */
@@ -220,8 +221,8 @@ function renderPlayers() {
   rows = sortStats(rows, view.sortKey, view.sortDir);
 
   $('players-note').textContent = view.endedCount
-    ? `Based on ${view.endedCount} finished war${view.endedCount === 1 ? '' : 's'}. History starts from the first saved war.`
-    : 'No finished wars saved yet. Stats appear once a war has ended.';
+    ? `${view.endedCount} finished war${view.endedCount === 1 ? '' : 's'}`
+    : 'No finished wars yet';
 
   const head = h('tr', {}, PLAYER_COLS.map((c) => c.sortable === false ? h('th', {}, c.label) : h('th', {
     class: `sortable ${c.num ? 'num' : ''} ${c.cls ?? ''}`,
@@ -247,7 +248,7 @@ function renderPlayers() {
     h('td', { class: 'num hide-sm' }, pct(r.threeStarRate * 100))));
 
   $('players-table').replaceChildren(h('thead', {}, head), h('tbody', {}, body));
-  if (!rows.length) $('players-table').append(h('caption', { class: 'empty' }, 'Nothing to show yet.'));
+  if (!rows.length) $('players-table').append(h('caption', { class: 'empty' }, 'Nothing yet'));
 }
 
 // ---------- Player page ----------
@@ -310,6 +311,7 @@ function renderPlayer(tag) {
   const chips = [
     member ? h('span', { class: 'chip' }, ROLE_LABEL[member.role] ?? member.role) : h('span', { class: 'chip warn' }, 'Not in the clan now'),
     info && membershipText(info) ? h('span', { class: 'chip' }, membershipText(info)) : null,
+    member && lastActive(playerView.activity, tag) ? h('span', { class: 'chip' }, `Active ${lastActiveText(lastActive(playerView.activity, tag))}`) : null,
     member?.warPreference ? h('span', { class: `chip ${member.warPreference === 'out' ? 'warn' : 'ok'}` }, member.warPreference === 'out' ? 'War off in game' : 'War on in game') : null,
     out ? h('span', { class: 'chip warn' }, `Marked out by ${out.byName ?? '?'}`) : null,
   ];
@@ -450,15 +452,13 @@ function renderLineup() {
     result = build();
   }
   const { lineup, bench, windowWars, rotated, ready, suggestedSize } = result;
-  renderSizeHint(ready, suggestedSize, away.length);
-  const basis = windowWars
-    ? `based on the last ${windowWars} finished war${windowWars === 1 ? '' : 's'} (up to ${WINDOW})`
-    : 'ranked by town hall and hero levels only, since no wars have finished yet';
-  $('lineup-note').textContent = !lineupView.members.length
-    ? 'No member list saved yet.'
-    : `Suggested ${lineup.length} of ${available.length} available members, ${basis}.`
-      + (lineup.length < lineupView.teamSize ? ` Fewer than ${lineupView.teamSize} members are available.` : '')
-      + (rotated ? ` ${rotated} resting after ${ROTATE_AFTER}+ wars in a row, so others get a turn.` : '');
+  renderSizeHint(ready, suggestedSize);
+  const notes = [
+    !lineupView.members.length ? 'No members yet' : windowWars ? `Based on the last ${windowWars} war${windowWars === 1 ? '' : 's'}` : 'Ranked by town hall and heroes until wars finish',
+    lineup.length < lineupView.teamSize ? `only ${available.length} available` : '',
+    rotated ? `${rotated} resting` : '',
+  ];
+  $('lineup-note').textContent = notes.filter(Boolean).join(' · ');
 
   $('lineup-table').replaceChildren(...lineupTable(lineup, { withPosition: true }));
   $('bench-title').hidden = !bench.length;
@@ -494,21 +494,17 @@ function renderLineup() {
     help.textContent = lineupView.error;
   } else {
     help.className = 'muted out-help';
-    help.textContent = !CONFIG.availabilityUrl
-      ? 'The shared out list is not set up yet.'
-      : lineupView.canEdit
-        ? (lineupView.busy ? 'Saving…' : "Tick Out for anyone who can't play (for example from a survey in chat). Everyone sees the same list, and a mark stays until someone ticks the player back in.")
-        : 'This is the shared out list. Only leaders and co-leaders can change it.';
+    help.textContent = !CONFIG.availabilityUrl ? ''
+      : lineupView.canEdit ? (lineupView.busy ? 'Saving…' : '')
+        : away.length ? 'Only leaders can edit' : '';
   }
 }
 
-function renderSizeHint(ready, suggested, awayCount) {
+function renderSizeHint(ready, suggested) {
   const box = $('size-hint');
   if (!lineupView.members.length) { box.hidden = true; return; }
   box.hidden = false;
-  const why = `${ready} member${ready === 1 ? ' is' : 's are'} reliable or active`
-    + ` (not counting shaky or inactive players${awayCount ? `, or the ${awayCount} out` : ''}).`;
-  const parts = [h('b', {}, `Suggested war size: ${suggested} vs ${suggested}. `), why];
+  const parts = [h('b', {}, `Suggested: ${suggested} vs ${suggested}`), ` · ${ready} ready`];
   if (lineupView.teamSize !== suggested) {
     parts.push(' ', h('button', { class: 'btn small', type: 'button', on: { click: () => {
       lineupView.sizeManual = false;
@@ -593,27 +589,23 @@ function setupTabs() {
 }
 
 // ---------- Check in with (leaders only) ----------
-function setupCheckIn(wars, members, roster) {
+function setupCheckIn(wars, members, roster, activity) {
   const me = members.find((m) => m.tag === localStorage.getItem(STORE_KEY));
   const isLeader = !!me && (EDIT_ROLES.has(me.role) || (CONFIG.extraEditors ?? []).includes(me.tag));
   $('checkin').hidden = !isLeader;
   if (!isLeader) return;
 
-  const { list, seasonDay, tooEarly, noData } = checkInList({ members, wars, roster });
-  const notes = [];
-  if (noData) notes.push('Season attacks and donations are not loaded yet; they arrive with the next profile refresh (every 6 hours).');
-  else if (tooEarly) notes.push(`Day ${seasonDay} of the season: attacks and donations are ignored until day ${MIN_SEASON_DAYS + 1}, since they just reset.`);
-  else notes.push(`Day ${seasonDay} of the season.`);
-  notes.push(list.length ? `${list.length} member${list.length === 1 ? '' : 's'} to check in with.` : 'Nobody to check in with right now.');
-  $('checkin-note').textContent = notes.join(' ');
+  const { list, seasonDay, tooEarly, noData } = checkInList({ members, wars, roster, activity });
+  const season = noData ? 'Season data loading' : tooEarly ? `Season day ${seasonDay} (too early)` : `Season day ${seasonDay}`;
+  $('checkin-note').textContent = `${season} · ${list.length ? `${list.length} to check` : 'nobody to check'}`;
 
   $('checkin-wrap').hidden = !list.length;
   $('checkin-table').replaceChildren(
-    h('thead', {}, h('tr', {}, h('th', { class: 'sticky-col' }, 'Player'), h('th', { class: 'why-col' }, 'Why'), h('th', {}, 'Joined'))),
+    h('thead', {}, h('tr', {}, h('th', { class: 'sticky-col' }, 'Player'), h('th', {}, 'Why'), h('th', {}, 'Active'))),
     h('tbody', {}, list.map((p) => h('tr', {},
       nameCell(p.name, p.townHallLevel, p.tag),
-      h('td', { class: 'why' }, p.reasons.join(', ') + '.'),
-      h('td', { class: 'dim' }, sinceText(p.since, roster))))));
+      h('td', { class: 'why' }, p.reasons.join(', ')),
+      h('td', { class: 'dim' }, lastActiveText(p.seen))))));
 }
 
 // ---------- Loading placeholders ----------
@@ -660,8 +652,7 @@ function setupCurrent(wars) {
   $('current-key').hidden = true;
   $('current-empty').hidden = false;
   $('current-empty').replaceChildren(
-    wars.length ? 'The last war has ended. ' : 'No wars saved yet. ',
-    wars.length ? h('a', { href: '#past' }, 'See it under Past wars') : null);
+    wars.length ? h('a', { href: '#past' }, 'See the last war') : 'No wars yet');
 }
 
 function renderResults(past, pick) {
@@ -699,7 +690,7 @@ function setupPast(wars) {
     $('past-wrap').hidden = true;
     $('past-key').hidden = true;
     $('past-empty').hidden = false;
-    $('past-empty').textContent = 'No finished wars saved yet. They appear here once a war ends.';
+    $('past-empty').textContent = 'No finished wars yet';
     return;
   }
   for (const w of past) {
@@ -891,15 +882,15 @@ async function main() {
   if (!early || $('app').hidden) { $('app').hidden = false; setupTabs(); showSkeletons(); }
   showUpdated();
   try {
-    const { wars, members, roster } = await loadAll();
-    Object.assign(playerView, { wars, members, roster, loaded: true });
+    const { wars, members, roster, activity } = await loadAll();
+    Object.assign(playerView, { wars, members, roster, activity, loaded: true });
     setupCurrent(wars);
     const ours = wars.find((w) => w.clan?.badge)?.clan.badge; // newest saved war that has the badge
     if (ours) $('our-badge').replaceChildren(badgeImg(ours, 'lg'));
     if (wars[0]?.clan?.name) $('clan-name').textContent = wars[0].clan.name; // the in-game name, as it is now
     setupPast(wars);
     setupLineup(wars, members, roster);
-    setupCheckIn(wars, members, roster);
+    setupCheckIn(wars, members, roster, activity);
     setupSession(members);
     setupReminders(members);
 

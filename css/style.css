@@ -77,6 +77,7 @@ a.who:hover .pname, a.who:focus-visible .pname { text-decoration: underline; tex
 label.check:has(#lineup-rotate) { margin: 0 0 .85rem; font-size: .85rem; }
 #lineup-rotate { margin-left: 0; }
 #lineup-note { font-size: .85rem; margin: .5rem 0 .35rem; }
+#players-note, #checkin-note, .star-key { font-size: .85rem; }
 .size-hint { margin: 0 0 .5rem; padding: .6rem .8rem; border-radius: 10px; background: var(--table-head-bg); font-size: .9rem; line-height: 1.5; }
 .size-hint b { color: var(--gold); }
 .size-hint .btn { margin-left: .25rem; vertical-align: middle; }
@@ -85,7 +86,7 @@ label.check:has(#lineup-rotate) { margin: 0 0 .85rem; font-size: .85rem; }
 .remind-accounts .chip { display: inline-flex; align-items: center; gap: .15rem; margin: .15rem .25rem .15rem 0; }
 .chip-x { background: none; border: 0; color: var(--muted); font-size: 1.05rem; line-height: 1; padding: 0 0 0 .25rem; cursor: pointer; }
 #remind-add { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
-#remind-add label { width: 100%; }
+
 #remind-tag { flex: 1; min-width: 8rem; max-width: 12rem; padding: .35rem .55rem; border-radius: 8px; border: 1px solid rgba(255,255,255,.15); background: var(--table-head-bg); color: var(--text); font: inherit; text-transform: uppercase; }
 /* Loading placeholders */
 .skel { display: block; height: .8rem; margin: .35rem 0; border-radius: 6px; background: linear-gradient(90deg, rgba(255,255,255,.06) 25%, rgba(255,255,255,.14) 50%, rgba(255,255,255,.06) 75%); background-size: 200% 100%; animation: skel 1.3s ease-in-out infinite; }
@@ -230,7 +231,8 @@ details.how .muted { margin-bottom: 0; }
 .dot.out { background: transparent; border: 2px solid var(--table-star-off); }
 input[type=checkbox] { width: 1.15rem; height: 1.15rem; accent-color: var(--gold); cursor: pointer; }
 .btn.small { font-size: .9rem; padding: .3rem .9rem; }
-.out-help { margin-top: 1rem; }
+.out-help { margin-top: .75rem; font-size: .85rem; }
+.out-help:empty { display: none; }
 .legend { font-size: .85rem; }
 .legend { display: flex; flex-wrap: wrap; column-gap: .75rem; row-gap: .2rem; align-items: center; }
 .legend .lg { white-space: nowrap; }

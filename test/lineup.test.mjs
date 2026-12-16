@@ -25,7 +25,7 @@ test('with no finished wars, ranking is strength only', () => {
   });
   assert.deepEqual(r.lineup.map((p) => p.name), ['High', 'Mid']);
   assert.deepEqual(r.bench.map((p) => p.name), ['Low']);
-  assert.match(r.lineup[0].reason, /No war history yet/);
+  assert.match(r.lineup[0].reason, /^TH17/);
 });
 
 test('reliability beats strength when there are more members than slots', () => {
@@ -35,8 +35,8 @@ test('reliability beats strength when there are more members than slots', () => 
   ];
   const r = buildLineup({ members: [member('#S', 'StrongSkipper', 19), member('#W', 'WeakReliable', 12)], wars, teamSize: 1 });
   assert.equal(r.lineup[0].name, 'WeakReliable');
-  assert.match(r.lineup[0].reason, /^Reliable: 4\/4 attacks used in 2 wars/);
-  assert.match(r.bench[0].reason, /0\/4 attacks used in 2 wars, so placed after/);
+  assert.match(r.lineup[0].reason, /^Reliable · 4\/4 attacks · TH12/);
+  assert.match(r.bench[0].reason, /^Shaky · 0\/4 attacks · TH19/);
 });
 
 test('picked players are listed strongest first with positions', () => {
@@ -59,7 +59,7 @@ test('absent players fill last and the team size is capped at the member count',
   const members = [member('#A', 'A', 15), member('#B', 'B', 15), member('#N', 'Newbie', 19)];
   const r = buildLineup({ members, wars, teamSize: 2 });
   assert.equal(r.bench[0].name, 'Newbie');
-  assert.match(r.bench[0].reason, /Not in the last 2 wars/);
+  assert.match(r.bench[0].reason, /^Not in last 2 wars · TH19/);
   assert.equal(buildLineup({ members, wars, teamSize: 50 }).lineup.length, 3);
 });
 
@@ -83,8 +83,8 @@ test('an active newcomer ranks above a shaky regular; an inactive one goes last'
   assert.deepEqual(r.lineup.map((p) => p.name).sort(), ['Newbie', 'Reg']);
   assert.deepEqual(r.bench.map((p) => p.name), ['Shaky', 'Sleepy']);
   const newbie = r.lineup.find((p) => p.name === 'Newbie');
-  assert.match(newbie.reason, /^Not in the last 2 wars: active this season \(25 attacks\), 100 war stars\. TH14/);
-  assert.match(r.bench[1].reason, /not active this season \(0 attacks\), so placed last/);
+  assert.match(newbie.reason, /^Not in last 2 wars · active \(25\) · TH14/);
+  assert.match(r.bench[1].reason, /inactive \(0\)/);
 });
 
 test('activity is ignored right after a season reset (most of the clan at 0)', () => {
@@ -98,7 +98,7 @@ test('activity is ignored right after a season reset (most of the clan at 0)', (
 test('unknown activity (profiles not refreshed yet) is not held against anyone', () => {
   const r = buildLineup({ members: [member('#A', 'A', 15), member('#B', 'B', 17)], wars: [], teamSize: 1 });
   assert.equal(r.lineup[0].name, 'B');
-  assert.match(r.lineup[0].reason, /^No war history yet: 100 war stars\. TH17/);
+  assert.match(r.lineup[0].reason, /^TH17/);
 });
 
 test('new and returning members are labelled from the roster', () => {
@@ -108,8 +108,8 @@ test('new and returning members are labelled from the roster', () => {
   } };
   const r = buildLineup({ members: [active(member('#N', 'Newbie', 15), 10), active(member('#B', 'Back', 16), 10)], wars: [], teamSize: 2, roster });
   const by = Object.fromEntries(r.lineup.map((p) => [p.name, p.reason]));
-  assert.match(by.Newbie, /^New member \(joined Dec 17\): active this season \(10 attacks\)/);
-  assert.match(by.Back, /^Returning member \(back since Dec 15\)/);
+  assert.match(by.Newbie, /^New \(Dec 17\) · active \(10\)/);
+  assert.match(by.Back, /^Returning \(Dec 15\)/);
 });
 
 test('war preference "out" is detected', () => {
@@ -155,8 +155,8 @@ test('a player who 3-stars equal bases beats one farming weaker bases in the sam
   const wars = [hitWar('2', rows), hitWar('1', rows)];
   const r = buildLineup({ members: [member('#F', 'Farmer', 16), member('#H', 'Hitter', 15)], wars, teamSize: 1, rotateAfter: 0 });
   assert.equal(r.lineup[0].name, 'Hitter');
-  assert.match(r.lineup[0].reason, /hit score 2\.5★ \(all on equal or stronger bases\)/);
-  assert.match(r.bench[0].reason, /hit score 1\.5★ \(all on weaker bases\)/);
+  assert.match(r.lineup[0].reason, /hit 2\.5★ · /);
+  assert.match(r.bench[0].reason, /hit 1\.5★ \(weaker bases\)/);
 });
 
 // ---- rotation ----
@@ -178,8 +178,8 @@ test('rotation rests a long-streak player when a reliable one waits on the bench
   // B is the weaker of the two tied streaks, so B rests and C comes in
   assert.deepEqual(r.lineup.map((p) => p.name), ['A', 'C']);
   assert.equal(r.rotated, 1);
-  assert.match(r.bench[0].reason, /^Resting: played the last 3 wars in a row/);
-  assert.match(r.lineup[1].reason, /^Rotated in for a rested player\. Reliable/);
+  assert.match(r.bench[0].reason, /^Resting: 3 wars in a row/);
+  assert.match(r.lineup[1].reason, /^Rotated in · Reliable/);
   // switched off: no rotation
   const off = buildLineup({ members, wars, teamSize: 2, rotateAfter: 0 });
   assert.deepEqual(off.lineup.map((p) => p.name), ['A', 'B']);

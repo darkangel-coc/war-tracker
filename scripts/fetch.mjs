@@ -146,6 +146,41 @@ export function updateRoster(roster, items, nowIso) {
   return out;
 }
 
+// ---------- Last active ----------
+// The API has no "last online", so we watch numbers that only change when someone plays, and note the time of the
+// fetch where one changed. Home village trophies are left out: they also drop when others attack you offline.
+// Donations going down (season reset) is not activity.
+const activitySig = (m, player) => ({
+  d: m.donations ?? null, r: m.donationsReceived ?? null, b: m.builderBaseTrophies ?? null,
+  x: m.expLevel ?? null, a: player?.attackWins ?? null,
+});
+const went = (now, before, up = true) => now != null && before != null && (up ? now > before : now !== before);
+
+export function updateActivity(activity, items, players, nowIso) {
+  const out = activity ? structuredClone(activity) : { players: {} };
+  const byTag = new Map((players ?? []).map((p) => [p.tag, p]));
+  for (const m of items) {
+    const sig = activitySig(m, byTag.get(m.tag));
+    const prev = out.players[m.tag];
+    if (!prev) { out.players[m.tag] = { watchingSince: nowIso, lastActive: null, sig }; continue; }
+    const p = prev.sig ?? {};
+    if (went(sig.d, p.d) || went(sig.r, p.r) || went(sig.b, p.b, false) || went(sig.x, p.x) || went(sig.a, p.a)) {
+      prev.lastActive = nowIso;
+    }
+    prev.sig = sig;
+  }
+  for (const tag of Object.keys(out.players)) if (!items.some((m) => m.tag === tag)) delete out.players[tag]; // left the clan
+  return out;
+}
+
+async function saveActivity({ dataDir, items, players, now, log }) {
+  if (!items.length) return;
+  const file = path.join(dataDir, 'activity.json');
+  const next = updateActivity(await readJson(file), items, players, new Date(now).toISOString().replace(/\.\d{3}Z$/, 'Z'));
+  const changed = await writeIfChanged(file, toJson(next));
+  log(`Activity: ${changed ? 'updated' : 'unchanged'}.`);
+}
+
 async function saveRoster({ dataDir, items, now, log }) {
   if (!items.length) return; // an empty list is more likely an API hiccup than everyone leaving
   const file = path.join(dataDir, 'roster.json');
@@ -177,6 +212,7 @@ async function saveMembers({ fetchJson, clanTag, dataDir, log, refreshProfiles, 
   const changed = await writeIfChanged(file, toJson({ members: players }));
   log(`Members: ${players.length}, ${fetched} profile(s) fetched, ${changed ? 'updated' : 'unchanged'}.`);
   await saveRoster({ dataDir, items, now, log });
+  await saveActivity({ dataDir, items, players, now, log });
 }
 
 export async function run({
