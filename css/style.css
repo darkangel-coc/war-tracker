@@ -36,6 +36,22 @@ a { color: var(--gold); }
 footer > p.session { padding-bottom: 0; }
 footer > p.session + p { padding-top: .5rem; }
 .offline { display: inline-block; margin: .4rem 0 0; padding: .15rem .6rem; border-radius: 999px; background: var(--gold); color: var(--gold-ink); font-size: .85rem; font-weight: 600; }
+.clan-badge { display: inline-block; vertical-align: middle; object-fit: contain; }
+.clan-badge.sm { width: 1.3em; height: 1.3em; margin-right: .3em; vertical-align: -.3em; }
+.clan-badge.md { width: 1.6em; height: 1.6em; margin: 0 .3em 0 .1em; vertical-align: -.35em; }
+.clan-badge.lg { width: 1.9em; height: 1.9em; margin-right: .4em; vertical-align: -.45em; }
+td.opp { white-space: nowrap; }
+/* Town hall icon before player names, with the level in a small gold tag */
+.who { display: inline-flex; align-items: center; gap: .45rem; }
+.th { position: relative; display: inline-block; flex: none; width: 30px; height: 30px; }
+.th img { width: 30px; height: 30px; display: block; object-fit: contain; }
+.th-lvl {
+  position: absolute; right: -4px; bottom: -3px; min-width: 15px; padding: 0 3px; border-radius: 8px;
+  background: var(--gold); color: var(--gold-ink); font: 700 10px/14px var(--font-body); text-align: center;
+  box-shadow: 0 1px 0 rgba(0,0,0,.4);
+}
+.th.noimg .th-lvl { position: static; font-size: 12px; line-height: 20px; padding: 0 6px; }
+.th.noimg { width: auto; height: auto; }
 .ios-install { max-width: 1000px; margin: .25rem auto 0; padding: .75rem 1rem; font-size: .9rem; }
 .ios-install p { margin: 0 0 .4rem; }
 /* Installed on a notched phone, the page runs under the status bar and home bar */

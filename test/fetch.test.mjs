@@ -15,6 +15,7 @@ const rawWar = (state = 'inWar', extra = {}) => ({
   endTime: '20261217T120000.000Z',
   clan: {
     tag: '#2J9R2R2PP', name: 'Dark Angel', clanLevel: 10, stars: 5, destructionPercentage: 80, attacks: 3,
+    badgeUrls: { small: 'https://api-assets.clashofclans.com/badges/70/x.png', medium: 'https://api-assets.clashofclans.com/badges/200/x.png' },
     members: [
       { tag: '#A', name: 'Alice', townhallLevel: 15, mapPosition: 1, opponentAttacks: 1,
         attacks: [
@@ -180,4 +181,10 @@ test('a real ended result later replaces an inferred one', async () => {
   const w = JSON.parse(await readFile(path.join(dataDir, 'wars', '20261216T120000.json'), 'utf8'));
   assert.equal(w.state, 'warEnded');
   assert.equal(w.endedInferred, undefined);
+});
+
+test('clan badge is kept (medium size), and missing badges are null', () => {
+  const w = normalizeWar(rawWar());
+  assert.equal(w.clan.badge, 'https://api-assets.clashofclans.com/badges/200/x.png');
+  assert.equal(w.opponent.badge, null);
 });

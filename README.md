@@ -21,6 +21,15 @@ The API only exposes the current war, so history exists only from the first save
 
 There is no server and no build step.
 
+## Images
+
+- Clan badges: loaded from the official API (`badgeUrls`, Supercell's image host), stored per war as `badge`.
+- Town hall icons: `assets/th/th1.webp` … `th19.webp`, 96 px, trimmed and shrunk but otherwise unmodified.
+  TH1–17 come from the Supercell Fan Kit (fankit.supercell.com). TH18 and TH19 were not in the Fan Kit yet and
+  came from another site: replace them with the Fan Kit versions once Supercell adds them. A level with no
+  image falls back to a gold "TH20"-style tag.
+- Background tile: from store.supercell.com (see `css/theme.css` to switch to our own pattern).
+
 ## Install as an app
 
 The site is a PWA: `manifest.webmanifest`, icons in `icons/`, and `sw.js` (service worker). Members install it

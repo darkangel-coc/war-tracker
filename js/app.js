@@ -1,8 +1,8 @@
-import { CONFIG } from './config.js?v=dc99f3d9';
-import { hashPassphrase } from './hash.js?v=dc99f3d9';
-import { isClanMember, normalizeTag } from './gate.js?v=dc99f3d9';
-import { statsFromWars, sortStats, starsText, isEnded, warResult, warRecord, playerForm } from './stats.js?v=dc99f3d9';
-import { buildLineup, WINDOW } from './lineup.js?v=dc99f3d9';
+import { CONFIG } from './config.js?v=4c9063af';
+import { hashPassphrase } from './hash.js?v=4c9063af';
+import { isClanMember, normalizeTag } from './gate.js?v=4c9063af';
+import { statsFromWars, sortStats, starsText, isEnded, warResult, warRecord, playerForm } from './stats.js?v=4c9063af';
+import { buildLineup, WINDOW } from './lineup.js?v=4c9063af';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -115,6 +115,23 @@ async function showUpdated() {
 }
 
 // ---------- War view ----------
+// Town hall icon with its level number. Falls back to plain "TH17" text if there's no image for that level.
+function thIcon(level) {
+  const n = Number(level);
+  if (!n) return null;
+  const chip = h('span', { class: 'th', title: `Town Hall ${n}` });
+  const img = h('img', { src: `assets/th/th${n}.webp`, alt: `TH${n}`, loading: 'lazy', on: { error: () => { chip.classList.add('noimg'); img.remove(); } } });
+  chip.append(img, h('span', { class: 'th-lvl' }, n));
+  return chip;
+}
+const nameCell = (name, level) => h('td', { class: 'sticky-col' }, h('span', { class: 'who' }, thIcon(level), h('span', {}, name)));
+
+// Clan badge from the API. Only Supercell's API image host is used, and a broken image just disappears.
+function badgeImg(url, size = 'sm') {
+  if (!url || !/^https:\/\/api-assets\.clashofclans\.com\//.test(url)) return null;
+  return h('img', { class: `clan-badge ${size}`, src: url, alt: '', loading: 'lazy', on: { error: (e) => e.target.remove() } });
+}
+
 function stat(label, value, sub) {
   return h('div', { class: 'stat' },
     h('div', { class: 'label' }, label),
@@ -128,11 +145,11 @@ function renderWar(war, p) {
   const avail = war.clan.members.length * war.attacksPerMember;
   const live = war.state === 'inWar';
 
-  $(`${p}-title`).replaceChildren(`vs ${war.opponent.name} `, h('span', { class: `badge ${live ? 'live' : ''}` }, STATE_LABEL[war.state] ?? war.state));
+  $(`${p}-title`).replaceChildren('vs ', badgeImg(war.opponent.badge, 'md'), `${war.opponent.name} `, h('span', { class: `badge ${live ? 'live' : ''}` }, STATE_LABEL[war.state] ?? war.state));
 
   $(`${p}-summary`).replaceChildren(
-    stat('Us', `${war.clan.stars} ★`, `${pct(war.clan.destructionPercentage)} destruction`),
-    stat('Them', `${war.opponent.stars} ★`, `${pct(war.opponent.destructionPercentage)} destruction`),
+    stat(h('span', {}, badgeImg(war.clan.badge), 'Us'), `${war.clan.stars} ★`, `${pct(war.clan.destructionPercentage)} destruction`),
+    stat(h('span', {}, badgeImg(war.opponent.badge), 'Them'), `${war.opponent.stars} ★`, `${pct(war.opponent.destructionPercentage)} destruction`),
     stat('Attacks used', `${used} / ${avail}`,
       war.endedInferred ? 'from the last check before the end, late attacks may be missing'
         : ended ? (avail - used ? `${avail - used} unused` : 'everyone used all attacks') : 'war not finished'),
@@ -152,7 +169,7 @@ function renderWar(war, p) {
     });
     return h('tr', {},
       h('td', { class: 'num dim hide-sm' }, m.mapPosition),
-      h('td', { class: 'sticky-col' }, m.name),
+      nameCell(m.name, m.townhallLevel),
       h('td', { class: 'num hide-sm' }, `TH${m.townhallLevel}`),
       ...cells,
       h('td', { class: 'num' }, `${attacks.length}/${war.attacksPerMember}`));
@@ -212,7 +229,7 @@ function renderPlayers() {
   }, c.label + (view.sortKey === c.key ? (view.sortDir === 'desc' ? ' ▾' : ' ▴') : ''))));
 
   const body = rows.map((r) => h('tr', {},
-    h('td', { class: 'sticky-col' }, r.name),
+    nameCell(r.name, r.townhallLevel),
     h('td', { class: 'num hide-sm' }, `TH${r.townhallLevel}`),
     h('td', { class: 'num hide-sm' }, `${r.wars}/${r.totalWars}`),
     h('td', { class: 'num' },
@@ -292,7 +309,7 @@ function lineupTable(rows, { withPosition = false, outLabel = 'Out', outHead = '
     h('th', { class: 'why-col' }, 'Why'));
   const body = rows.map((p) => h('tr', {},
     withPosition ? h('td', { class: 'num dim' }, p.position) : null,
-    h('td', { class: 'sticky-col' }, p.name),
+    nameCell(p.name, p.townHallLevel),
     h('td', { class: 'num' }, outBox(p, outLabel)),
     h('td', { class: 'num hide-sm' }, `TH${p.townHallLevel}`),
     h('td', { class: 'why' }, p.reason)));
@@ -433,7 +450,7 @@ function renderResults(past, pick) {
     const r = warResult(w);
     return h('tr', {},
       h('td', { class: 'sticky-col' }, h('button', { class: 'linkbtn', title: 'Show this war below', on: { click: () => pick(w.id) } }, fmtShort(w.startTime))),
-      h('td', {}, w.opponent.name),
+      h('td', { class: 'opp' }, badgeImg(w.opponent.badge), w.opponent.name),
       h('td', {}, h('span', { class: `badge res-${r}` }, label[r])),
       h('td', { class: 'num' }, `${w.clan.stars}–${w.opponent.stars} ★`),
       h('td', { class: 'num' },
@@ -585,6 +602,8 @@ async function main() {
   try {
     const { wars, members } = await loadAll();
     setupCurrent(wars);
+    const ours = wars.find((w) => w.clan?.badge)?.clan.badge; // newest saved war that has the badge
+    if (ours) $('our-badge').replaceChildren(badgeImg(ours, 'lg'));
     setupPast(wars);
     setupLineup(wars, members);
     setupSession(members);

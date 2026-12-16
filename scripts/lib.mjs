@@ -37,6 +37,8 @@ function normalizeSide(side, withAttacks) {
     tag: side.tag,
     name: side.name,
     clanLevel: side.clanLevel ?? null,
+    // Official badge image from the API (Supercell's CDN). Only changes if the clan changes its badge.
+    badge: side.badgeUrls?.medium ?? side.badgeUrls?.small ?? null,
     stars: side.stars ?? 0,
     destructionPercentage: side.destructionPercentage ?? 0,
     attacks: side.attacks ?? 0,
