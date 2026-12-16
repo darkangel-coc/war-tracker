@@ -121,7 +121,41 @@ async function mapLimit(items, limit, fn) {
  * otherwise only for players who are new to the list. Everyone else keeps their saved profile,
  * with name, role and town hall updated from the member list.
  */
-async function saveMembers({ fetchJson, clanTag, dataDir, log, refreshProfiles }) {
+/**
+ * Who joined and left, and when. The API has no join date, so we record it ourselves from the member list:
+ *   { trackingSince, players: { "#TAG": { name, stints: [{ joined, left }] } } }
+ * `joined: null` means "already a member when tracking started". A player who leaves and comes back gets a new
+ * stint. The file only changes when someone joins, leaves or is renamed, so it causes few commits.
+ */
+export function updateRoster(roster, items, nowIso) {
+  const out = roster ? structuredClone(roster) : { trackingSince: nowIso, players: {} };
+  const first = !roster;
+  const current = new Set(items.map((m) => m.tag));
+  for (const m of items) {
+    const p = out.players[m.tag];
+    if (!p) out.players[m.tag] = { name: m.name, stints: [{ joined: first ? null : nowIso, left: null }] };
+    else {
+      if (p.name !== m.name) p.name = m.name;
+      if (p.stints.at(-1).left) p.stints.push({ joined: nowIso, left: null });
+    }
+  }
+  for (const [tag, p] of Object.entries(out.players)) {
+    const last = p.stints.at(-1);
+    if (!current.has(tag) && !last.left) last.left = nowIso;
+  }
+  return out;
+}
+
+async function saveRoster({ dataDir, items, now, log }) {
+  if (!items.length) return; // an empty list is more likely an API hiccup than everyone leaving
+  const file = path.join(dataDir, 'roster.json');
+  const before = await readJson(file);
+  const roster = updateRoster(before, items, new Date(now).toISOString().replace(/\.\d{3}Z$/, 'Z'));
+  const changed = await writeIfChanged(file, toJson(roster));
+  log(`Roster: ${changed ? 'updated' : 'unchanged'}.`);
+}
+
+async function saveMembers({ fetchJson, clanTag, dataDir, log, refreshProfiles, now }) {
   const file = path.join(dataDir, 'members.json');
   const { items = [] } = await fetchJson(`/clans/${encodeURIComponent(clanTag)}/members`);
   const saved = new Map(((await readJson(file))?.members ?? []).map((m) => [m.tag, m]));
@@ -142,6 +176,7 @@ async function saveMembers({ fetchJson, clanTag, dataDir, log, refreshProfiles }
   });
   const changed = await writeIfChanged(file, toJson({ members: players }));
   log(`Members: ${players.length}, ${fetched} profile(s) fetched, ${changed ? 'updated' : 'unchanged'}.`);
+  await saveRoster({ dataDir, items, now, log });
 }
 
 export async function run({
@@ -151,7 +186,7 @@ export async function run({
   const currentId = await saveWar({ fetchJson, clanTag, dataDir, log });
   await finalizeStaleWars({ dataDir, currentId, now, log });
   await rebuildIndex({ dataDir, log });
-  await saveMembers({ fetchJson, clanTag, dataDir, log, refreshProfiles });
+  await saveMembers({ fetchJson, clanTag, dataDir, log, refreshProfiles, now });
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

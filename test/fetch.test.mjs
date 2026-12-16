@@ -4,7 +4,7 @@ import { mkdtemp, readFile, readdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { parseCocTime, normalizeWar, summarizeWar } from '../scripts/lib.mjs';
-import { run } from '../scripts/fetch.mjs';
+import { run, updateRoster } from '../scripts/fetch.mjs';
 
 const rawWar = (state = 'inWar', extra = {}) => ({
   state,
@@ -187,4 +187,45 @@ test('clan badge is kept (medium size), and missing badges are null', () => {
   const w = normalizeWar(rawWar());
   assert.equal(w.clan.badge, 'https://api-assets.clashofclans.com/badges/200/x.png');
   assert.equal(w.opponent.badge, null);
+});
+
+// ---- join / leave tracking ----
+test('roster: first run marks everyone as already a member; joins, leaves and returns are dated', () => {
+  const T0 = '2026-12-17T00:00:00Z', T1 = '2026-12-18T00:00:00Z', T2 = '2026-12-19T00:00:00Z';
+  let r = updateRoster(null, [{ tag: '#A', name: 'Alice' }, { tag: '#B', name: 'Bob' }], T0);
+  assert.equal(r.trackingSince, T0);
+  assert.deepEqual(r.players['#A'].stints, [{ joined: null, left: null }]);
+
+  r = updateRoster(r, [{ tag: '#A', name: 'Alice' }, { tag: '#N', name: 'Newbie' }], T1); // Bob left, Newbie joined
+  assert.deepEqual(r.players['#B'].stints, [{ joined: null, left: T1 }]);
+  assert.deepEqual(r.players['#N'].stints, [{ joined: T1, left: null }]);
+
+  r = updateRoster(r, [{ tag: '#A', name: 'Alice 2' }, { tag: '#N', name: 'Newbie' }, { tag: '#B', name: 'Bob' }], T2); // Bob back
+  assert.deepEqual(r.players['#B'].stints, [{ joined: null, left: T1 }, { joined: T2, left: null }]);
+  assert.equal(r.players['#A'].name, 'Alice 2');
+
+  const same = updateRoster(r, [{ tag: '#A', name: 'Alice 2' }, { tag: '#N', name: 'Newbie' }, { tag: '#B', name: 'Bob' }], '2026-12-20T00:00:00Z');
+  assert.deepEqual(same, r, 'no change when nobody joined or left');
+});
+
+test('run writes roster.json, and a second identical run leaves it alone', async () => {
+  const dataDir = await tmp();
+  await run({ fetchJson: fakeApi(), dataDir, log: quiet, now: Date.parse('2026-12-17T05:05:30Z') });
+  const roster = JSON.parse(await readFile(path.join(dataDir, 'roster.json'), 'utf8'));
+  assert.equal(roster.trackingSince, '2026-12-17T05:05:30Z');
+  assert.deepEqual(Object.keys(roster.players), ['#A', '#B']);
+});
+
+test('profile fields for war preference and season activity are kept', async () => {
+  const dataDir = await tmp();
+  const api = async (p) => {
+    if (p.endsWith('/currentwar')) return { state: 'notInWar' };
+    if (p.endsWith('/members')) return { items: [{ tag: '#A', name: 'Alice', role: 'member' }] };
+    return { townHallLevel: 16, warStars: 900, warPreference: 'out', attackWins: 42, donations: 300, donationsReceived: 120, heroes: [] };
+  };
+  await run({ fetchJson: api, dataDir, log: quiet });
+  const { members } = JSON.parse(await readFile(path.join(dataDir, 'members.json'), 'utf8'));
+  assert.deepEqual(
+    [members[0].warPreference, members[0].attackWins, members[0].donations, members[0].donationsReceived],
+    ['out', 42, 300, 120]);
 });

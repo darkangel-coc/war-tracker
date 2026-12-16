@@ -54,6 +54,21 @@ td.opp { white-space: nowrap; }
   display: inline-block; padding: 0 6px; border-radius: 8px; background: var(--gold); color: var(--gold-ink);
   font: 700 12px/20px var(--font-body);
 }
+/* Player names are links to the player page */
+a.who { color: inherit; text-decoration: none; }
+a.who:hover .pname, a.who:focus-visible .pname { text-decoration: underline; text-underline-offset: 3px; }
+/* Player page */
+.player .back { display: inline-block; margin: .25rem 0 .75rem; color: var(--gold); text-decoration: none; font-weight: 600; }
+.player-head { display: flex; align-items: center; gap: .75rem; }
+.player-head .th, .player-head .th img { width: 56px; height: 56px; }
+.player-head h2 { overflow-wrap: anywhere; }
+.player .tag { margin: 0; font-size: .85rem; }
+.player h3 { font-family: var(--font-display); font-weight: normal; color: #fff; margin: 1.25rem 0 .4rem; letter-spacing: .02em; }
+.chips { display: flex; flex-wrap: wrap; gap: .4rem; margin: .6rem 0 1rem; }
+.chip { padding: .15rem .6rem; border-radius: 999px; background: var(--table-head-bg); color: var(--text); font-size: .85rem; border: 1px solid rgba(255,255,255,.08); }
+.chip.ok { color: #9be38a; }
+.chip.warn { color: #ffb4a6; }
+.heroes { font-size: .85rem; }
 .ios-install { max-width: 1000px; margin: .25rem auto 0; padding: .75rem 1rem; font-size: .9rem; }
 .ios-install p { margin: 0 0 .4rem; }
 /* Installed on a notched phone, the page runs under the status bar and home bar */
@@ -184,6 +199,7 @@ input[type=checkbox] { width: 1.15rem; height: 1.15rem; accent-color: var(--gold
   /* Tabs: share the width, stay reachable while scrolling */
   /* In the installed app the page runs under the iPhone status bar: stick below it, not behind it */
   .pname { max-width: 7.5rem; }
+  .player td.opp .pname { max-width: 5.5rem; display: inline-block; vertical-align: middle; }
   .tabs { position: sticky; top: env(safe-area-inset-top); z-index: 5; background: var(--bg); padding: .6rem .75rem; gap: .4rem; overflow: visible; }
   .tab { flex: 1 1 0; min-width: 0; font-size: .92rem; padding: .55rem .25rem; text-align: center; }
 

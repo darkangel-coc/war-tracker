@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildLineup, classify, heroRatio } from '../js/lineup.js';
+import { buildLineup, classify, heroRatio, isOptedOut, activityUsable } from '../js/lineup.js';
 
 const atk = (stars = 2) => ({ defenderTag: '#X', stars, destructionPercentage: 70, order: 1 });
 // attacks: how many of 2 attacks the player used in this war; null = not in the roster
@@ -68,4 +68,52 @@ test('only the most recent window of wars counts', () => {
   const recent = [war('99', [['#A', 'A', 2]]), war('98', [['#A', 'A', 2]])];
   const r = buildLineup({ members: [member('#A', 'A', 15)], wars: [...old, ...recent], teamSize: 1, window: 2 });
   assert.equal(r.lineup[0].status, 'reliable');
+});
+
+// ---- players with little history: in-game signals ----
+const active = (m, attackWins) => ({ ...m, attackWins });
+
+test('an active newcomer ranks above a shaky regular; an inactive one goes last', () => {
+  const wars = [war('2', [['#S', 'Shaky', 0], ['#R', 'Reg', 2]]), war('1', [['#S', 'Shaky', 0], ['#R', 'Reg', 2]])];
+  const members = [
+    active(member('#S', 'Shaky', 16), 30), active(member('#R', 'Reg', 15), 30),
+    active(member('#N', 'Newbie', 14), 25), active(member('#Z', 'Sleepy', 19), 0),
+  ];
+  const r = buildLineup({ members, wars, teamSize: 2 });
+  assert.deepEqual(r.lineup.map((p) => p.name).sort(), ['Newbie', 'Reg']);
+  assert.deepEqual(r.bench.map((p) => p.name), ['Shaky', 'Sleepy']);
+  const newbie = r.lineup.find((p) => p.name === 'Newbie');
+  assert.match(newbie.reason, /^Not in the last 2 wars: active this season \(25 attacks\), 100 war stars\. TH14/);
+  assert.match(r.bench[1].reason, /not active this season \(0 attacks\), so placed last/);
+});
+
+test('activity is ignored right after a season reset (most of the clan at 0)', () => {
+  const members = [active(member('#A', 'A', 15), 0), active(member('#B', 'B', 17), 0), active(member('#C', 'C', 16), 3)];
+  assert.equal(activityUsable(members), false);
+  const r = buildLineup({ members, wars: [], teamSize: 2 });
+  assert.deepEqual(r.lineup.map((p) => p.name), ['B', 'C']);
+  assert.ok(r.lineup.every((p) => p.status === 'new'));
+});
+
+test('unknown activity (profiles not refreshed yet) is not held against anyone', () => {
+  const r = buildLineup({ members: [member('#A', 'A', 15), member('#B', 'B', 17)], wars: [], teamSize: 1 });
+  assert.equal(r.lineup[0].name, 'B');
+  assert.match(r.lineup[0].reason, /^No war history yet: 100 war stars\. TH17/);
+});
+
+test('new and returning members are labelled from the roster', () => {
+  const roster = { trackingSince: '2026-12-10T00:00:00Z', players: {
+    '#N': { name: 'Newbie', stints: [{ joined: '2026-12-17T05:00:00Z', left: null }] },
+    '#B': { name: 'Back', stints: [{ joined: null, left: '2026-12-12T00:00:00Z' }, { joined: '2026-12-15T00:00:00Z', left: null }] },
+  } };
+  const r = buildLineup({ members: [active(member('#N', 'Newbie', 15), 10), active(member('#B', 'Back', 16), 10)], wars: [], teamSize: 2, roster });
+  const by = Object.fromEntries(r.lineup.map((p) => [p.name, p.reason]));
+  assert.match(by.Newbie, /^New member \(joined Dec 17\): active this season \(10 attacks\)/);
+  assert.match(by.Back, /^Returning member \(back since Dec 15\)/);
+});
+
+test('war preference "out" is detected', () => {
+  assert.equal(isOptedOut({ warPreference: 'out' }), true);
+  assert.equal(isOptedOut({ warPreference: 'in' }), false);
+  assert.equal(isOptedOut({}), false);
 });

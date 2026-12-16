@@ -1,8 +1,9 @@
-import { CONFIG } from './config.js?v=51130862';
-import { hashPassphrase } from './hash.js?v=51130862';
-import { isClanMember, normalizeTag } from './gate.js?v=51130862';
-import { statsFromWars, sortStats, starsText, isEnded, warResult, warRecord, playerForm } from './stats.js?v=51130862';
-import { buildLineup, WINDOW } from './lineup.js?v=51130862';
+import { CONFIG } from './config.js?v=ed3dfdd8';
+import { hashPassphrase } from './hash.js?v=ed3dfdd8';
+import { isClanMember, normalizeTag } from './gate.js?v=ed3dfdd8';
+import { statsFromWars, sortStats, starsText, isEnded, warResult, warRecord, playerForm } from './stats.js?v=ed3dfdd8';
+import { buildLineup, WINDOW, isOptedOut, heroRatio } from './lineup.js?v=ed3dfdd8';
+import { joinInfo, membershipText, playerWars } from './players.js?v=ed3dfdd8';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -95,12 +96,13 @@ async function getJson(path) {
 }
 
 async function loadAll() {
-  const [index, membersFile] = await Promise.all([
+  const [index, membersFile, roster] = await Promise.all([
     getJson('data/index.json'),
     getJson('data/members.json').catch(() => ({ members: [] })),
+    getJson('data/roster.json').catch(() => null), // join/leave history, saved by the fetch from Dec 17
   ]);
   const wars = await Promise.all(index.wars.map((w) => getJson(`data/wars/${w.id}.json`)));
-  return { wars: wars.sort((a, b) => b.id.localeCompare(a.id)), members: membersFile.members };
+  return { wars: wars.sort((a, b) => b.id.localeCompare(a.id)), members: membersFile.members, roster };
 }
 
 /** When the data last changed, from the repo's latest commit touching data/. Best effort. */
@@ -124,7 +126,9 @@ function thIcon(level) {
   chip.append(img, h('span', { class: 'th-lvl' }, n));
   return chip;
 }
-const nameCell = (name, level) => h('td', { class: 'sticky-col' }, h('span', { class: 'who' }, thIcon(level), h('span', { class: 'pname', title: name }, name)));
+const playerHref = (tag) => `#player/${String(tag).replace(/^#/, '')}`;
+const nameCell = (name, level, tag) => h('td', { class: 'sticky-col' },
+  h('a', { class: 'who', href: playerHref(tag), title: `${name}: open player page` }, thIcon(level), h('span', { class: 'pname' }, name)));
 
 // Clan badge from the API. Only Supercell's API image host is used, and a broken image just disappears.
 function badgeImg(url, size = 'sm') {
@@ -169,7 +173,7 @@ function renderWar(war, p) {
     });
     return h('tr', {},
       h('td', { class: 'num dim hide-sm' }, m.mapPosition),
-      nameCell(m.name, m.townhallLevel),
+      nameCell(m.name, m.townhallLevel, m.tag),
       h('td', { class: 'num hide-sm' }, `TH${m.townhallLevel}`),
       ...cells,
       h('td', { class: 'num' }, `${attacks.length}/${war.attacksPerMember}`));
@@ -229,7 +233,7 @@ function renderPlayers() {
   }, c.label + (view.sortKey === c.key ? (view.sortDir === 'desc' ? ' ▾' : ' ▴') : ''))));
 
   const body = rows.map((r) => h('tr', {},
-    nameCell(r.name, r.townhallLevel),
+    nameCell(r.name, r.townhallLevel, r.tag),
     h('td', { class: 'num hide-sm' }, `TH${r.townhallLevel}`),
     h('td', { class: 'num hide-sm' }, `${r.wars}/${r.totalWars}`),
     h('td', { class: 'num' },
@@ -245,12 +249,92 @@ function renderPlayers() {
   if (!rows.length) $('players-table').append(h('caption', { class: 'empty' }, 'Nothing to show yet.'));
 }
 
+// ---------- Player page ----------
+const ROLE_LABEL = { leader: 'Leader', coLeader: 'Co-leader', admin: 'Elder', member: 'Member' };
+const playerView = { wars: [], members: [], roster: null, lastTab: 'stats' };
+
+function attackCell(a) {
+  if (!a) return h('td', { class: 'dim' }, '—');
+  return h('td', {},
+    h('span', { class: 'stars' }, starsText(a.stars)), ' ', h('span', { class: 'atk-pct' }, pct(a.destruction)),
+    a.target ? h('span', { class: 'dim hide-sm' }, ` on #${a.target}`) : null);
+}
+
+function renderPlayer(tag) {
+  const member = playerView.members.find((m) => m.tag === tag);
+  const history = playerWars(playerView.wars, tag);
+  const ended = history.filter((x) => isEnded(x.war));
+  const ps = statsFromWars(ended.map((x) => x.war)).find((s) => s.tag === tag);
+  const name = member?.name ?? history[0]?.war.clan.members.find((m) => m.tag === tag)?.name;
+  const th = member?.townHallLevel ?? history[0]?.townhallLevel;
+  const panel = $('panel-player');
+  const back = h('a', { class: 'back', href: `#${playerView.lastTab}` }, '← Back');
+
+  if (!name) {
+    panel.replaceChildren(back, h('h2', {}, 'Player not found'), h('p', { class: 'muted' }, `No member or saved war has the tag ${tag}.`));
+    return;
+  }
+
+  const info = joinInfo(playerView.roster, tag);
+  const out = lineupView.out.get(tag);
+  const chips = [
+    member ? h('span', { class: 'chip' }, ROLE_LABEL[member.role] ?? member.role) : h('span', { class: 'chip warn' }, 'Not in the clan now'),
+    info && membershipText(info) ? h('span', { class: 'chip' }, membershipText(info)) : null,
+    member?.warPreference ? h('span', { class: `chip ${member.warPreference === 'out' ? 'warn' : 'ok'}` }, member.warPreference === 'out' ? 'War off in game' : 'War on in game') : null,
+    out ? h('span', { class: 'chip warn' }, `Marked out by ${out.byName ?? '?'}`) : null,
+  ];
+
+  const season = member && typeof member.attackWins === 'number'
+    ? stat('This season', `${member.attackWins} attacks`, typeof member.donations === 'number' ? `${member.donations} donated · ${member.donationsReceived ?? 0} received` : '')
+    : null;
+  const cards = [
+    stat('Attacks used', ps ? `${ps.used}/${ps.available}` : '—', ps ? `${pct(ps.reliability * 100)} in ${ps.wars} finished war${ps.wars === 1 ? '' : 's'}` : 'no finished wars here yet'),
+    stat('Avg stars', ps?.used ? ps.avgStars.toFixed(2) : '—', ps?.used ? `${pct(ps.avgDestruction)} avg destruction` : ''),
+    stat('3★ rate', ps?.used ? pct(ps.threeStarRate * 100) : '—', ps?.used ? `${ps.threeStars} of ${ps.used} attacks` : ''),
+    stat('War stars', member?.warStars != null ? member.warStars.toLocaleString() : '—', 'lifetime, all clans'),
+    season,
+    member?.heroes?.length ? stat('Heroes', pct(heroRatio(member.heroes) * 100), 'of max level') : null,
+  ];
+
+  const heroes = member?.heroes?.length
+    ? h('p', { class: 'muted heroes' }, member.heroes.map((x) => `${x.name} ${x.level}/${x.maxLevel}`).join(' · '))
+    : null;
+
+  const per = Math.max(2, ...history.map((x) => x.war.attacksPerMember ?? 2));
+  const rows = history.map(({ war, attacks }) => {
+    const r = isEnded(war) ? warResult(war) : null;
+    return h('tr', {},
+      h('td', { class: 'sticky-col' }, new Date(war.startTime).toLocaleDateString([], { month: 'short', day: 'numeric' })),
+      h('td', { class: 'opp' }, badgeImg(war.opponent.badge), h('span', { class: 'pname' }, war.opponent.name)),
+      ...Array.from({ length: per }, (_, i) => attackCell(attacks[i])),
+      h('td', {}, r ? h('span', { class: `badge res-${r}` }, { win: 'Win', loss: 'Loss', draw: 'Draw' }[r]) : h('span', { class: 'badge live', title: STATE_LABEL[war.state] ?? war.state }, war.state === 'preparation' ? 'Prep' : 'Live')));
+  });
+  const table = history.length
+    ? h('div', { class: 'table-wrap' }, h('table', {},
+      h('thead', {}, h('tr', {}, h('th', { class: 'sticky-col' }, 'War'), h('th', {}, 'Opponent'),
+        ...Array.from({ length: per }, (_, i) => h('th', {}, `Attack ${i + 1}`)), h('th', {}, 'Result'))),
+      h('tbody', {}, rows)))
+    : h('p', { class: 'muted' }, 'Not in any saved war yet.');
+
+  panel.replaceChildren(
+    back,
+    h('div', { class: 'player-head' }, thIcon(th), h('div', {}, h('h2', {}, name), h('p', { class: 'muted tag' }, tag))),
+    h('p', { class: 'chips' }, chips),
+    h('div', { class: 'summary' }, cards),
+    heroes,
+    h('h3', {}, 'Recent form'),
+    h('p', {}, formDots(tag), h('span', { class: 'muted' }, view.formWars.length ? `  last ${view.formWars.length} finished wars, oldest first` : '  no finished wars yet')),
+    h('h3', {}, 'Wars'),
+    table,
+  );
+}
+
 // ---------- Lineup view ----------
 // The "out" list is shared through the Worker (CONFIG.availabilityUrl), so every leader sees the same marks.
 // Anyone can read it. Leaders and co-leaders (by the tag entered at the gate) can change it; the Worker
 // checks this too. Marks stay until someone ticks the player back in.
 const EDIT_ROLES = new Set(['leader', 'coLeader']);
-const lineupView = { wars: [], members: [], teamSize: 25, out: new Map(), canEdit: false, myTag: '', busy: false, error: '' };
+const lineupView = { wars: [], members: [], roster: null, teamSize: 25, out: new Map(), canEdit: false, myTag: '', busy: false, error: '' };
 
 async function availabilityApi(path, body) {
   const res = await fetch(CONFIG.availabilityUrl + path, body
@@ -309,7 +393,7 @@ function lineupTable(rows, { withPosition = false, outLabel = 'Out', outHead = '
     h('th', { class: 'why-col' }, 'Why'));
   const body = rows.map((p) => h('tr', {},
     withPosition ? h('td', { class: 'num dim' }, p.position) : null,
-    nameCell(p.name, p.townHallLevel),
+    nameCell(p.name, p.townHallLevel, p.tag),
     h('td', { class: 'num' }, outBox(p, outLabel)),
     h('td', { class: 'num hide-sm' }, `TH${p.townHallLevel}`),
     h('td', { class: 'why' }, p.reason)));
@@ -317,11 +401,13 @@ function lineupTable(rows, { withPosition = false, outLabel = 'Out', outHead = '
 }
 
 function renderLineup() {
-  const available = lineupView.members.filter((m) => !lineupView.out.has(m.tag));
-  const away = lineupView.members.filter((m) => lineupView.out.has(m.tag)); // leavers drop off automatically
+  // Out = marked out on the shared list, or war switched off in game. Leavers drop off automatically.
+  const isAway = (m) => lineupView.out.has(m.tag) || isOptedOut(m);
+  const available = lineupView.members.filter((m) => !isAway(m));
+  const away = lineupView.members.filter(isAway);
 
   const { lineup, bench, windowWars } = buildLineup({
-    members: available, wars: lineupView.wars, teamSize: lineupView.teamSize,
+    members: available, wars: lineupView.wars, teamSize: lineupView.teamSize, roster: lineupView.roster,
   });
   const basis = windowWars
     ? `based on the last ${windowWars} finished war${windowWars === 1 ? '' : 's'} (up to ${WINDOW})`
@@ -347,14 +433,16 @@ function renderLineup() {
       h('th', {}, 'Marked by'))),
     h('tbody', {}, away.map((m) => {
       const o = lineupView.out.get(m.tag);
+      const marked = o ? `${o.byName ?? '?'}${o.at ? `, ${fmtShort(o.at)}` : ''}` : '';
+      const by = [marked, isOptedOut(m) ? 'War off in game' : ''].filter(Boolean).join(' · ');
       return h('tr', {},
-        h('td', { class: 'sticky-col' }, m.name),
-        h('td', { class: 'num' }, h('input', {
+        nameCell(m.name, m.townHallLevel, m.tag),
+        h('td', { class: 'num' }, o ? h('input', {
           type: 'checkbox', checked: true, 'aria-label': `Back in: ${m.name}`,
           disabled: !lineupView.canEdit || lineupView.busy,
           on: { change: () => setOut(m.tag, false) },
-        })),
-        h('td', { class: 'dim' }, `${o?.byName ?? '?'}${o?.at ? `, ${fmtShort(o.at)}` : ''}`));
+        }) : h('span', { class: 'dim', title: 'They switched war off in game' }, '—')),
+        h('td', { class: 'dim' }, by));
     })));
 
   const help = $('out-help');
@@ -371,9 +459,10 @@ function renderLineup() {
   }
 }
 
-function setupLineup(wars, members) {
+function setupLineup(wars, members, roster) {
   lineupView.wars = wars;
   lineupView.members = members;
+  lineupView.roster = roster;
   lineupView.myTag = CONFIG.gate === 'tag' ? (localStorage.getItem(STORE_KEY) ?? '') : '';
   const me = members.find((m) => m.tag === lineupView.myTag);
   lineupView.canEdit = !!CONFIG.availabilityUrl && !!me
@@ -402,7 +491,20 @@ function setupLineup(wars, members) {
 const TABS = ['current', 'past', 'lineup', 'stats'];
 
 function showTab(name) {
+  const playerTag = name.startsWith('player/') ? `#${decodeURIComponent(name.slice(7)).toUpperCase()}` : null;
+  $('panel-player').hidden = !playerTag;
+  if (playerTag) {
+    for (const t of TABS) {
+      $(`panel-${t}`).hidden = true;
+      $(`tab-${t}`).setAttribute('aria-selected', 'false');
+      $(`tab-${t}`).classList.remove('active');
+    }
+    renderPlayer(playerTag);
+    scrollTo(0, 0);
+    return;
+  }
   if (!TABS.includes(name)) name = 'current';
+  playerView.lastTab = name;
   for (const t of TABS) {
     const on = t === name;
     $(`panel-${t}`).hidden = !on;
@@ -600,13 +702,14 @@ async function main() {
   setupTabs();
   showUpdated();
   try {
-    const { wars, members } = await loadAll();
+    const { wars, members, roster } = await loadAll();
+    Object.assign(playerView, { wars, members, roster });
     setupCurrent(wars);
     const ours = wars.find((w) => w.clan?.badge)?.clan.badge; // newest saved war that has the badge
     if (ours) $('our-badge').replaceChildren(badgeImg(ours, 'lg'));
     if (wars[0]?.clan?.name) $('clan-name').textContent = wars[0].clan.name; // the in-game name, as it is now
     setupPast(wars);
-    setupLineup(wars, members);
+    setupLineup(wars, members, roster);
     setupSession(members);
     setupReminders();
 
@@ -616,6 +719,7 @@ async function main() {
     view.currentTags = new Set(members.map((m) => m.tag));
     $('show-former').addEventListener('change', (e) => { view.showFormer = e.target.checked; renderPlayers(); });
     renderPlayers();
+    if (location.hash.startsWith('#player/')) showTab(location.hash.slice(1)); // opened from a link: draw now the data is here
   } catch (e) {
     $('current-title').textContent = 'Could not load data';
     $('players-note').textContent = String(e.message);

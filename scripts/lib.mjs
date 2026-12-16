@@ -97,6 +97,11 @@ export function normalizePlayer(member, player) {
     role: member.role,
     townHallLevel: player?.townHallLevel ?? member.townHallLevel ?? null,
     warStars: player?.warStars ?? null,
+    // In-game war toggle ("in" / "out") and this season's activity. Refreshed with the profile (every 6 hours).
+    warPreference: player?.warPreference ?? null,
+    attackWins: player?.attackWins ?? null,
+    donations: player?.donations ?? null,
+    donationsReceived: player?.donationsReceived ?? null,
     heroes,
   };
 }
