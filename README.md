@@ -27,6 +27,8 @@ There is no server and no build step.
 - `data/index.json` list of wars, rebuilt on every run
 - `data/members.json` current members with town hall and hero levels
 
+Visits are counted with Cloudflare Web Analytics (anonymous, no cookies), viewable in the Cloudflare dashboard under Web Analytics.
+
 All of this is public. The site's player-tag gate is a soft gate only: it keeps casual visitors out, but the JSON files can be fetched by anyone.
 
 ## Keeping it running
