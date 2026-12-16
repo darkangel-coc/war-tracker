@@ -20,7 +20,7 @@
         "townhallLevel": 19,
         "mapPosition": 2,
         "attacks": [],
-        "opponentAttacks": 0
+        "opponentAttacks": 1
       },
       {
         "tag": "#YY9U2P90P",
@@ -116,7 +116,7 @@
         "townhallLevel": 13,
         "mapPosition": 25,
         "attacks": [],
-        "opponentAttacks": 1
+        "opponentAttacks": 2
       },
       {
         "tag": "#R0YG008YV",
@@ -194,7 +194,7 @@
             "duration": 179
           }
         ],
-        "opponentAttacks": 0
+        "opponentAttacks": 1
       },
       {
         "tag": "#YVRRVVU9J",
@@ -281,9 +281,9 @@
     "tag": "#2P0RJRU9J",
     "name": "Pakistan",
     "clanLevel": 24,
-    "stars": 25,
-    "destructionPercentage": 34.8,
-    "attacks": 9,
+    "stars": 33,
+    "destructionPercentage": 44,
+    "attacks": 12,
     "members": [
       {
         "tag": "#V2YY9Q0U",
