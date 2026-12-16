@@ -10,9 +10,9 @@
     "tag": "#2J9R2R2PP",
     "name": "*Dark Angel 2™",
     "clanLevel": 22,
-    "stars": 17,
-    "destructionPercentage": 23.48,
-    "attacks": 6,
+    "stars": 23,
+    "destructionPercentage": 31.48,
+    "attacks": 8,
     "members": [
       {
         "tag": "#2UYY8JYPP",
@@ -52,7 +52,7 @@
         "townhallLevel": 18,
         "mapPosition": 6,
         "attacks": [],
-        "opponentAttacks": 0
+        "opponentAttacks": 1
       },
       {
         "tag": "#88QP9G9J8",
@@ -75,8 +75,16 @@
         "name": "Flash⚡️",
         "townhallLevel": 17,
         "mapPosition": 8,
-        "attacks": [],
-        "opponentAttacks": 0
+        "attacks": [
+          {
+            "defenderTag": "#8C8Y0UY9U",
+            "stars": 3,
+            "destructionPercentage": 100,
+            "order": 13,
+            "duration": 118
+          }
+        ],
+        "opponentAttacks": 1
       },
       {
         "tag": "#GPJQ80RQV",
@@ -146,6 +154,13 @@
             "destructionPercentage": 100,
             "order": 8,
             "duration": 137
+          },
+          {
+            "defenderTag": "#Q0GUC8GY0",
+            "stars": 3,
+            "destructionPercentage": 100,
+            "order": 14,
+            "duration": 160
           }
         ],
         "opponentAttacks": 0
@@ -219,7 +234,7 @@
         "townhallLevel": 18,
         "mapPosition": 5,
         "attacks": [],
-        "opponentAttacks": 0
+        "opponentAttacks": 1
       },
       {
         "tag": "#UCL2J2Y9",
@@ -266,9 +281,9 @@
     "tag": "#2P0RJRU9J",
     "name": "Pakistan",
     "clanLevel": 24,
-    "stars": 16,
-    "destructionPercentage": 22.8,
-    "attacks": 6,
+    "stars": 25,
+    "destructionPercentage": 34.8,
+    "attacks": 9,
     "members": [
       {
         "tag": "#V2YY9Q0U",
