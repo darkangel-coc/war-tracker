@@ -116,15 +116,15 @@ function stat(label, value, sub) {
     sub ? h('div', { class: 'sub' }, sub) : null);
 }
 
-function renderWar(war) {
+function renderWar(war, p) {
   const ended = isEnded(war);
   const used = war.clan.members.reduce((n, m) => n + m.attacks.length, 0);
   const avail = war.clan.members.length * war.attacksPerMember;
   const live = war.state === 'inWar';
 
-  $('war-title').replaceChildren(`vs ${war.opponent.name} `, h('span', { class: `badge ${live ? 'live' : ''}` }, STATE_LABEL[war.state] ?? war.state));
+  $(`${p}-title`).replaceChildren(`vs ${war.opponent.name} `, h('span', { class: `badge ${live ? 'live' : ''}` }, STATE_LABEL[war.state] ?? war.state));
 
-  $('war-summary').replaceChildren(
+  $(`${p}-summary`).replaceChildren(
     stat('Us', `${war.clan.stars} ★`, `${pct(war.clan.destructionPercentage)} destruction`),
     stat('Them', `${war.opponent.stars} ★`, `${pct(war.opponent.destructionPercentage)} destruction`),
     stat('Attacks used', `${used} / ${avail}`, ended ? (avail - used ? `${avail - used} unused` : 'everyone used all attacks') : 'war not finished'),
@@ -150,7 +150,7 @@ function renderWar(war) {
       h('td', { class: 'num' }, `${attacks.length}/${war.attacksPerMember}`));
   });
 
-  $('war-table').replaceChildren(
+  $(`${p}-table`).replaceChildren(
     h('thead', {}, h('tr', {},
       h('th', { class: 'num' }, '#'), h('th', {}, 'Player'), h('th', { class: 'num' }, 'TH'),
       ...cols.map((c) => h('th', {}, c)), h('th', { class: 'num' }, 'Used'))),
@@ -206,23 +206,73 @@ function renderPlayers() {
   if (!rows.length) $('players-table').append(h('caption', { class: 'empty' }, 'Nothing to show yet.'));
 }
 
+// ---------- Tabs ----------
+const TABS = ['current', 'past', 'stats'];
+
+function showTab(name) {
+  if (!TABS.includes(name)) name = 'current';
+  for (const t of TABS) {
+    const on = t === name;
+    $(`panel-${t}`).hidden = !on;
+    const btn = $(`tab-${t}`);
+    btn.setAttribute('aria-selected', String(on));
+    btn.tabIndex = on ? 0 : -1;
+    btn.classList.toggle('active', on);
+  }
+}
+
+function setupTabs() {
+  for (const t of TABS) {
+    $(`tab-${t}`).addEventListener('click', () => { location.hash = t; });
+  }
+  addEventListener('hashchange', () => showTab(location.hash.slice(1)));
+  showTab(location.hash.slice(1));
+}
+
 // ---------- Boot ----------
+function setupCurrent(wars) {
+  const active = wars.find((w) => !isEnded(w));
+  if (active) {
+    $('current-empty').hidden = true;
+    $('current-wrap').hidden = false;
+    renderWar(active, 'current');
+    return;
+  }
+  $('current-title').textContent = 'No war running';
+  $('current-summary').replaceChildren();
+  $('current-wrap').hidden = true;
+  $('current-empty').hidden = false;
+  $('current-empty').replaceChildren(
+    wars.length ? 'The last war has ended. ' : 'No wars saved yet. ',
+    wars.length ? h('a', { href: '#past' }, 'See it under Past wars') : null);
+}
+
+function setupPast(wars) {
+  const past = wars.filter(isEnded);
+  const select = $('past-select');
+  if (!past.length) {
+    select.hidden = true;
+    $('past-wrap').hidden = true;
+    $('past-empty').hidden = false;
+    $('past-empty').textContent = 'No finished wars saved yet. They appear here once a war ends.';
+    return;
+  }
+  for (const w of past) {
+    select.append(h('option', { value: w.id }, `${fmtDate(w.startTime)} vs ${w.opponent.name}`));
+  }
+  select.addEventListener('change', () => renderWar(past.find((w) => w.id === select.value), 'past'));
+  renderWar(past[0], 'past');
+}
+
 async function main() {
   if (!(await unlocked())) return;
   $('app').hidden = false;
+  setupTabs();
   showUpdated();
   try {
     const { wars, members } = await loadAll();
-    if (!wars.length) {
-      $('war-title').textContent = 'No wars saved yet';
-      return;
-    }
-    const select = $('war-select');
-    for (const w of wars) {
-      select.append(h('option', { value: w.id }, `${fmtDate(w.startTime)} vs ${w.opponent.name} (${STATE_LABEL[w.state] ?? w.state})`));
-    }
-    select.addEventListener('change', () => renderWar(wars.find((w) => w.id === select.value)));
-    renderWar(wars[0]);
+    setupCurrent(wars);
+    setupPast(wars);
 
     view.stats = statsFromWars(wars);
     view.endedCount = wars.filter(isEnded).length;
@@ -230,7 +280,7 @@ async function main() {
     $('show-former').addEventListener('change', (e) => { view.showFormer = e.target.checked; renderPlayers(); });
     renderPlayers();
   } catch (e) {
-    $('war-title').textContent = 'Could not load data';
+    $('current-title').textContent = 'Could not load data';
     $('players-note').textContent = String(e.message);
   }
 }

@@ -29,22 +29,36 @@
       </div>
     </header>
 
+    <nav class="tabs" role="tablist" aria-label="Sections">
+      <button class="tab" role="tab" id="tab-current" aria-controls="panel-current" data-tab="current">Active war</button>
+      <button class="tab" role="tab" id="tab-past" aria-controls="panel-past" data-tab="past">Past wars</button>
+      <button class="tab" role="tab" id="tab-stats" aria-controls="panel-stats" data-tab="stats">Stats</button>
+    </nav>
+
     <main>
-      <section aria-labelledby="war-title">
-        <div class="section-head">
-          <h2 id="war-title">War</h2>
-          <label class="select-wrap">
-            <span class="sr-only">Choose a war</span>
-            <select id="war-select"></select>
-          </label>
-        </div>
-        <div id="war-summary" class="summary"></div>
-        <div class="table-wrap"><table id="war-table"></table></div>
+      <section id="panel-current" role="tabpanel" aria-labelledby="tab-current">
+        <div class="section-head"><h2 id="current-title">Active war</h2></div>
+        <p class="muted" id="current-empty" hidden></p>
+        <div id="current-summary" class="summary"></div>
+        <div class="table-wrap" id="current-wrap"><table id="current-table"></table></div>
       </section>
 
-      <section aria-labelledby="players-title">
+      <section id="panel-past" role="tabpanel" aria-labelledby="tab-past" hidden>
         <div class="section-head">
-          <h2 id="players-title">Players</h2>
+          <h2 id="past-title">Past wars</h2>
+          <label class="select-wrap">
+            <span class="sr-only">Choose a war</span>
+            <select id="past-select"></select>
+          </label>
+        </div>
+        <p class="muted" id="past-empty" hidden></p>
+        <div id="past-summary" class="summary"></div>
+        <div class="table-wrap" id="past-wrap"><table id="past-table"></table></div>
+      </section>
+
+      <section id="panel-stats" role="tabpanel" aria-labelledby="tab-stats" hidden>
+        <div class="section-head">
+          <h2 id="players-title">Player stats</h2>
           <label class="check"><input type="checkbox" id="show-former"> Show former members</label>
         </div>
         <p class="muted" id="players-note"></p>
