@@ -1,8 +1,8 @@
-import { CONFIG } from './config.js?v=6abf404a';
-import { hashPassphrase } from './hash.js?v=6abf404a';
-import { isClanMember, normalizeTag } from './gate.js?v=6abf404a';
-import { statsFromWars, sortStats, starsText, isEnded, warResult, warRecord, playerForm } from './stats.js?v=6abf404a';
-import { buildLineup, WINDOW } from './lineup.js?v=6abf404a';
+import { CONFIG } from './config.js?v=8a40c3ed';
+import { hashPassphrase } from './hash.js?v=8a40c3ed';
+import { isClanMember, normalizeTag } from './gate.js?v=8a40c3ed';
+import { statsFromWars, sortStats, starsText, isEnded, warResult, warRecord, playerForm } from './stats.js?v=8a40c3ed';
+import { buildLineup, WINDOW } from './lineup.js?v=8a40c3ed';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -469,6 +469,19 @@ function setupPast(wars) {
   renderResults(past, (id) => { show(id); $('details-head').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
 }
 
+// "Signed in as …" with a Sign out button, so a shared phone or a typo'd tag can be cleared
+function setupSession(members) {
+  const saved = localStorage.getItem(STORE_KEY);
+  if (CONFIG.gate === 'off' || !saved) return;
+  const me = CONFIG.gate === 'tag' ? members.find((m) => m.tag === saved) : null;
+  $('session-who').textContent = me ? `Signed in as ${me.name}` : 'Signed in';
+  $('session').hidden = false;
+  $('sign-out').addEventListener('click', () => {
+    localStorage.removeItem(STORE_KEY);
+    location.replace(location.pathname); // back to the gate, without the tab in the address
+  });
+}
+
 async function main() {
   if (!(await unlocked())) return;
   $('app').hidden = false;
@@ -479,6 +492,7 @@ async function main() {
     setupCurrent(wars);
     setupPast(wars);
     setupLineup(wars, members);
+    setupSession(members);
 
     view.stats = statsFromWars(wars);
     view.endedCount = wars.filter(isEnded).length;
