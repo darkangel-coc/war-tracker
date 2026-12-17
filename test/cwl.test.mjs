@@ -133,3 +133,70 @@ test('an attack still due in the running round counts as three stars when planni
   assert.equal(plan.round, 4);
   assert.equal(plan.lineup[0].tier, 2); // 6 stars + the 3 still to come reaches 8
 });
+
+test('rows carry short tags for the table: must play, out of reach, missed an attack', () => {
+  const roster = ['#A', '#B', '#C'].map((tag) => ({ tag, name: tag.slice(1), townHallLevel: 15 }));
+  const hit = (s) => [{ stars: s, destructionPercentage: 50, order: 1, defenderTag: '#X' }];
+  const rounds = [1, 2, 3, 4, 5, 6].map((n) => round(n, 'warEnded', [['#A', 'A', hit(1)], ['#B', 'B', []], ['#C', 'C', hit(1)]]));
+  const plan = planRound({ state: 'inWar', roster, rounds }, []);
+  const tags = Object.fromEntries([...plan.lineup, ...plan.bench].map((p) => [p.tag, p.tags]));
+  assert.deepEqual(tags['#A'], ['must play']);
+  assert.deepEqual(tags['#B'], ["can't reach 8", 'missed an attack']);
+  assert.ok(plan.lineup.every((p) => typeof p.left === 'number'));
+});
+
+test('leaders marks: In is picked first and Out never takes a spot', () => {
+  const rows = [['#A', 'A', 19], ['#B', 'B', 18], ['#C', 'C', 17], ['#D', 'D', 16]];
+  const signed = pool(...rows);
+  const plan = planRound(null, signed, { size: 2, pinned: new Set(['#D']), away: new Set(['#A']) });
+  assert.equal(plan.lineup.length, 2);
+  assert.ok(lineupOf(plan).includes('#D')); // set in, even though weakest
+  assert.ok(!lineupOf(plan).includes('#A')); // marked out, even though strongest
+  const a = plan.bench.find((p) => p.tag === '#A');
+  assert.ok(a && a.away);
+  assert.equal(plan.bench.at(-1).tag, '#A'); // out sorts last on the bench
+  // Out players do not use up spots: with 3 left of 4 and size 15, all 3 play
+  const all = planRound(null, signed, { away: new Set(['#A']) });
+  assert.deepEqual(all.lineup.map((p) => p.tag).sort(), ['#B', '#C', '#D']);
+  assert.equal(all.outOfReach, 0);
+});
+
+test('average destruction is per attack used, null before the first attack', () => {
+  const roster = [{ tag: '#A', name: 'A', townHallLevel: 15 }, { tag: '#B', name: 'B', townHallLevel: 15 }];
+  const hit = (s, d) => [{ stars: s, destructionPercentage: d, order: 1, defenderTag: '#X' }];
+  const s = { state: 'inWar', roster, rounds: [round(1, 'warEnded', [['#A', 'A', hit(3, 100)], ['#B', 'B', []]]), round(2, 'warEnded', [['#A', 'A', hit(2, 75)], ['#B', 'B', []]])] };
+  const rows = Object.fromEntries(cwlProgress(s).rows.map((r) => [r.tag, r]));
+  assert.equal(rows['#A'].avgDestruction, 87.5);
+  assert.equal(rows['#B'].avgDestruction, null);
+});
+
+test('blend: with spots to spare for the weak, a strong attacker plays before a weaker one who needs more rounds', () => {
+  const roster = ['#A', '#B', '#C'].map((tag) => ({ tag, name: tag.slice(1), townHallLevel: 15 }));
+  const hit = (s, d) => [{ stars: s, destructionPercentage: d, order: 1, defenderTag: '#X' }];
+  const s = {
+    state: 'inWar', roster,
+    rounds: [
+      round(1, 'warEnded', [['#A', 'A', hit(3, 100)], ['#B', 'B', hit(1, 40)], ['#C', 'C', hit(1, 40)]]),
+      round(2, 'warEnded', [['#A', 'A', hit(3, 100)], ['#B', 'B', hit(1, 40)], ['#C', 'C', hit(1, 40)]]),
+    ],
+  };
+  // Round 3, five rounds left. A has 6 stars (needs 1 round), B and C have 2 (need 2 rounds). Only one spot.
+  const plan = planRound(s, [], { size: 1 });
+  assert.equal(plan.round, 3);
+  assert.deepEqual(lineupOf(plan), ['#A']); // performance outweighs B and C being a little more urgent
+});
+
+test('blend: players who must play still come before better performers', () => {
+  const roster = ['#A', '#B'].map((tag) => ({ tag, name: tag.slice(1), townHallLevel: 15 }));
+  const hit = (s, d) => [{ stars: s, destructionPercentage: d, order: 1, defenderTag: '#X' }];
+  const rounds = [1, 2, 3, 4].map((n) => round(n, 'warEnded', [['#A', 'A', hit(3, 100)], ['#B', 'B', hit(0, 10)]]));
+  // Round 5, three rounds left: B has 0 stars and needs 3 rounds (must play); A has 12 stars and is done.
+  const plan = planRound({ state: 'inWar', roster, rounds }, [], { size: 1 });
+  assert.deepEqual(lineupOf(plan), ['#B']);
+});
+
+test('regular-war performance decides before anyone has attacked in the league', () => {
+  const signed = pool(['#A', 'A', 15], ['#B', 'B', 15], ['#C', 'C', 15]);
+  const plan = planRound(null, signed, { size: 1, performance: new Map([['#A', 0.2], ['#B', 0.9], ['#C', 0.5]]) });
+  assert.deepEqual(lineupOf(plan), ['#B']);
+});

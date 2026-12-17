@@ -76,10 +76,10 @@ public. A real check through the in-game API token can be added later where `aut
 
 ## Clan War League
 
-The CWL tab has two parts. **Sign-up:** leaders and co-leaders tick who wants to be in the league roster. It is a shared list
+A **War | CWL** switch above the tabs keeps the tab row short: War shows Active war, Past wars, Lineup and Stats; CWL shows **Plan**, **Results** and **Sign-up**. **Sign-up:** leaders and co-leaders tick who wants to be in the league roster. It is a shared list
 kept by the Worker (`/cwl`, key `cwl` in KV), separate from the war In and Out marks, and entries expire after 30 days. The Worker
-must be redeployed (`npx wrangler deploy` in `worker/`) for it to save. **Season:** once the clan is in a league, the fetch saves
-the season and the tab shows each player's rounds, stars and stars still needed. The **round plan** at the top suggests who to field next (15 of the roster, or of the sign-ups before the league exists): players who must play every remaining round to reach the target first, then those still short, then those who already have the stars; rules in `planRound` in `js/cwl.js`. It is advice only, the lineup is set in the game. With more than one saved season, a **Season** picker opens older ones (the round plan only shows for the newest). The star target is `cwlFullStars` in
+must be redeployed (`npx wrangler deploy` in `worker/`) for it to save. **Plan:** once the clan is in a league, the fetch saves
+the season and one table shows each player's rounds, stars and stars still needed, with a Plays/Rests column from the round plan (leaders also get In and Out boxes there, the same marks as the Lineup tab: In is picked first, Out never plays), which suggests who to field next (15 of the roster, or of the sign-ups before the league exists): players marked In first, then those who must play every remaining round to reach the target, then everyone else by a blend of urgency and performance (stars and destruction per attack, backed by regular war stats until they have CWL attacks); **Results:** every round's attack as stars and percent like the war table, with a Season picker for older seasons; rules in `planRound` in `js/cwl.js`. It is advice only, the lineup is set in the game. With more than one saved season, a **Season** picker opens older ones (the round plan only shows for the newest). The star target is `cwlFullStars` in
 `js/config.js` (8). That number comes from sites that are not official, so check it on the in-game league screen. The league
 API calls (`/currentwar/leaguegroup`, `/clanwarleagues/wars/{tag}`) were written from the API docs and tests with made-up
 responses, not a real league, so expect to fix small differences on the first real season.
