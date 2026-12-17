@@ -1,11 +1,11 @@
-import { CONFIG } from './config.js?v=e714a81b';
-import { hashPassphrase } from './hash.js?v=e714a81b';
-import { isClanMember, normalizeTag } from './gate.js?v=e714a81b';
-import { roundPct, statsFromWars, sortStats, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder } from './stats.js?v=e714a81b';
-import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=e714a81b';
-import { buildLineup, livePins, ROTATE_AFTER, SIZES, heroRatio } from './lineup.js?v=e714a81b';
-import { checkInList, lastActive, lastActiveText } from './checkin.js?v=e714a81b';
-import { joinInfo, membershipText, playerWars } from './players.js?v=e714a81b';
+import { CONFIG } from './config.js?v=32f302b7';
+import { hashPassphrase } from './hash.js?v=32f302b7';
+import { isClanMember, normalizeTag } from './gate.js?v=32f302b7';
+import { roundPct, statsFromWars, sortStats, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder } from './stats.js?v=32f302b7';
+import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=32f302b7';
+import { buildLineup, livePins, ROTATE_AFTER, SIZES, heroRatio } from './lineup.js?v=32f302b7';
+import { checkInList, lastActive, lastActiveText } from './checkin.js?v=32f302b7';
+import { joinInfo, membershipText, playerWars } from './players.js?v=32f302b7';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -215,13 +215,12 @@ function renderWar(war, p) {
     return h('tr', {},
       h('td', { class: 'num dim' }, m.mapPosition),
       nameCell(m.name, m.townhallLevel, m.tag),
-      h('td', { class: 'num hide-sm' }, `TH${m.townhallLevel}`),
       ...cells);
   });
 
   $(`${p}-table`).replaceChildren(
     h('thead', {}, h('tr', {},
-      h('th', { class: 'num' }, '#'), h('th', { class: 'sticky-col' }, 'Player'), h('th', { class: 'num hide-sm' }, 'TH'),
+      h('th', { class: 'num' }, '#'), h('th', { class: 'sticky-col' }, 'Player'),
       ...cols.map((c) => h('th', {}, c)))),
     h('tbody', {}, rows));
 }
@@ -517,7 +516,6 @@ function lineupTable(rows, { withPosition = false, outLabel = 'Out', outHead = '
     h('th', { class: 'sticky-col' }, 'Player'),
     h('th', { class: 'num' }, 'In'),
     h('th', { class: 'num' }, outHead),
-    h('th', { class: 'num hide-sm' }, 'TH'),
     h('th', { class: 'hide-sm' }, 'Marked by'),
     h('th', { class: 'why-col' }, 'Why'));
   const body = rows.map((p) => h('tr', {},
@@ -525,7 +523,6 @@ function lineupTable(rows, { withPosition = false, outLabel = 'Out', outHead = '
     nameCell(p.name, p.townHallLevel, p.tag),
     h('td', { class: 'num' }, inBox(p)),
     h('td', { class: 'num' }, outBox(p, outLabel)),
-    h('td', { class: 'num hide-sm' }, `TH${p.townHallLevel}`),
     h('td', { class: 'dim hide-sm' }, markedBy(lineupView.pinned.get(p.tag) ?? lineupView.out.get(p.tag))),
     h('td', { class: 'why' }, p.reason)));
   return [h('thead', {}, head), h('tbody', {}, body)];
