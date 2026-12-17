@@ -1,10 +1,10 @@
-import { CONFIG } from './config.js?v=691d1c80';
-import { hashPassphrase } from './hash.js?v=691d1c80';
-import { isClanMember, normalizeTag } from './gate.js?v=691d1c80';
-import { statsFromWars, sortStats, starsText, isEnded, warResult, warRecord, playerForm, newStarsByOrder } from './stats.js?v=691d1c80';
-import { buildLineup, ROTATE_AFTER, SIZES, heroRatio } from './lineup.js?v=691d1c80';
-import { checkInList, lastActive, lastActiveText } from './checkin.js?v=691d1c80';
-import { joinInfo, membershipText, playerWars } from './players.js?v=691d1c80';
+import { CONFIG } from './config.js?v=721924e6';
+import { hashPassphrase } from './hash.js?v=721924e6';
+import { isClanMember, normalizeTag } from './gate.js?v=721924e6';
+import { statsFromWars, sortStats, starsText, isEnded, warResult, warRecord, playerForm, newStarsByOrder } from './stats.js?v=721924e6';
+import { buildLineup, ROTATE_AFTER, SIZES, heroRatio } from './lineup.js?v=721924e6';
+import { checkInList, lastActive, lastActiveText } from './checkin.js?v=721924e6';
+import { joinInfo, membershipText, playerWars } from './players.js?v=721924e6';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -356,7 +356,7 @@ function renderPlayer(tag) {
     h('div', { class: 'summary' }, cards),
     heroes,
     h('h3', {}, 'Attendance'),
-    h('p', {}, formDots(tag), h('span', { class: 'muted' }, view.formWars.length ? '  oldest first' : '  no finished wars yet')),
+    h('p', {}, formDots(tag), h('span', { class: 'muted' }, view.formWars.length ? `  last ${view.formWars.length} wars, oldest first` : '  no finished wars yet')),
     h('h3', {}, 'Wars'),
     table,
   );
