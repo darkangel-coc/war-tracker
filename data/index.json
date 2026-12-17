@@ -2,7 +2,7 @@
   "wars": [
     {
       "id": "20261216T151505",
-      "state": "inWar",
+      "state": "warEnded",
       "startTime": "2026-12-16T15:15:05Z",
       "endTime": "2026-12-17T15:15:05Z",
       "teamSize": 25,
@@ -10,7 +10,7 @@
       "opponentName": "Pakistan",
       "clanStars": 74,
       "opponentStars": 75,
-      "attacksUsed": 43,
+      "attacksUsed": 44,
       "attacksAvailable": 50
     }
   ]
