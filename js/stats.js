@@ -54,7 +54,9 @@ export function sortStats(rows, key, dir = 'desc') {
   return [...rows].sort((a, b) => {
     const x = a[key], y = b[key];
     const cmp = typeof x === 'string' ? x.localeCompare(y) : x - y;
-    return cmp * sign || a.name.localeCompare(b.name);
+    // Ties: higher town hall first (not when sorting by player or town hall itself), then by name
+    const th = key === 'name' || key === 'townhallLevel' ? 0 : (b.townhallLevel ?? 0) - (a.townhallLevel ?? 0);
+    return cmp * sign || th || a.name.localeCompare(b.name);
   });
 }
 

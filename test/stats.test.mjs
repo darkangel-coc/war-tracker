@@ -93,3 +93,13 @@ test('percent with decimals keeps them and still never reads 100 early', () => {
   assert.equal(roundPct(99.96, 1), 99.9);
   assert.equal(roundPct(100, 2), 100);
 });
+
+test('sortStats breaks ties by higher town hall, then name', () => {
+  const rows = [
+    { name: 'b', townhallLevel: 13, avgStars: 3 }, { name: 'a', townhallLevel: 13, avgStars: 3 },
+    { name: 'c', townhallLevel: 19, avgStars: 3 }, { name: 'd', townhallLevel: 19, avgStars: 2 },
+  ];
+  assert.deepEqual(sortStats(rows, 'avgStars').map((r) => r.name), ['c', 'a', 'b', 'd']);
+  assert.deepEqual(sortStats(rows, 'avgStars', 'asc').map((r) => r.name), ['d', 'c', 'a', 'b']); // ties still TH first
+  assert.deepEqual(sortStats(rows, 'townhallLevel').map((r) => r.name), ['c', 'd', 'a', 'b']); // own key: name only
+});
