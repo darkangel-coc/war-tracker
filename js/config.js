@@ -1,7 +1,8 @@
-// Site settings. The gate is a soft gate only: the JSON under data/ stays public.
-// gate: 'tag'        = visitor enters a player tag that is in data/members.json
-//       'passphrase' = shared passphrase, set with: node scripts/set-passphrase.mjs "your phrase"
-//       'off'        = no gate
+// Site settings. Nothing here is secret: the JSON under data/ is public.
+// gate: 'tag'        = page is open to read; signing in with a player tag from data/members.json is for
+//                      war reminders and the leader tools
+//       'passphrase' = whole page locked behind a shared passphrase, set with: node scripts/set-passphrase.mjs "your phrase"
+//       'off'        = no sign-in at all
 export const CONFIG = {
   clanName: 'Dark Angel',
   clanTag: '#2J9R2R2PP',

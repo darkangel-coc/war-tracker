@@ -25,8 +25,8 @@
 //  4. The picked players are listed strongest first, which is the suggested map order.
 //  5. Everyone else is "next in line", in the same order.
 
-import { statsFromWars, isEnded, newStarsByOrder } from './stats.js?v=c6400417';
-import { joinInfo, fmtDay } from './players.js?v=c6400417';
+import { statsFromWars, isEnded, newStarsByOrder } from './stats.js?v=a0cd1656';
+import { joinInfo, fmtDay } from './players.js?v=a0cd1656';
 
 export const WINDOW = 8;
 export const RELIABLE_AT = 0.8;

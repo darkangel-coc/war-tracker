@@ -64,7 +64,7 @@ On the Lineup tab, leaders and co-leaders tick **Out** for players who can't pla
 Worker in `worker/` keeps it in Cloudflare KV (`AVAIL`), so everyone sees the same marks. A mark stays until
 someone ticks the player back in. Players who leave the clan drop off the list by themselves.
 
-Who can edit: whoever entered a leader or co-leader tag at the gate, plus any tags in `EXTRA_EDITORS`
+Who can edit: whoever signed in with a leader or co-leader tag, plus any tags in `EXTRA_EDITORS`
 (`worker/wrangler.toml`, mirrored in `extraEditors` in `js/config.js`). This is a lax check, since tags are
 public. A real check through the in-game API token can be added later where `authorize` is in the Worker.
 
@@ -76,7 +76,7 @@ public. A real check through the in-game API token can be added later where `aut
 
 Visits are counted with Cloudflare Web Analytics (anonymous, no cookies), viewable in the Cloudflare dashboard under Web Analytics.
 
-All of this is public. The site's player-tag gate is a soft gate only: it keeps casual visitors out, but the JSON files can be fetched by anyone.
+All of this is public. The page is open to read. Signing in with a player tag is only needed for war reminders and the leader tools (Lineup edits, Refresh, Inactive list), and it is a soft check: the JSON files can be fetched by anyone.
 
 ## Keeping it running
 

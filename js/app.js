@@ -1,10 +1,10 @@
-import { CONFIG } from './config.js?v=c6400417';
-import { hashPassphrase } from './hash.js?v=c6400417';
-import { isClanMember, normalizeTag } from './gate.js?v=c6400417';
-import { statsFromWars, sortStats, starsText, isEnded, warResult, warRecord, playerForm, newStarsByOrder } from './stats.js?v=c6400417';
-import { buildLineup, ROTATE_AFTER, SIZES, heroRatio } from './lineup.js?v=c6400417';
-import { checkInList, lastActive, lastActiveText } from './checkin.js?v=c6400417';
-import { joinInfo, membershipText, playerWars } from './players.js?v=c6400417';
+import { CONFIG } from './config.js?v=a0cd1656';
+import { hashPassphrase } from './hash.js?v=a0cd1656';
+import { isClanMember, normalizeTag } from './gate.js?v=a0cd1656';
+import { statsFromWars, sortStats, starsText, isEnded, warResult, warRecord, playerForm, newStarsByOrder } from './stats.js?v=a0cd1656';
+import { buildLineup, ROTATE_AFTER, SIZES, heroRatio } from './lineup.js?v=a0cd1656';
+import { checkInList, lastActive, lastActiveText } from './checkin.js?v=a0cd1656';
+import { joinInfo, membershipText, playerWars } from './players.js?v=a0cd1656';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -27,65 +27,83 @@ const fmtDate = (iso) => (iso ? new Date(iso).toLocaleString([], { dateStyle: 'm
 const fmtShort = (iso) => (iso ? new Date(iso).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '—');
 const STATE_LABEL = { preparation: 'Preparation', inWar: 'Battle day', warEnded: 'Ended' };
 
-// ---------- Soft gate (player tag or shared passphrase) ----------
+// ---------- Sign-in (player tag) and passphrase gate ----------
+// With gate 'tag' the page is open to read. Signing in with a clan player tag is only for the things that
+// need to know who you are: war reminders, and the leader tools (Lineup edits, Refresh, Inactive list).
+// With gate 'passphrase' the whole page stays locked until the phrase is entered.
 async function currentMembers() {
   return (await getJson('data/members.json')).members;
 }
 
-async function unlocked() {
-  const mode = CONFIG.gate;
-  if (mode === 'off' || (mode === 'passphrase' && !CONFIG.passphraseHash)) return true;
-
-  // Remembered visitor: re-check, so someone who left the clan is locked out once members.json updates.
-  const saved = localStorage.getItem(STORE_KEY);
-  if (saved) {
-    try {
-      if (mode === 'passphrase' ? saved === CONFIG.passphraseHash : isClanMember(saved, await currentMembers())) return true;
-    } catch {}
-    localStorage.removeItem(STORE_KEY);
-    $('app').hidden = true; // it was shown early with placeholders; back to the gate
-  }
-
-  $('gate-hint').textContent = mode === 'tag'
-    ? 'Enter your Clash of Clans player tag (like #ABC123) to continue. Clan members only.'
-    : 'Enter the clan passphrase to continue.';
-  $('gate-input').type = mode === 'tag' ? 'text' : 'password';
-  $('gate-input').placeholder = mode === 'tag' ? '#PLAYERTAG' : '';
+/** Show the gate card and wait. `check(value)` returns what to remember, or null if the value is wrong.
+ *  Resolves to that value, or to null if the visitor cancels (only possible when `cancelable`). */
+function askGate({ hint, type, placeholder, check, wrong, cancelable }) {
+  $('gate-hint').textContent = hint;
+  $('gate-input').type = type;
+  $('gate-input').placeholder = placeholder;
+  $('gate-input').value = '';
+  $('gate-error').hidden = true;
+  $('gate-cancel').hidden = !cancelable;
+  $('gate').classList.toggle('overlay', !!cancelable);
   $('gate').hidden = false;
   // Focus the box on desktop only: on a phone it would open the keyboard and push the card around
   if (matchMedia('(hover: hover) and (pointer: fine)').matches) $('gate-input').focus();
 
   return new Promise((resolve) => {
-    $('gate-form').addEventListener('submit', async (e) => {
+    const close = (value) => { $('gate').hidden = true; resolve(value); };
+    $('gate-cancel').onclick = () => close(null);
+    $('gate').onkeydown = (e) => { if (cancelable && e.key === 'Escape') close(null); };
+    $('gate-form').onsubmit = async (e) => {
       e.preventDefault();
-      const value = $('gate-input').value;
-      let ok = false, stored = '';
+      let stored = null;
       try {
-        if (mode === 'tag') {
-          ok = isClanMember(value, await currentMembers());
-          stored = normalizeTag(value);
-        } else {
-          stored = await hashPassphrase(value, CONFIG.passphraseSalt);
-          ok = stored === CONFIG.passphraseHash;
-        }
+        stored = await check($('gate-input').value);
       } catch {
         $('gate-error').textContent = 'Could not check right now. Try again.';
         $('gate-error').hidden = false;
         return;
       }
-      if (ok) {
-        localStorage.setItem(STORE_KEY, stored);
-        $('gate').hidden = true;
-        resolve(true);
-      } else {
-        $('gate-error').textContent = mode === 'tag'
-          ? 'That tag is not in the clan. Check it and try again.'
-          : 'That is not the passphrase.';
-        $('gate-error').hidden = false;
-        $('gate-input').select();
-      }
-    });
+      if (stored) return close(stored);
+      $('gate-error').textContent = wrong;
+      $('gate-error').hidden = false;
+      $('gate-input').select();
+    };
   });
+}
+
+/** Passphrase mode only: true once the visitor may see the page. */
+async function unlocked() {
+  if (CONFIG.gate !== 'passphrase' || !CONFIG.passphraseHash) return true;
+  if (localStorage.getItem(STORE_KEY) === CONFIG.passphraseHash) return true;
+  localStorage.removeItem(STORE_KEY);
+  $('app').hidden = true; // it was shown early with placeholders; back to the gate
+  const stored = await askGate({
+    hint: 'Enter the clan passphrase to continue.',
+    type: 'password',
+    placeholder: '',
+    check: async (v) => {
+      const hash = await hashPassphrase(v, CONFIG.passphraseSalt);
+      return hash === CONFIG.passphraseHash ? hash : null;
+    },
+    wrong: 'That is not the passphrase.',
+  });
+  localStorage.setItem(STORE_KEY, stored);
+  return true;
+}
+
+/** Tag mode: ask for a clan player tag, remember it and reload so every tool sees who is signed in. */
+async function signIn() {
+  const stored = await askGate({
+    hint: 'Enter your Clash of Clans player tag (like #ABC123). Clan members only.',
+    type: 'text',
+    placeholder: '#PLAYERTAG',
+    check: async (v) => (isClanMember(v, await currentMembers()) ? normalizeTag(v) : null),
+    wrong: 'That tag is not in the clan. Check it and try again.',
+    cancelable: true,
+  });
+  if (!stored) return;
+  localStorage.setItem(STORE_KEY, stored);
+  location.reload();
 }
 
 // ---------- Data ----------
@@ -772,18 +790,26 @@ function setupPast(wars) {
   renderResults(past, (id) => { show(id); $('details-head').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
 }
 
-// "Signed in as …" with a Sign out button, so a shared phone or a typo'd tag can be cleared
+// Footer line. Signed out: a "Sign in" link. Signed in: "Signed in as …" with a Sign out button, so a shared
+// phone or a typo'd tag can be cleared.
 function setupSession(members) {
+  if (CONFIG.gate === 'off') return;
   const saved = localStorage.getItem(STORE_KEY);
-  if (CONFIG.gate === 'off' || !saved) return;
+  $('session').hidden = false;
+  if (CONFIG.gate === 'tag' && !saved) {
+    $('signed-out').hidden = false;
+    $('sign-in').addEventListener('click', signIn);
+    return;
+  }
+  if (!saved) return;
   const me = CONFIG.gate === 'tag' ? members.find((m) => m.tag === saved) : null;
   $('session-who').textContent = me ? `Signed in as ${me.name}` : 'Signed in';
-  $('session').hidden = false;
+  $('signed-in').hidden = false;
   $('sign-out').addEventListener('click', async () => {
     await stopReminders().catch(() => {}); // reminders belong to the signed-in player
     localStorage.removeItem(STORE_KEY);
     localStorage.removeItem(REMIND_KEY);
-    location.replace(location.pathname); // back to the gate, without the tab in the address
+    location.replace(location.pathname); // back to the open page, without the tab in the address
   });
 }
 
@@ -942,8 +968,8 @@ function setupInstall() {
 
 async function main() {
   setupInstall();
-  // Returning visitor: show the page with loading placeholders while their tag is checked (no data yet)
-  const early = CONFIG.gate !== 'off' && !!localStorage.getItem(STORE_KEY);
+  // Show the page with loading placeholders right away, unless a passphrase has to be entered first
+  const early = CONFIG.gate !== 'passphrase' || !!localStorage.getItem(STORE_KEY);
   if (early) { $('app').hidden = false; setupTabs(); showSkeletons(); }
   if (!(await unlocked())) return;
   if (!early || $('app').hidden) { $('app').hidden = false; setupTabs(); showSkeletons(); }
@@ -951,6 +977,10 @@ async function main() {
   try {
     const { wars, members, roster, activity } = await loadAll();
     Object.assign(playerView, { wars, members, roster, activity, loaded: true });
+    if (CONFIG.gate === 'tag' && members.length && !isClanMember(localStorage.getItem(STORE_KEY) ?? '', members)) {
+      localStorage.removeItem(STORE_KEY); // left the clan (or a bad tag): signed out until they sign in again
+      localStorage.removeItem(REMIND_KEY);
+    }
     preloadThIcons(members, wars);
     setupCurrent(wars);
     const ours = wars.find((w) => w.clan?.badge)?.clan.badge; // newest saved war that has the badge

@@ -16,8 +16,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Lilita+One&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/theme.css?v=c6400417">
-  <link rel="stylesheet" href="css/style.css?v=c6400417">
+  <link rel="stylesheet" href="css/theme.css?v=a0cd1656">
+  <link rel="stylesheet" href="css/style.css?v=a0cd1656">
 </head>
 <body>
   <div id="gate" hidden>
@@ -26,6 +26,7 @@
       <p id="gate-hint" class="muted"></p>
       <input id="gate-input" type="text" autocomplete="off" autocapitalize="characters" aria-label="Player tag">
       <button type="submit" class="btn">Enter</button>
+      <button type="button" class="linkbtn" id="gate-cancel" hidden>Cancel</button>
       <p id="gate-error" class="error" role="alert" hidden></p>
     </form>
   </div>
@@ -137,7 +138,7 @@
     </main>
 
     <footer>
-      <p class="session" id="session" hidden><span id="session-who"></span> · <span id="reminders-wrap" hidden><button type="button" class="linkbtn" id="reminders">Turn on war reminders</button> · </span><span id="remind-accounts-wrap" hidden><button type="button" class="linkbtn" id="remind-accounts-toggle" aria-expanded="false" aria-controls="remind-accounts">Accounts</button> · </span><button type="button" class="linkbtn" id="sign-out">Sign out</button><span id="install-wrap" hidden> · <button type="button" class="linkbtn" id="install">Install app</button></span></p>
+      <p class="session" id="session" hidden><span id="signed-out" hidden><button type="button" class="linkbtn" id="sign-in">Sign in</button> for war reminders</span><span id="signed-in" hidden><span id="session-who"></span> · <span id="reminders-wrap" hidden><button type="button" class="linkbtn" id="reminders">Turn on war reminders</button> · </span><span id="remind-accounts-wrap" hidden><button type="button" class="linkbtn" id="remind-accounts-toggle" aria-expanded="false" aria-controls="remind-accounts">Accounts</button> · </span><button type="button" class="linkbtn" id="sign-out">Sign out</button></span><span id="install-wrap" hidden> · <button type="button" class="linkbtn" id="install">Install app</button></span></p>
       <div class="session remind-accounts" id="remind-accounts" hidden>
         <p>Reminders for: <span id="remind-list"></span></p>
         <form id="remind-add">
@@ -160,7 +161,7 @@
   </div>
 
   <noscript><p style="padding:1rem">This page needs JavaScript.</p></noscript>
-  <script type="module" src="js/app.js?v=c6400417"></script>
+  <script type="module" src="js/app.js?v=a0cd1656"></script>
   <!-- Cloudflare Web Analytics: anonymous visit counts, no cookies. The token is public by design. -->
   <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "67a08811f0ae4e17a23b162bc6018cb6"}'></script>
 </body>
