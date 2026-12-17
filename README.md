@@ -76,7 +76,7 @@ public. A real check through the in-game API token can be added later where `aut
 
 ## Clan War League
 
-A **War | CWL** switch above the tabs keeps the tab row short. War shows Active war, Past wars, Lineup and Stats. CWL shows **Sign-up**, **Plan** and **Results**.
+A **War | CWL** switch above the tabs keeps the tab row short. War shows Active, Past, Lineup and Stats. CWL shows **Sign-up**, **Plan** and **Results**.
 
 ### Sign-up
 
