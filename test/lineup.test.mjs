@@ -227,3 +227,11 @@ test('hit score counts only new stars: a repeat 3-star on a 3-starred base earns
   assert.equal(hitStats([w], '#A').score, 3);
   assert.equal(hitStats([w], '#B').score, (0 + 2) / 2);
 });
+
+test('war off in game does not leave a player out; it is noted in the Why', () => {
+  const wars = [war('2', [['#E', 'Egme', 2]]), war('1', [['#E', 'Egme', 2]])];
+  const r = buildLineup({ members: [{ ...member('#E', 'Egme', 15), warPreference: 'out' }, member('#B', 'B', 14)], wars, teamSize: 2 });
+  const egme = r.lineup.find((p) => p.tag === '#E');
+  assert.ok(egme, 'still in the lineup');
+  assert.match(egme.reason, /^Reliable · 4\/4 attacks .* · war off$/);
+});

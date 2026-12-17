@@ -117,7 +117,7 @@ async function mapLimit(items, limit, fn) {
 
 /**
  * The member list (1 call) is read every run. Player profiles (1 call each, for hero levels) are only
- * fetched for everyone when refreshProfiles is true (the workflow sets this every 6 hours), and
+ * fetched for everyone when refreshProfiles is true (the default: every fetch), and
  * otherwise only for players who are new to the list. Everyone else keeps their saved profile,
  * with name, role and town hall updated from the member list.
  */

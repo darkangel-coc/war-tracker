@@ -28,14 +28,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      # Time slots: a 20-minute slot for "did we fetch recently" and a 6-hour slot for player profiles.
-      # A marker is saved in the Actions cache only after a real fetch, so a skipped run never counts.
-      - name: Time slots
+      # A 20-minute time slot for "did we fetch recently". Player profiles are refreshed on every fetch
+      # (about 35 calls an hour). A marker is saved in the Actions cache only after a real fetch.
+      - name: Time slot
         id: slot
         run: |
           now=$(date -u +%s)
           echo "fetch=$(( now / 1200 ))" >> "$GITHUB_OUTPUT"
-          echo "profiles=$(( now / 21600 ))" >> "$GITHUB_OUTPUT"
 
       - name: Fetched in the last 20 minutes?
         id: recent
@@ -44,15 +43,6 @@ jobs:
         with:
           path: .fetch-marker
           key: fetch-${{ steps.slot.outputs.fetch }}
-          lookup-only: true
-
-      - name: Profiles refreshed in this 6-hour slot?
-        id: profiles
-        if: steps.recent.outputs.cache-hit != 'true'
-        uses: actions/cache/restore@v4
-        with:
-          path: .profiles-marker
-          key: profiles-${{ steps.slot.outputs.profiles }}
           lookup-only: true
 
       - name: Skip (fetched recently)
@@ -75,7 +65,6 @@ jobs:
         if: steps.recent.outputs.cache-hit != 'true'
         env:
           COC_API_KEY: ${{ secrets.COC_API_KEY }}
-          REFRESH_PROFILES: ${{ steps.profiles.outputs.cache-hit != 'true' }}
         run: node scripts/fetch.mjs
 
       - name: Commit data if changed
@@ -91,11 +80,9 @@ jobs:
             git push
           fi
 
-      - name: Write markers
+      - name: Write marker
         if: steps.recent.outputs.cache-hit != 'true'
-        run: |
-          date -u > .fetch-marker
-          date -u > .profiles-marker
+        run: date -u > .fetch-marker
 
       - name: Remember this fetch
         if: steps.recent.outputs.cache-hit != 'true'
@@ -103,10 +90,3 @@ jobs:
         with:
           path: .fetch-marker
           key: fetch-${{ steps.slot.outputs.fetch }}
-
-      - name: Remember the profile refresh
-        if: steps.recent.outputs.cache-hit != 'true' && steps.profiles.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
-        with:
-          path: .profiles-marker
-          key: profiles-${{ steps.slot.outputs.profiles }}

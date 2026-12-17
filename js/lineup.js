@@ -1,8 +1,8 @@
 // Lineup suggestions. Pure functions (no DOM), so the rules are easy to read and test.
 //
 // Rules, in order:
-//  0. Players who switched war off in game (warPreference "out") are left out (the page lists them separately),
-//     like players marked out on the shared list.
+//  0. Players marked out on the shared list are left out. The in-game war switch is NOT used to leave anyone
+//     out (players often leave it off or forget it); a switched-off player is ranked as usual with "war off".
 //  1. Players with 2+ of the recent wars (last WINDOW finished wars) are grouped by attack reliability:
 //       tier 0  reliable  used >= 80% of attacks
 //       tier 1  fine      50%-80%
@@ -25,8 +25,8 @@
 //  4. The picked players are listed strongest first, which is the suggested map order.
 //  5. Everyone else is "next in line", in the same order.
 
-import { statsFromWars, isEnded, newStarsByOrder } from './stats.js?v=12721ce0';
-import { joinInfo, fmtDay } from './players.js?v=12721ce0';
+import { statsFromWars, isEnded, newStarsByOrder } from './stats.js?v=d1fa852d';
+import { joinInfo, fmtDay } from './players.js?v=d1fa852d';
 
 export const WINDOW = 8;
 export const RELIABLE_AT = 0.8;
@@ -135,7 +135,7 @@ function historyText(p, windowWars) {
 /** Short parts joined by " · ": why they are in, or why they are next in line. */
 export function explain(p, windowWars, picked) {
   const strength = strengthText(p);
-  const join = (...parts) => parts.filter(Boolean).join(' · ');
+  const join = (...parts) => [...parts, p.warOff ? 'war off' : ''].filter(Boolean).join(' · ');
   if (p.rested) return join(`Resting: ${p.streak} wars in a row`, strength);
   if (p.rotatedIn) return join('Rotated in', explain({ ...p, rotatedIn: false }, windowWars, true));
   if (LITTLE_HISTORY.has(p.status) || p.status === 'inactive') {
@@ -171,6 +171,7 @@ export function buildLineup({ members, wars, teamSize, window = WINDOW, roster =
       attackWins: m.attackWins ?? null,
       active,
       join: joinInfo(roster, m.tag),
+      warOff: isOptedOut(m),
       hit: hitStats(recent, m.tag),
       streak: playStreak(ended, m.tag),
       status,

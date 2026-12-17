@@ -1,10 +1,10 @@
-import { CONFIG } from './config.js?v=12721ce0';
-import { hashPassphrase } from './hash.js?v=12721ce0';
-import { isClanMember, normalizeTag } from './gate.js?v=12721ce0';
-import { statsFromWars, sortStats, starsText, isEnded, warResult, warRecord, playerForm, newStarsByOrder } from './stats.js?v=12721ce0';
-import { buildLineup, ROTATE_AFTER, SIZES, isOptedOut, heroRatio } from './lineup.js?v=12721ce0';
-import { checkInList, lastActive, lastActiveText } from './checkin.js?v=12721ce0';
-import { joinInfo, membershipText, playerWars } from './players.js?v=12721ce0';
+import { CONFIG } from './config.js?v=d1fa852d';
+import { hashPassphrase } from './hash.js?v=d1fa852d';
+import { isClanMember, normalizeTag } from './gate.js?v=d1fa852d';
+import { statsFromWars, sortStats, starsText, isEnded, warResult, warRecord, playerForm, newStarsByOrder } from './stats.js?v=d1fa852d';
+import { buildLineup, ROTATE_AFTER, SIZES, heroRatio } from './lineup.js?v=d1fa852d';
+import { checkInList, lastActive, lastActiveText } from './checkin.js?v=d1fa852d';
+import { joinInfo, membershipText, playerWars } from './players.js?v=d1fa852d';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -434,8 +434,8 @@ function lineupTable(rows, { withPosition = false, outLabel = 'Out', outHead = '
 }
 
 function renderLineup() {
-  // Out = marked out on the shared list, or war switched off in game. Leavers drop off automatically.
-  const isAway = (m) => lineupView.out.has(m.tag) || isOptedOut(m);
+  // Out = marked out on the shared list (the in-game war switch is only shown, see lineup.js). Leavers drop off.
+  const isAway = (m) => lineupView.out.has(m.tag);
   const available = lineupView.members.filter((m) => !isAway(m));
   const away = lineupView.members.filter(isAway);
 
@@ -476,14 +476,14 @@ function renderLineup() {
     h('tbody', {}, away.map((m) => {
       const o = lineupView.out.get(m.tag);
       const marked = o ? `${o.byName ?? '?'}${o.at ? `, ${fmtShort(o.at)}` : ''}` : '';
-      const by = [marked, isOptedOut(m) ? 'War off in game' : ''].filter(Boolean).join(' · ');
+      const by = marked;
       return h('tr', {},
         nameCell(m.name, m.townHallLevel, m.tag),
-        h('td', { class: 'num' }, o ? h('input', {
+        h('td', { class: 'num' }, h('input', {
           type: 'checkbox', checked: true, 'aria-label': `Back in: ${m.name}`,
           disabled: !lineupView.canEdit || lineupView.busy,
           on: { change: () => setOut(m.tag, false) },
-        }) : h('span', { class: 'dim', title: 'They switched war off in game' }, '—')),
+        })),
         h('td', { class: 'dim' }, by));
     })));
 
@@ -612,12 +612,14 @@ function setupRefresh(members) {
   if (!CONFIG.availabilityUrl || !me || !(EDIT_ROLES.has(me.role) || (CONFIG.extraEditors ?? []).includes(me.tag))) return;
   const button = $('refresh');
   $('refresh-wrap').hidden = false;
+  const spin = () => { button.setAttribute('aria-label', 'Refreshing'); button.replaceChildren(h('span', { class: 'spin', 'aria-hidden': 'true' }, '↻')); };
   let timer = null;
   const cooldown = () => {
     clearInterval(timer);
     const tick = () => {
       const left = Number(localStorage.getItem(REFRESH_AT) || 0) + REFRESH_GAP - Date.now();
       button.disabled = left > 0;
+      button.removeAttribute('aria-label');
       button.textContent = left > 0 ? `Refresh in ${Math.ceil(left / 60000)}m` : 'Refresh';
       if (left <= 0) clearInterval(timer);
     };
@@ -628,7 +630,7 @@ function setupRefresh(members) {
   button.addEventListener('click', async () => {
     clearInterval(timer);
     button.disabled = true;
-    button.textContent = 'Refreshing…';
+    spin();
     const since = Date.now();
     try {
       const res = await fetch(`${CONFIG.availabilityUrl}/refresh`, {
@@ -640,10 +642,10 @@ function setupRefresh(members) {
       localStorage.setItem(REFRESH_AT, String(since));
       const result = await waitForRun(since);
       if (result !== 'success') throw new Error(result === 'timeout' ? 'Still running' : 'Refresh failed');
-      button.textContent = 'Updating…';
       await sleepMs(45000); // the site redeploys after the data commit
       location.reload();
     } catch (e) {
+      button.removeAttribute('aria-label');
       button.textContent = String(e.message ?? e);
       setTimeout(cooldown, 5000);
     }
