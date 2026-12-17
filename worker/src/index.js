@@ -8,6 +8,11 @@
 //                                                                                      (leaders, co-leaders)
 //     "In" marks pin a player into the lineup. A player is either out or in, never both. In marks expire after
 //     IN_TTL_DAYS days, so last war's picks do not carry into the next war.
+//  2b. Shared Clan War League sign-up list (who wants to be in the league roster), its own key in KV:
+//       GET  /cwl                   -> { cwl: [{ tag, name, by, byName, at }] }         (anyone)
+//       POST /cwl                   { actor, target, in: true|false }                  (leaders, co-leaders)
+//       POST /cwl/clear             { actor }                                          (leaders, co-leaders)
+//     Sign-ups expire after CWL_TTL_DAYS days, so last season's list does not carry into the next one.
 //     POST /refresh                 { actor }   fetch the data now, skipping the 20-minute guard  (leaders, co-leaders;
 //                                              at most once per REFRESH_GAP_MIN minutes for the whole clan)
 //  3. War reminders by Web Push (see push.js and reminders.js):
@@ -32,6 +37,8 @@ import { planReminders, planWarEnded } from './reminders.js';
 const EDIT_ROLES = new Set(['leader', 'coLeader']);
 const KEY = 'out';
 export const IN_TTL_DAYS = 3;
+const CWL_KEY = 'cwl';
+export const CWL_TTL_DAYS = 30;
 const SUB_PREFIX = 'sub:';
 export const MAX_TAGS = 5;
 export const REFRESH_GAP_MIN = 5;
@@ -138,6 +145,8 @@ export async function handleRequest(request, env, fetchImpl = fetch, now = () =>
   if (url.pathname.startsWith('/push/')) return handlePush(request, env, url, headers, fetchImpl, now);
   if (url.pathname === '/refresh') return handleRefresh(request, env, headers, fetchImpl, now);
 
+  if (url.pathname === '/cwl' || url.pathname === '/cwl/clear') return handleCwl(request, env, url, headers, fetchImpl, now);
+
   const isList = url.pathname === '/availability';
   const isClear = url.pathname === '/availability/clear';
   if (!isList && !isClear) return json({ error: 'not_found' }, 404, headers);
@@ -175,6 +184,44 @@ export async function handleRequest(request, env, fetchImpl = fetch, now = () =>
     for (const tag of Object.keys(marks)) if (!current.has(tag)) delete marks[tag];
     await env.AVAIL.put(KEY, JSON.stringify({ marks }));
     return json(lists(marks, now()), 200, headers);
+  } catch (e) {
+    return json({ error: 'server_error', message: String(e.message ?? e) }, 500, headers);
+  }
+}
+
+// ---------- Clan War League sign-ups ----------
+function listCwl(marks, now) {
+  return Object.entries(marks)
+    .filter(([, v]) => !v.at || Date.parse(now) - Date.parse(v.at) < CWL_TTL_DAYS * 86400000)
+    .map(([tag, v]) => ({ tag, name: v.name, by: v.by, byName: v.byName, at: v.at }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
+
+async function handleCwl(request, env, url, headers, fetchImpl, now) {
+  const isClear = url.pathname === '/cwl/clear';
+  try {
+    const marks = ((await env.AVAIL.get(CWL_KEY, 'json')) ?? { marks: {} }).marks ?? {};
+    if (request.method === 'GET' && !isClear) return json({ cwl: listCwl(marks, now()) }, 200, headers);
+    if (request.method !== 'POST') return json({ error: 'method_not_allowed' }, 405, headers);
+
+    const body = await request.json().catch(() => null);
+    if (!body || typeof body !== 'object') return json({ error: 'bad_request' }, 400, headers);
+    const { members = [] } = await siteJson(env, 'data/members.json', fetchImpl);
+    const actor = await authorize(env, body.actor, members);
+    if (!actor) return json({ error: 'not_allowed', message: 'Only leaders and co-leaders can change this list.' }, 403, headers);
+
+    if (isClear) {
+      await env.AVAIL.put(CWL_KEY, JSON.stringify({ marks: {} }));
+      return json({ cwl: [] }, 200, headers);
+    }
+    const target = members.find((x) => x.tag === normalizeTag(body.target));
+    if (!target || typeof body.in !== 'boolean') return json({ error: 'bad_request' }, 400, headers);
+    if (body.in) marks[target.tag] = { name: target.name, by: actor.tag, byName: actor.name, at: now() };
+    else delete marks[target.tag];
+    const current = new Set(members.map((m) => m.tag)); // players who left the clan drop off
+    for (const tag of Object.keys(marks)) if (!current.has(tag)) delete marks[tag];
+    await env.AVAIL.put(CWL_KEY, JSON.stringify({ marks }));
+    return json({ cwl: listCwl(marks, now()) }, 200, headers);
   } catch (e) {
     return json({ error: 'server_error', message: String(e.message ?? e) }, 500, headers);
   }

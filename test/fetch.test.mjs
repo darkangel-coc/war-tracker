@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { mkdtemp, readFile, readdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { parseCocTime, normalizeWar, summarizeWar } from '../scripts/lib.mjs';
-import { run, updateRoster, updateActivity } from '../scripts/fetch.mjs';
+import { parseCocTime, normalizeWar, summarizeWar, normalizeCwlWar } from '../scripts/lib.mjs';
+import { run, saveCwl, updateRoster, updateActivity } from '../scripts/fetch.mjs';
 
 const rawWar = (state = 'inWar', extra = {}) => ({
   state,
@@ -265,4 +265,70 @@ test('activity: season reset (donations back to 0) is not activity; leavers are 
   assert.equal(a.players['#L'], undefined);
   a = updateActivity(a, [mi('#R', { donations: 4, donationsReceived: 0 })], [], 'T3');
   assert.equal(a.players['#R'].lastActive, 'T3');
+});
+
+// ---------- Clan War League ----------
+const OURS = '#2J9R2R2PP';
+const cwlSide = (tag, name, members = []) => ({ tag, name, stars: 0, destructionPercentage: 0, attacks: 0, badgeUrls: { medium: 'https://api-assets.clashofclans.com/badges/200/' + name + '.png' }, members });
+const cwlMember = (tag, name, attacks = []) => ({ tag, name, townhallLevel: 15, mapPosition: 1, attacks });
+const cwlWar = (state, { weAreFirst = true, stars = 0 } = {}) => {
+  const us = cwlSide(OURS, 'Dark Angel', [cwlMember('#A', 'Alice', stars ? [{ attackerTag: '#A', defenderTag: '#X', stars, destructionPercentage: 90, order: 1 }] : [])]);
+  const them = cwlSide('#OPP', 'Rivals', [cwlMember('#X', 'Xavier')]);
+  return { state, teamSize: 15, preparationStartTime: '20270101T080000.000Z', startTime: '20270102T080000.000Z', endTime: '20270103T080000.000Z',
+    ...(weAreFirst ? { clan: us, opponent: them } : { clan: them, opponent: us }) };
+};
+const group = (rounds) => ({
+  state: 'inWar', season: '2027-01',
+  clans: [
+    { tag: OURS, name: 'Dark Angel', members: [{ tag: '#A', name: 'Alice', townHallLevel: 15 }, { tag: '#B', name: 'Bob', townHallLevel: 14 }] },
+    { tag: '#OPP', name: 'Rivals', members: [] },
+  ],
+  rounds,
+});
+
+test('normalizeCwlWar puts our clan first, one attack each, and keeps the opponent small', () => {
+  const w = normalizeCwlWar(cwlWar('inWar', { weAreFirst: false, stars: 2 }), OURS);
+  assert.equal(w.clan.tag, OURS);
+  assert.equal(w.clan.members[0].attacks[0].stars, 2);
+  assert.deepEqual(Object.keys(w.opponent).sort(), ['badge', 'destructionPercentage', 'name', 'stars', 'tag']);
+  assert.equal(normalizeCwlWar({ clan: cwlSide('#P', 'P'), opponent: cwlSide('#Q', 'Q'), state: 'inWar', startTime: '20270102T080000.000Z' }, OURS), null);
+});
+
+test('no league group (404) saves nothing and does not fail', async () => {
+  const dataDir = await tmp();
+  const logs = [];
+  const fetchJson = async () => { throw new Error('404 /clans/x/currentwar/leaguegroup: not found'); };
+  await saveCwl({ fetchJson, clanTag: OURS, dataDir, log: (l) => logs.push(l) });
+  assert.deepEqual(logs, ['CWL: no league group.']);
+  await assert.rejects(readdir(path.join(dataDir, 'cwl')));
+});
+
+test('league season: finds our war in each round, keeps ended rounds, index lists seasons', async () => {
+  const dataDir = await tmp();
+  const calls = [];
+  let r1 = cwlWar('warEnded', { weAreFirst: false, stars: 3 });
+  const api = (rounds) => async (p) => {
+    calls.push(p);
+    if (p.endsWith('/leaguegroup')) return group(rounds);
+    const tag = decodeURIComponent(p.split('/').pop());
+    if (tag === '#R1B') return r1;
+    if (tag === '#R2D') return cwlWar('inWar');
+    // the other matches of the round belong to other clans
+    return { state: 'inWar', startTime: '20270102T080000.000Z', clan: cwlSide('#P', 'P'), opponent: cwlSide('#Q', 'Q') };
+  };
+  const rounds = [{ warTags: ['#R1A', '#R1B', '#R1C', '#R1D'] }, { warTags: ['#R2A', '#R2B', '#R2C', '#R2D'] }, { warTags: ['#0', '#0', '#0', '#0'] }];
+  const logs = [];
+  await saveCwl({ fetchJson: api(rounds), clanTag: OURS, dataDir, log: (l) => logs.push(l) });
+  const season = JSON.parse(await readFile(path.join(dataDir, 'cwl', '2027-01.json'), 'utf8'));
+  assert.equal(season.rounds.length, 2); // the unscheduled round is left out
+  assert.deepEqual(season.rounds.map((r) => [r.round, r.warTag, r.state]), [[1, '#R1B', 'warEnded'], [2, '#R2D', 'inWar']]);
+  assert.deepEqual(season.roster.map((m) => m.tag), ['#A', '#B']);
+  assert.deepEqual(JSON.parse(await readFile(path.join(dataDir, 'cwl', 'index.json'), 'utf8')), { seasons: ['2027-01'] });
+  assert.match(logs.at(-1), /CWL 2027-01: 2 round\(s\), saved/);
+
+  calls.length = 0;
+  r1 = null; // round 1 is ended and saved: it must not be fetched again, and round 2 goes straight to its known war
+  await saveCwl({ fetchJson: api(rounds), clanTag: OURS, dataDir, log: (l) => logs.push(l) });
+  assert.deepEqual(calls.filter((c) => c.includes('/wars/')).map((c) => decodeURIComponent(c.split('/').pop())), ['#R2D']);
+  assert.match(logs.at(-1), /unchanged/);
 });

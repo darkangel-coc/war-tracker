@@ -10,7 +10,7 @@ import { readFile, writeFile, readdir, mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { buildRollup } from '../js/stats.js';
-import { normalizeWar, normalizePlayer, summarizeWar, toJson } from './lib.mjs';
+import { normalizeWar, normalizeCwlWar, normalizePlayer, summarizeWar, toJson } from './lib.mjs';
 
 const DEFAULT_CLAN_TAG = '#2J9R2R2PP';
 const DEFAULT_BASE = 'https://cocproxy.royaleapi.dev/v1';
@@ -111,6 +111,51 @@ export async function rebuildIndex({ dataDir, log }) {
   const rollup = buildRollup(full, KEEP_WARS);
   const rolled = await writeIfChanged(path.join(dataDir, 'rollup.json'), toJson(rollup));
   log(`Rollup: ${rollup.wars} older war(s), ${rolled ? 'updated' : 'unchanged'}.`);
+}
+
+// ---------- Clan War League ----------
+// A league season is 7 one-day rounds. The league group (who is in it, and the war tag of each round's matches) is
+// at /currentwar/leaguegroup; it is a 404 when the clan is not in a league. Each round has 4 wars, one of them ours:
+// find it once, then keep refreshing just that war until it ends. Saved to data/cwl/<season>.json; the page reads
+// the newest season listed in data/cwl/index.json.
+export async function saveCwl({ fetchJson, clanTag, dataDir, log }) {
+  let group;
+  try {
+    group = await fetchJson(`/clans/${encodeURIComponent(clanTag)}/currentwar/leaguegroup`);
+  } catch (e) {
+    if (/^404 /.test(e.message)) { log('CWL: no league group.'); return; }
+    throw e;
+  }
+  if (!group?.season || !group.clans?.length) { log('CWL: no league group.'); return; }
+
+  const file = path.join(dataDir, 'cwl', `${group.season}.json`);
+  const before = await readJson(file);
+  const ours = group.clans.find((c) => c.tag === clanTag);
+  const rounds = [];
+  for (const [i, round] of (group.rounds ?? []).entries()) {
+    const tags = (round.warTags ?? []).filter((t) => t && t !== '#0'); // '#0' = round not scheduled yet
+    if (!tags.length) break;
+    const known = before?.rounds?.find((r) => r.round === i + 1);
+    if (known?.state === 'warEnded') { rounds.push(known); continue; }
+    let found = null;
+    for (const warTag of known?.warTag ? [known.warTag] : tags) {
+      const war = normalizeCwlWar(await fetchJson(`/clanwarleagues/wars/${encodeURIComponent(warTag)}`), clanTag);
+      if (war) { found = { round: i + 1, warTag, ...war }; break; }
+    }
+    if (found || known) rounds.push(found ?? known);
+  }
+  const data = {
+    season: group.season,
+    state: group.state,
+    clanTag,
+    roster: (ours?.members ?? []).map((m) => ({ tag: m.tag, name: m.name, townHallLevel: m.townHallLevel })),
+    clans: group.clans.map((c) => ({ tag: c.tag, name: c.name })),
+    rounds,
+  };
+  const changed = await writeIfChanged(file, toJson(data));
+  const seasons = (await readdir(path.join(dataDir, 'cwl'))).filter((f) => /^\d{4}-\d{2}\.json$/.test(f)).map((f) => f.slice(0, 7)).sort().reverse();
+  await writeIfChanged(path.join(dataDir, 'cwl', 'index.json'), toJson({ seasons }));
+  log(`CWL ${group.season}: ${rounds.length} round(s), ${changed ? 'saved' : 'unchanged'}.`);
 }
 
 async function mapLimit(items, limit, fn) {
@@ -235,6 +280,12 @@ export async function run({
   await finalizeStaleWars({ dataDir, currentId, now, log });
   await rebuildIndex({ dataDir, log });
   await saveMembers({ fetchJson, clanTag, dataDir, log, refreshProfiles, now });
+  // The league must never break the regular war fetch
+  try {
+    await saveCwl({ fetchJson, clanTag, dataDir, log });
+  } catch (e) {
+    log(`CWL skipped: ${e.message}`);
+  }
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

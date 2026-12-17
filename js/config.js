@@ -18,4 +18,7 @@ export const CONFIG = {
   // Tags allowed to edit the out list besides leaders and co-leaders. Keep in step with EXTRA_EDITORS
   // in worker/wrangler.toml (the Worker is what actually enforces it).
   extraEditors: [],
+  // Clan War League: stars over the season for a player's full league medal share. Sites disagree or are unofficial;
+  // check the in-game league screen. Used only for the "stars left" column.
+  cwlFullStars: 8,
 };

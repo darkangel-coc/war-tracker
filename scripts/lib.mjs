@@ -66,6 +66,28 @@ export function normalizeWar(raw) {
   };
 }
 
+/**
+ * One Clan War League war, from our side. The API lists the two clans in no fixed order, so swap if we are
+ * listed second. Each player has one attack. The opponent is kept small (no member list).
+ * Returns null if our clan is not in the war.
+ */
+export function normalizeCwlWar(raw, ourTag) {
+  if (!raw?.clan || !raw.opponent) return null;
+  const ours = raw.clan.tag === ourTag ? raw : raw.opponent.tag === ourTag ? { ...raw, clan: raw.opponent, opponent: raw.clan } : null;
+  if (!ours) return null;
+  const war = normalizeWar({ ...ours, attacksPerMember: 1 });
+  if (!war) return null;
+  const { tag, name, badge, stars, destructionPercentage } = war.opponent;
+  return {
+    state: war.state,
+    teamSize: war.teamSize,
+    startTime: war.startTime,
+    endTime: war.endTime,
+    clan: war.clan,
+    opponent: { tag, name, badge, stars, destructionPercentage },
+  };
+}
+
 /** Small summary row per war, for data/index.json (static sites cannot list a folder). */
 export function summarizeWar(war) {
   const members = war.clan.members;

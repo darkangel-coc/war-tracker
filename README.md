@@ -74,12 +74,23 @@ Who can edit: whoever signed in with a leader or co-leader tag, plus any tags in
 (`worker/wrangler.toml`, mirrored in `extraEditors` in `js/config.js`). This is a lax check, since tags are
 public. A real check through the in-game API token can be added later where `authorize` is in the Worker.
 
+## Clan War League
+
+The CWL tab has two parts. **Sign-up:** leaders and co-leaders tick who wants to be in the league roster. It is a shared list
+kept by the Worker (`/cwl`, key `cwl` in KV), separate from the war In and Out marks, and entries expire after 30 days. The Worker
+must be redeployed (`npx wrangler deploy` in `worker/`) for it to save. **Season:** once the clan is in a league, the fetch saves
+the season and the tab shows each player's rounds, stars and stars still needed. The star target is `cwlFullStars` in
+`js/config.js` (8). That number comes from sites that are not official, so check it on the in-game league screen. The league
+API calls (`/currentwar/leaguegroup`, `/clanwarleagues/wars/{tag}`) were written from the API docs and tests with made-up
+responses, not a real league, so expect to fix small differences on the first real season.
+
 ## Data
 
 - `data/wars/<start-time>.json` one file per war. They are never deleted: the repo is the archive.
 - `data/index.json` one small row per war (date, opponent, stars, destruction, attacks used), rebuilt on every run
 - `data/rollup.json` per-player totals for every finished war except the newest 30 (`KEEP_WARS` in `scripts/fetch.mjs`), rebuilt on every run
 - `data/members.json` current members with town hall and hero levels
+- `data/cwl/<season>.json` a Clan War League season (league group, registered roster, our war each round with every player's attack), and `data/cwl/index.json` listing the seasons. Written by the same hourly fetch while the clan is in a league (the API answers 404 otherwise, which is fine).
 
 **Why:** the page used to download every war file on each visit, which would not scale (about 17 KB and one request per war).
 Now it loads `index.json`, `rollup.json` and only the newest 30 finished wars plus any war still running. The Past wars list

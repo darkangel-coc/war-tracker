@@ -1,10 +1,11 @@
-import { CONFIG } from './config.js?v=6dfa2be6';
-import { hashPassphrase } from './hash.js?v=6dfa2be6';
-import { isClanMember, normalizeTag } from './gate.js?v=6dfa2be6';
-import { roundPct, statsFromWars, sortStats, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder } from './stats.js?v=6dfa2be6';
-import { buildLineup, livePins, ROTATE_AFTER, SIZES, heroRatio } from './lineup.js?v=6dfa2be6';
-import { checkInList, lastActive, lastActiveText } from './checkin.js?v=6dfa2be6';
-import { joinInfo, membershipText, playerWars } from './players.js?v=6dfa2be6';
+import { CONFIG } from './config.js?v=0b4c05d8';
+import { hashPassphrase } from './hash.js?v=0b4c05d8';
+import { isClanMember, normalizeTag } from './gate.js?v=0b4c05d8';
+import { roundPct, statsFromWars, sortStats, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder } from './stats.js?v=0b4c05d8';
+import { cwlProgress } from './cwl.js?v=0b4c05d8';
+import { buildLineup, livePins, ROTATE_AFTER, SIZES, heroRatio } from './lineup.js?v=0b4c05d8';
+import { checkInList, lastActive, lastActiveText } from './checkin.js?v=0b4c05d8';
+import { joinInfo, membershipText, playerWars } from './players.js?v=0b4c05d8';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -632,8 +633,119 @@ function setupLineup(wars, members, roster, activity) {
   loadSharedOut();
 }
 
+// ---------- Clan War League ----------
+// Two parts. Sign-up: leaders tick who wants to be in the league roster (shared through the Worker, like the Out
+// list). Season: progress per player from the saved league data (data/cwl/), with the stars still needed.
+const cwlView = { season: null, signed: new Map(), error: '', offline: false, busy: false };
+
+async function loadCwlSeason() {
+  try {
+    const index = await getJson('data/cwl/index.json');
+    cwlView.season = index.seasons?.length ? await getJson(`data/cwl/${index.seasons[0]}.json`) : null;
+  } catch {
+    cwlView.season = null; // no league yet
+  }
+  renderCwl();
+}
+
+async function loadCwlSignups() {
+  if (!CONFIG.availabilityUrl) return;
+  try {
+    cwlView.signed = new Map(((await availabilityApi('/cwl')).cwl ?? []).map((o) => [o.tag, o]));
+    cwlView.error = '';
+  } catch (e) {
+    setCwlError(e, 'Could not load the sign-up list.');
+  }
+  renderCwl();
+}
+
+function setCwlError(e, text) {
+  cwlView.offline = e instanceof TypeError; // a failed fetch (no connection) is a TypeError
+  cwlView.error = cwlView.offline ? 'No internet' : `${text} ${e.message}`;
+}
+
+async function changeCwl(path, body) {
+  if (!lineupView.canEdit || cwlView.busy) return;
+  cwlView.busy = true;
+  renderCwl();
+  try {
+    cwlView.signed = new Map(((await availabilityApi(path, { actor: lineupView.myTag, ...body })).cwl ?? []).map((o) => [o.tag, o]));
+    cwlView.error = '';
+  } catch (e) {
+    setCwlError(e, 'Not saved.');
+  }
+  cwlView.busy = false;
+  renderCwl();
+}
+
+function renderCwl() {
+  const members = [...playerView.members].sort((a, b) => (b.townHallLevel ?? 0) - (a.townHallLevel ?? 0) || a.name.localeCompare(b.name));
+
+  // Season progress
+  const progress = cwlView.season ? cwlProgress(cwlView.season, CONFIG.cwlFullStars) : null;
+  $('cwl-season').hidden = !progress;
+  if (progress) {
+    const round = progress.current?.round;
+    $('cwl-status').textContent = [
+      progress.finished ? 'Season finished' : round ? `Round ${round} of ${progress.roundsTotal}` : `${progress.roundsDone} of ${progress.roundsTotal} rounds done`,
+      `${progress.fullStars} stars for the full share`,
+    ].join(' · ');
+    $('cwl-progress').replaceChildren(
+      h('thead', {}, h('tr', {},
+        h('th', { class: 'sticky-col' }, 'Player'),
+        h('th', { class: 'num' }, 'Rounds'),
+        h('th', { class: 'num' }, 'Stars'),
+        h('th', { class: 'num' }, `To ${progress.fullStars}`))),
+      h('tbody', {}, progress.rows.map((r) => h('tr', {},
+        nameCell(r.name, r.townHallLevel, r.tag),
+        h('td', { class: 'num' }, r.rounds),
+        h('td', { class: 'num' }, r.stars, r.due ? h('div', { class: 'due' }, 'attack due') : null),
+        h('td', { class: `num ${r.done ? 'done' : ''}` }, r.done ? '✓' : r.left)))));
+  }
+
+  // Sign-up
+  const signed = members.filter((m) => cwlView.signed.has(m.tag)).length;
+  $('cwl-count').textContent = !CONFIG.availabilityUrl ? '' : `${signed} signed up · 15 play each round, up to 30 can be in the league`;
+  $('cwl-clear').hidden = !lineupView.canEdit || !signed;
+  $('cwl-clear').disabled = cwlView.busy;
+  $('cwl-signup').replaceChildren(
+    h('thead', {}, h('tr', {},
+      h('th', { class: 'sticky-col' }, 'Player'),
+      h('th', { class: 'num' }, 'In'),
+      h('th', { class: 'num hide-sm' }, 'TH'))),
+    h('tbody', {}, members.map((m) => h('tr', {},
+      nameCell(m.name, m.townHallLevel, m.tag),
+      h('td', { class: 'num' }, h('input', {
+        type: 'checkbox', checked: cwlView.signed.has(m.tag), 'aria-label': `CWL sign-up: ${m.name}`,
+        disabled: !lineupView.canEdit || cwlView.busy,
+        on: { change: (e) => changeCwl('/cwl', { target: m.tag, in: e.target.checked }) },
+      })),
+      h('td', { class: 'num hide-sm' }, `TH${m.townHallLevel}`)))));
+
+  const help = $('cwl-help');
+  if (cwlView.error) {
+    help.className = 'out-help error';
+    if (cwlView.offline) help.replaceChildren(cloudOffIcon(), cwlView.error);
+    else help.textContent = cwlView.error;
+  } else {
+    help.className = 'muted out-help';
+    help.textContent = !CONFIG.availabilityUrl ? '' : lineupView.canEdit ? (cwlView.busy ? 'Saving…' : '') : 'Only leaders can edit';
+  }
+}
+
+function setupCwl() {
+  $('cwl-clear').addEventListener('click', () => {
+    if (confirm('Clear the whole CWL sign-up list for everyone?')) changeCwl('/cwl/clear', {});
+  });
+  // Pick up other leaders' changes whenever the CWL tab is opened
+  addEventListener('hashchange', () => { if (location.hash === '#cwl') { loadCwlSignups(); loadCwlSeason(); } });
+  renderCwl();
+  loadCwlSignups();
+  loadCwlSeason();
+}
+
 // ---------- Tabs ----------
-const TABS = ['current', 'past', 'lineup', 'stats'];
+const TABS = ['current', 'past', 'lineup', 'cwl', 'stats'];
 
 function showTab(name) {
   const playerTag = name.startsWith('player/') ? `#${decodeURIComponent(name.slice(7)).toUpperCase()}` : null;
@@ -1058,6 +1170,7 @@ async function main() {
     if (wars[0]?.clan?.name) $('clan-name').textContent = wars[0].clan.name; // the in-game name, as it is now
     setupPast(wars, summaries);
     setupLineup(wars, members, roster, activity);
+    setupCwl();
     setupCheckIn(wars, members, roster, activity);
     setupRefresh(members);
     setupSession(members);

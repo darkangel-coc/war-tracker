@@ -31,8 +31,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Lilita+One&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/theme.css?v=6dfa2be6">
-  <link rel="stylesheet" href="css/style.css?v=6dfa2be6">
+  <link rel="stylesheet" href="css/theme.css?v=0b4c05d8">
+  <link rel="stylesheet" href="css/style.css?v=0b4c05d8">
 </head>
 <body>
   <div id="gate" hidden>
@@ -59,6 +59,7 @@
       <button class="tab" role="tab" id="tab-current" aria-controls="panel-current" data-tab="current">Active war</button>
       <button class="tab" role="tab" id="tab-past" aria-controls="panel-past" data-tab="past">Past wars</button>
       <button class="tab" role="tab" id="tab-lineup" aria-controls="panel-lineup" data-tab="lineup">Lineup</button>
+      <button class="tab" role="tab" id="tab-cwl" aria-controls="panel-cwl" data-tab="cwl">CWL</button>
       <button class="tab" role="tab" id="tab-stats" aria-controls="panel-stats" data-tab="stats">Stats</button>
     </nav>
 
@@ -127,6 +128,23 @@
 
       <section id="panel-player" class="player" hidden></section>
 
+      <section id="panel-cwl" role="tabpanel" aria-labelledby="tab-cwl" hidden>
+        <div class="section-head">
+          <h2>Clan War League</h2>
+        </div>
+        <div id="cwl-season" hidden>
+          <p class="muted" id="cwl-status"></p>
+          <div class="table-wrap"><table id="cwl-progress"></table></div>
+        </div>
+        <div class="section-head">
+          <h3>Sign-up</h3>
+          <button class="btn small" id="cwl-clear" type="button" hidden>Clear all</button>
+        </div>
+        <p class="muted" id="cwl-count"></p>
+        <div class="table-wrap"><table id="cwl-signup"></table></div>
+        <p class="muted out-help" id="cwl-help" role="status"></p>
+      </section>
+
       <section id="panel-stats" role="tabpanel" aria-labelledby="tab-stats" hidden>
         <div class="section-head">
           <h2 id="players-title">Player stats</h2>
@@ -179,7 +197,7 @@
   </div>
 
   <noscript><p style="padding:1rem">This page needs JavaScript.</p></noscript>
-  <script type="module" src="js/app.js?v=6dfa2be6"></script>
+  <script type="module" src="js/app.js?v=0b4c05d8"></script>
   <!-- Cloudflare Web Analytics: anonymous visit counts, no cookies. The token is public by design. -->
   <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "67a08811f0ae4e17a23b162bc6018cb6"}'></script>
 </body>

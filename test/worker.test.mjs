@@ -113,6 +113,27 @@ test('in marks expire after a few days', async () => {
   assert.deepEqual((await call('GET', '/availability')).body.in.map((m) => m.tag), ['#ELD']);
 });
 
+test('CWL sign-ups: anyone reads, leaders change, own list, expire, clear', async () => {
+  const { call, store } = setup();
+  assert.deepEqual((await call('GET', '/cwl')).body, { cwl: [] });
+  let r = await call('POST', '/cwl', { actor: '#LEAD', target: '#MEM', in: true });
+  assert.deepEqual(r.body.cwl.map((m) => [m.tag, m.byName]), [['#MEM', 'Leader']]);
+  assert.deepEqual((await call('GET', '/availability')).body, { out: [], in: [] }); // separate from the war marks
+  assert.equal((await call('POST', '/cwl', { actor: '#ELD', target: '#MEM', in: true })).status, 403);
+  assert.equal((await call('POST', '/cwl', { actor: '#LEAD', target: '#GONE', in: true })).status, 400);
+  assert.equal((await call('POST', '/cwl', { actor: '#LEAD', target: '#MEM', in: 'yes' })).status, 400);
+  r = await call('POST', '/cwl', { actor: '#CL1', target: '#MEM', in: false });
+  assert.deepEqual(r.body.cwl, []);
+  store.set('cwl', JSON.stringify({ marks: {
+    '#MEM': { name: 'Member', by: '#LEAD', byName: 'Leader', at: '2026-11-01T00:00:00.000Z' }, // 45 days before "now"
+    '#ELD': { name: 'Elder', by: '#LEAD', byName: 'Leader', at: '2026-12-10T00:00:00.000Z' },
+  } }));
+  assert.deepEqual((await call('GET', '/cwl')).body.cwl.map((m) => m.tag), ['#ELD']);
+  assert.equal((await call('POST', '/cwl/clear', { actor: '#MEM' })).status, 403);
+  assert.deepEqual((await call('POST', '/cwl/clear', { actor: '#LEAD' })).body, { cwl: [] });
+  assert.equal((await call('DELETE', '/cwl')).status, 405);
+});
+
 test('elders, members and unknown tags cannot change the list', async () => {
   const { call } = setup();
   for (const actor of ['#ELD', '#MEM', '#NOPE', '']) {

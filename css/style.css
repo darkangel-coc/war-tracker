@@ -288,3 +288,9 @@ input[type=checkbox] { width: 1.15rem; height: 1.15rem; accent-color: var(--gold
   footer > p.session + p { padding-top: .5rem; }
   .remind-accounts { padding: .75rem .75rem 0; }
 }
+
+/* Heading with a small action button: stay on one row on phones too */
+#out-section .section-head, #panel-cwl .section-head { flex-direction: row; align-items: center; flex-wrap: nowrap; }
+/* Clan War League tab */
+#cwl-progress td.num.done { color: var(--table-good, #7bd88f); font-weight: 700; }
+#cwl-progress .due { color: var(--table-muted); font-size: .85rem; }
