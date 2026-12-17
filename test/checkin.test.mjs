@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { seasonEnd, seasonStart, missedWarStreak, checkInList } from '../js/checkin.js';
+import { seasonEnd, seasonStart, missedWarStreak, attackedInWar, checkInList } from '../js/checkin.js';
 
 test('season ends on the last Monday of the month at 05:00 UTC', () => {
   assert.equal(seasonEnd(2026, 11).toISOString(), '2026-12-28T05:00:00.000Z'); // Dec 2026
@@ -82,4 +82,15 @@ test('never seen active only counts after 7 days of watching', () => {
   const activity = { players: { '#N': { watchingSince: '2026-12-17T00:00:00Z', lastActive: null } } };
   const r = checkInList({ members: [mem('#N', { attackWins: 0 })], wars: [], roster: roster(), activity, now: NOW });
   assert.equal(r.list.length, 0); // only 3 days of watching
+});
+
+test('a war attack in the last 7 days means active, even with 0 attack wins and 0 donations', () => {
+  const live = { ...war('3', [['#WAR', 2], ['#NONE', 0]]), state: 'inWar', startTime: '2026-12-19T00:00:00Z' };
+  const old = { ...war('1', [['#OLDWAR', 2]]), startTime: '2026-12-05T00:00:00Z' };
+  const members = ['#WAR', '#NONE', '#OLDWAR'].map((t) => mem(t, { attackWins: 0, donations: 0 }));
+  const r = checkInList({ members, wars: [live, old], roster: roster(), now: NOW });
+  assert.deepEqual(r.list.map((x) => x.tag).sort(), ['#NONE', '#OLDWAR']);
+  assert.equal(attackedInWar([live], '#WAR', NOW), true);
+  assert.equal(attackedInWar([live], '#NONE', NOW), false);
+  assert.equal(attackedInWar([old], '#OLDWAR', NOW), false);
 });

@@ -1,10 +1,10 @@
-import { CONFIG } from './config.js?v=906c9d41';
-import { hashPassphrase } from './hash.js?v=906c9d41';
-import { isClanMember, normalizeTag } from './gate.js?v=906c9d41';
-import { statsFromWars, sortStats, starsText, isEnded, warResult, warRecord, playerForm, newStarsByOrder } from './stats.js?v=906c9d41';
-import { buildLineup, ROTATE_AFTER, SIZES, heroRatio } from './lineup.js?v=906c9d41';
-import { checkInList, lastActive, lastActiveText } from './checkin.js?v=906c9d41';
-import { joinInfo, membershipText, playerWars } from './players.js?v=906c9d41';
+import { CONFIG } from './config.js?v=3567546c';
+import { hashPassphrase } from './hash.js?v=3567546c';
+import { isClanMember, normalizeTag } from './gate.js?v=3567546c';
+import { statsFromWars, sortStats, starsText, isEnded, warResult, warRecord, playerForm, newStarsByOrder } from './stats.js?v=3567546c';
+import { buildLineup, ROTATE_AFTER, SIZES, heroRatio } from './lineup.js?v=3567546c';
+import { checkInList, lastActive, lastActiveText } from './checkin.js?v=3567546c';
+import { joinInfo, membershipText, playerWars } from './players.js?v=3567546c';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -350,7 +350,7 @@ function renderPlayer(tag) {
   ];
 
   const season = member && typeof member.attackWins === 'number'
-    ? stat('This season', `${member.attackWins} attacks`, typeof member.donations === 'number' ? `${member.donations} donated · ${member.donationsReceived ?? 0} received` : '')
+    ? stat('Attack wins', String(member.attackWins), typeof member.donations === 'number' ? `${member.donations} donated · ${member.donationsReceived ?? 0} received` : '')
     : null;
   const cards = [
     stat('Attacks used', ps ? `${ps.used}/${ps.available}` : '—', ps ? `${pct(ps.reliability * 100)} in ${ps.wars} finished war${ps.wars === 1 ? '' : 's'}` : 'no finished wars here yet'),

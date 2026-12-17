@@ -5,6 +5,8 @@
 //  - they have been in the clan at least MIN_DAYS_IN_CLAN days (members from before tracking started count),
 //  - the season is at least MIN_SEASON_DAYS old (attacks and donations reset each season, so early on
 //    everyone looks inactive),
+//  - they have not used a war attack in a war that started in the last INACTIVE_DAYS days (that is clearly
+//    playing, whatever the season numbers say),
 //  - and they show at least MIN_SIGNS of these signs:
 //      no-attacks   0 multiplayer attacks this season
 //      no-donations 0 troops donated this season
@@ -14,8 +16,8 @@
 // Unknown values (not fetched yet) never count against anyone.
 // There is no "last online" in the API, so attacks and donations stand in for it.
 
-import { isEnded } from './stats.js?v=906c9d41';
-import { joinInfo, fmtDay } from './players.js?v=906c9d41';
+import { isEnded } from './stats.js?v=3567546c';
+import { joinInfo, fmtDay } from './players.js?v=3567546c';
 
 export const MIN_DAYS_IN_CLAN = 14;
 export const MIN_SEASON_DAYS = 7;
@@ -77,6 +79,12 @@ export function missedWarStreak(endedNewestFirst, tag) {
   return n;
 }
 
+/** Used at least one attack in a war that started in the last INACTIVE_DAYS days (any state, so a war in progress counts). */
+export function attackedInWar(wars, tag, now = new Date()) {
+  return wars.some((w) => w.startTime && now - Date.parse(w.startTime) < INACTIVE_DAYS * DAY
+    && w.clan.members.some((m) => m.tag === tag && m.attacks.length > 0));
+}
+
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 /**
@@ -94,6 +102,7 @@ export function checkInList({ members, wars, roster, activity = null, now = new 
     const join = joinInfo(roster, m.tag);
     const since = join?.since ?? null; // null: in the clan since before tracking started
     if (since && now - Date.parse(since) < MIN_DAYS_IN_CLAN * DAY) continue;
+    if (attackedInWar(wars, m.tag, now)) continue;
 
     const signs = [];
     const reasons = [];
