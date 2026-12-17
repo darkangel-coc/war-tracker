@@ -26,6 +26,8 @@ test('missed war streak skips wars they were not in', () => {
 
 const NOW = new Date('2026-12-20T00:00:00Z'); // season day 20
 const mem = (tag, extra = {}) => ({ tag, name: tag.slice(1), role: 'member', townHallLevel: 15, attackWins: 20, donations: 100, ...extra });
+// Members with normal season numbers, so the clan as a whole looks active (see activityUsable)
+const crowd = ['#C1', '#C2', '#C3', '#C4'].map((t) => mem(t));
 const roster = (joined = {}) => ({ trackingSince: '2026-12-16T18:05:00Z',
   players: Object.fromEntries(Object.entries(joined).map(([t, j]) => [t, { stints: [{ joined: j, left: null }] }])) });
 
@@ -39,13 +41,13 @@ test('needs two signs; one alone is not enough', () => {
 
 test('missed wars count as a sign, and the in-game war switch is mentioned', () => {
   const wars = [war('2', [['#W', 0]]), war('1', [['#W', 0]])];
-  const r = checkInList({ members: [mem('#W', { attackWins: 0, warPreference: 'out' })], wars, roster: roster(), now: NOW });
+  const r = checkInList({ members: [mem('#W', { attackWins: 0, warPreference: 'out' }), ...crowd], wars, roster: roster(), now: NOW });
   assert.equal(r.list.length, 1);
   assert.deepEqual(r.list[0].reasons, ['0 attacks', 'missed 2 wars', 'war off']);
 });
 
 test('new members are left alone for 14 days', () => {
-  const members = [mem('#NEW', { attackWins: 0, donations: 0 }), mem('#OLDER', { attackWins: 0, donations: 0 })];
+  const members = [mem('#NEW', { attackWins: 0, donations: 0 }), mem('#OLDER', { attackWins: 0, donations: 0 }), ...crowd];
   const r = checkInList({ members, wars: [], roster: roster({ '#NEW': '2026-12-10T00:00:00Z', '#OLDER': '2026-12-01T00:00:00Z' }), now: NOW });
   assert.deepEqual(r.list.map((x) => x.tag), ['#OLDER']);
 });
@@ -69,7 +71,7 @@ test('no activity for 7+ days is a sign, and shows as last active', async () => 
     '#S': { watchingSince: '2026-12-01T00:00:00Z', lastActive: '2026-12-10T00:00:00Z' }, // 10 days idle
     '#F': { watchingSince: '2026-12-01T00:00:00Z', lastActive: '2026-12-19T12:00:00Z' }, // active yesterday-ish
   } };
-  const members = [mem('#S', { attackWins: 0 }), mem('#F', { attackWins: 0 })];
+  const members = [mem('#S', { attackWins: 0 }), mem('#F', { attackWins: 0 }), ...crowd];
   const r = checkInList({ members, wars: [], roster: roster(), activity, now: NOW });
   assert.deepEqual(r.list.map((x) => x.tag), ['#S']);
   assert.deepEqual(r.list[0].reasons, ['0 attacks', 'idle 10 days']);
@@ -80,17 +82,26 @@ test('no activity for 7+ days is a sign, and shows as last active', async () => 
 
 test('never seen active only counts after 7 days of watching', () => {
   const activity = { players: { '#N': { watchingSince: '2026-12-17T00:00:00Z', lastActive: null } } };
-  const r = checkInList({ members: [mem('#N', { attackWins: 0 })], wars: [], roster: roster(), activity, now: NOW });
+  const r = checkInList({ members: [mem('#N', { attackWins: 0 }), ...crowd], wars: [], roster: roster(), activity, now: NOW });
   assert.equal(r.list.length, 0); // only 3 days of watching
 });
 
 test('a war attack in the last 7 days means active, even with 0 attack wins and 0 donations', () => {
   const live = { ...war('3', [['#WAR', 2], ['#NONE', 0]]), state: 'inWar', startTime: '2026-12-19T00:00:00Z' };
   const old = { ...war('1', [['#OLDWAR', 2]]), startTime: '2026-12-05T00:00:00Z' };
-  const members = ['#WAR', '#NONE', '#OLDWAR'].map((t) => mem(t, { attackWins: 0, donations: 0 }));
+  const members = [...['#WAR', '#NONE', '#OLDWAR'].map((t) => mem(t, { attackWins: 0, donations: 0 })), ...crowd];
   const r = checkInList({ members, wars: [live, old], roster: roster(), now: NOW });
   assert.deepEqual(r.list.map((x) => x.tag).sort(), ['#NONE', '#OLDWAR']);
   assert.equal(attackedInWar([live], '#WAR', NOW), true);
   assert.equal(attackedInWar([live], '#NONE', NOW), false);
   assert.equal(attackedInWar([old], '#OLDWAR', NOW), false);
+});
+
+test('0 attacks is ignored when most of the clan shows 0 (the numbers cannot be trusted)', () => {
+  const members = [mem('#A', { attackWins: 0, donations: 0 }), mem('#B', { attackWins: 0 }), mem('#C', { attackWins: 0 }), mem('#D')];
+  const r = checkInList({ members, wars: [], roster: roster(), now: NOW });
+  assert.equal(r.list.length, 0); // #A has only the 0 donations sign left
+  const wars = [war('2', [['#A', 0]]), war('1', [['#A', 0]])];
+  const r2 = checkInList({ members, wars, roster: roster(), now: NOW });
+  assert.deepEqual(r2.list.map((x) => x.reasons), [['0 donations', 'missed 2 wars']]);
 });

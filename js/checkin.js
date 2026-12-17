@@ -8,7 +8,8 @@
 //  - they have not used a war attack in a war that started in the last INACTIVE_DAYS days (that is clearly
 //    playing, whatever the season numbers say),
 //  - and they show at least MIN_SIGNS of these signs:
-//      no-attacks   0 multiplayer attacks this season
+//      no-attacks   0 multiplayer attacks this season (ignored while most of the clan shows 0: the numbers
+//                   can't be trusted then, same rule as the lineup's activityUsable)
 //      no-donations 0 troops donated this season
 //      missed-wars  used none of their attacks in their last MISSED_WARS+ finished wars in a row
 //      not-seen     no activity seen for INACTIVE_DAYS+ days (see "last active" in scripts/fetch.mjs: donations,
@@ -16,8 +17,9 @@
 // Unknown values (not fetched yet) never count against anyone.
 // There is no "last online" in the API, so attacks and donations stand in for it.
 
-import { isEnded } from './stats.js?v=bc3d947f';
-import { joinInfo, fmtDay } from './players.js?v=bc3d947f';
+import { isEnded } from './stats.js?v=5eecf177';
+import { activityUsable } from './lineup.js?v=5eecf177';
+import { joinInfo, fmtDay } from './players.js?v=5eecf177';
 
 export const MIN_DAYS_IN_CLAN = 14;
 export const MIN_SEASON_DAYS = 7;
@@ -95,6 +97,7 @@ export function checkInList({ members, wars, roster, activity = null, now = new 
   const seasonDay = Math.floor((now - start) / DAY) + 1;
   const tooEarly = seasonDay <= MIN_SEASON_DAYS;
   const noData = !members.some((m) => typeof m.attackWins === 'number');
+  const attacksUsable = activityUsable(members);
   const ended = wars.filter(isEnded).sort((a, b) => b.id.localeCompare(a.id));
   const list = [];
 
@@ -106,7 +109,7 @@ export function checkInList({ members, wars, roster, activity = null, now = new 
 
     const signs = [];
     const reasons = [];
-    if (!tooEarly && m.attackWins === 0) { signs.push('no-attacks'); reasons.push('0 attacks'); }
+    if (!tooEarly && attacksUsable && m.attackWins === 0) { signs.push('no-attacks'); reasons.push('0 attacks'); }
     if (!tooEarly && m.donations === 0) { signs.push('no-donations'); reasons.push('0 donations'); }
     const missed = missedWarStreak(ended, m.tag);
     if (missed >= MISSED_WARS) { signs.push('missed-wars'); reasons.push(`missed ${plural(missed, 'war')}`); }
