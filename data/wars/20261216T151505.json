@@ -36,7 +36,7 @@
             "duration": 180
           }
         ],
-        "opponentAttacks": 2
+        "opponentAttacks": 3
       },
       {
         "tag": "#YY9U2P90P",
@@ -312,7 +312,7 @@
             "duration": 142
           }
         ],
-        "opponentAttacks": 1
+        "opponentAttacks": 2
       },
       {
         "tag": "#G0VJQJ2VQ",
@@ -404,7 +404,7 @@
             "duration": 179
           }
         ],
-        "opponentAttacks": 1
+        "opponentAttacks": 2
       },
       {
         "tag": "#YVRRVVU9J",
@@ -547,7 +547,7 @@
     "badge": "https://api-assets.clashofclans.com/badges/200/5Avr9Bja7u_8PL-9CaVGovasIIq-EO6lWMgon2Olb9Y.png",
     "stars": 75,
     "destructionPercentage": 100,
-    "attacks": 35,
+    "attacks": 38,
     "members": [
       {
         "tag": "#V2YY9Q0U",
