@@ -1,10 +1,10 @@
-import { CONFIG } from './config.js?v=e5dcf177';
-import { hashPassphrase } from './hash.js?v=e5dcf177';
-import { isClanMember, normalizeTag } from './gate.js?v=e5dcf177';
-import { statsFromWars, sortStats, starsText, isEnded, warResult, warRecord, playerForm, newStarsByOrder } from './stats.js?v=e5dcf177';
-import { buildLineup, ROTATE_AFTER, SIZES, isOptedOut, heroRatio } from './lineup.js?v=e5dcf177';
-import { checkInList, lastActive, lastActiveText } from './checkin.js?v=e5dcf177';
-import { joinInfo, membershipText, playerWars } from './players.js?v=e5dcf177';
+import { CONFIG } from './config.js?v=64e26894';
+import { hashPassphrase } from './hash.js?v=64e26894';
+import { isClanMember, normalizeTag } from './gate.js?v=64e26894';
+import { statsFromWars, sortStats, starsText, isEnded, warResult, warRecord, playerForm, newStarsByOrder } from './stats.js?v=64e26894';
+import { buildLineup, ROTATE_AFTER, SIZES, isOptedOut, heroRatio } from './lineup.js?v=64e26894';
+import { checkInList, lastActive, lastActiveText } from './checkin.js?v=64e26894';
+import { joinInfo, membershipText, playerWars } from './players.js?v=64e26894';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -587,7 +587,7 @@ function setupTabs() {
   showTab(location.hash.slice(1));
 }
 
-// ---------- Check in with (leaders only) ----------
+// ---------- Inactive members (leaders only) ----------
 function setupCheckIn(wars, members, roster, activity) {
   const me = members.find((m) => m.tag === localStorage.getItem(STORE_KEY));
   const isLeader = !!me && (EDIT_ROLES.has(me.role) || (CONFIG.extraEditors ?? []).includes(me.tag));
@@ -596,7 +596,7 @@ function setupCheckIn(wars, members, roster, activity) {
 
   const { list, seasonDay, tooEarly, noData } = checkInList({ members, wars, roster, activity });
   const season = noData ? 'Season data loading' : tooEarly ? `Season day ${seasonDay} (too early)` : `Season day ${seasonDay}`;
-  $('checkin-note').textContent = `${season} · ${list.length ? `${list.length} to check` : 'nobody to check'}`;
+  $('checkin-note').textContent = `${season} · ${list.length ? `${list.length} inactive` : 'none inactive'}`;
 
   $('checkin-wrap').hidden = !list.length;
   $('checkin-table').replaceChildren(
