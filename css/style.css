@@ -80,7 +80,8 @@ a.who:hover .pname, a.who:focus-visible .pname { text-decoration: underline; tex
 .hero b { color: var(--muted); font-weight: 700; margin-right: .1rem; }
 .hero.maxed { color: var(--gold); }
 #lineup-rotate { flex: none; }
-label.check:has(#lineup-rotate) { margin: 0 0 .85rem; font-size: .85rem; }
+label.check:has(#lineup-rotate) { font-size: .85rem; }
+.lineup-opts { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem 1rem; margin: 0 0 .85rem; font-size: .85rem; }
 #lineup-rotate { margin-left: 0; }
 #lineup-note { font-size: .85rem; margin: .5rem 0 .35rem; }
 #players-note, #checkin-note { font-size: .85rem; }

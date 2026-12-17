@@ -1,10 +1,10 @@
-import { CONFIG } from './config.js?v=7d1f8d87';
-import { hashPassphrase } from './hash.js?v=7d1f8d87';
-import { isClanMember, normalizeTag } from './gate.js?v=7d1f8d87';
-import { roundPct, statsFromWars, sortStats, starsText, isEnded, warResult, warRecord, playerForm, newStarsByOrder } from './stats.js?v=7d1f8d87';
-import { buildLineup, ROTATE_AFTER, SIZES, heroRatio } from './lineup.js?v=7d1f8d87';
-import { checkInList, lastActive, lastActiveText } from './checkin.js?v=7d1f8d87';
-import { joinInfo, membershipText, playerWars } from './players.js?v=7d1f8d87';
+import { CONFIG } from './config.js?v=fee59169';
+import { hashPassphrase } from './hash.js?v=fee59169';
+import { isClanMember, normalizeTag } from './gate.js?v=fee59169';
+import { roundPct, statsFromWars, sortStats, starsText, isEnded, warResult, warRecord, playerForm, newStarsByOrder } from './stats.js?v=fee59169';
+import { buildLineup, ROTATE_AFTER, SIZES, heroRatio } from './lineup.js?v=fee59169';
+import { checkInList, lastActive, lastActiveText } from './checkin.js?v=fee59169';
+import { joinInfo, membershipText, playerWars } from './players.js?v=fee59169';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
