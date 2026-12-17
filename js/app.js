@@ -1,10 +1,10 @@
-import { CONFIG } from './config.js?v=906c9d41';
-import { hashPassphrase } from './hash.js?v=906c9d41';
-import { isClanMember, normalizeTag } from './gate.js?v=906c9d41';
-import { statsFromWars, sortStats, starsText, isEnded, warResult, warRecord, playerForm, newStarsByOrder } from './stats.js?v=906c9d41';
-import { buildLineup, ROTATE_AFTER, SIZES, heroRatio } from './lineup.js?v=906c9d41';
-import { checkInList, lastActive, lastActiveText } from './checkin.js?v=906c9d41';
-import { joinInfo, membershipText, playerWars } from './players.js?v=906c9d41';
+import { CONFIG } from './config.js?v=92ad4305';
+import { hashPassphrase } from './hash.js?v=92ad4305';
+import { isClanMember, normalizeTag } from './gate.js?v=92ad4305';
+import { statsFromWars, sortStats, starsText, isEnded, warResult, warRecord, playerForm, newStarsByOrder } from './stats.js?v=92ad4305';
+import { buildLineup, ROTATE_AFTER, SIZES, heroRatio } from './lineup.js?v=92ad4305';
+import { checkInList, lastActive, lastActiveText } from './checkin.js?v=92ad4305';
+import { joinInfo, membershipText, playerWars } from './players.js?v=92ad4305';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -153,7 +153,27 @@ function preloadThIcons(members, wars) {
   for (const w of wars) for (const m of w.clan?.members ?? []) levels.add(m.townhallLevel);
   for (const n of levels) if (Number(n)) new Image().src = `assets/th/th${Number(n)}.webp`;
 }
-const playerHref = (tag) => `#player/${String(tag).replace(/^#/, '')}`;
+// Profile addresses use a short id, not the player tag, so a copied link or the address bar never shows the tag.
+function tagId(tag) { // cyrb53 string hash, as base 36
+  let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+  for (const ch of String(tag).toUpperCase()) {
+    const c = ch.charCodeAt(0);
+    h1 = Math.imul(h1 ^ c, 2654435761);
+    h2 = Math.imul(h2 ^ c, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
+}
+/** The tag for an address id. Also accepts an old link that has the tag itself. */
+function tagFromId(id) {
+  const wanted = id.toLowerCase();
+  const tags = new Set(playerView.members.map((m) => m.tag));
+  for (const w of playerView.wars) for (const m of w.clan?.members ?? []) tags.add(m.tag);
+  for (const t of tags) if (tagId(t) === wanted) return t;
+  return `#${id.toUpperCase()}`;
+}
+const playerHref = (tag) => `#player/${tagId(tag)}`;
 // Player profiles are for signed-in visitors only (when the page is open to read)
 const canSeeProfiles = () => CONFIG.gate !== 'tag' || !!localStorage.getItem(STORE_KEY);
 const nameCell = (name, level, tag) => h('td', { class: 'sticky-col' }, canSeeProfiles()
@@ -335,7 +355,7 @@ function renderPlayer(tag) {
   const back = h('a', { class: 'back', href: `#${playerView.lastTab}` }, '← Back');
 
   if (!name) {
-    panel.replaceChildren(back, h('h2', {}, 'Player not found'), h('p', { class: 'muted' }, `No member or saved war has the tag ${tag}.`));
+    panel.replaceChildren(back, h('h2', {}, 'Player not found'), h('p', { class: 'muted' }, 'No member or saved war matches this link.'));
     return;
   }
 
@@ -385,7 +405,7 @@ function renderPlayer(tag) {
 
   panel.replaceChildren(
     back,
-    h('div', { class: 'player-head' }, thIcon(th), h('div', {}, h('h2', {}, name), h('p', { class: 'muted tag' }, tag))),
+    h('div', { class: 'player-head' }, thIcon(th), h('h2', {}, name)),
     h('p', { class: 'chips' }, chips),
     h('div', { class: 'summary' }, cards),
     heroes,
@@ -586,7 +606,7 @@ function setupLineup(wars, members, roster) {
 const TABS = ['current', 'past', 'lineup', 'stats'];
 
 function showTab(name) {
-  const playerTag = name.startsWith('player/') ? `#${decodeURIComponent(name.slice(7)).toUpperCase()}` : null;
+  const playerTag = name.startsWith('player/') ? tagFromId(decodeURIComponent(name.slice(7))) : null;
   $('panel-player').hidden = !playerTag;
   if (playerTag) {
     for (const t of TABS) {
