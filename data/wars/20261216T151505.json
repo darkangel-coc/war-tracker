@@ -13,7 +13,7 @@
     "badge": "https://api-assets.clashofclans.com/badges/200/9gu7ZfUljm0fX4EftXljEz2w3cvSqH68XTvkKSjjtqk.png",
     "stars": 73,
     "destructionPercentage": 98.88,
-    "attacks": 32,
+    "attacks": 34,
     "members": [
       {
         "tag": "#2UYY8JYPP",
@@ -113,7 +113,7 @@
             "duration": 140
           }
         ],
-        "opponentAttacks": 2
+        "opponentAttacks": 3
       },
       {
         "tag": "#2JP2QRLUY",
@@ -405,7 +405,22 @@
         "name": "LISTER#26",
         "townhallLevel": 16,
         "mapPosition": 12,
-        "attacks": [],
+        "attacks": [
+          {
+            "defenderTag": "#GLVLLJ0P",
+            "stars": 1,
+            "destructionPercentage": 89,
+            "order": 64,
+            "duration": 133
+          },
+          {
+            "defenderTag": "#QRUC9QUJ8",
+            "stars": 2,
+            "destructionPercentage": 63,
+            "order": 65,
+            "duration": 103
+          }
+        ],
         "opponentAttacks": 1
       },
       {
@@ -464,7 +479,7 @@
     "badge": "https://api-assets.clashofclans.com/badges/200/5Avr9Bja7u_8PL-9CaVGovasIIq-EO6lWMgon2Olb9Y.png",
     "stars": 73,
     "destructionPercentage": 98.24,
-    "attacks": 30,
+    "attacks": 31,
     "members": [
       {
         "tag": "#V2YY9Q0U",
