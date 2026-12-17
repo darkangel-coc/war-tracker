@@ -4,7 +4,7 @@
 //  0. Players marked out on the shared list are left out. The in-game war switch is NOT used to leave anyone
 //     out (players often leave it off or forget it); a switched-off player is ranked as usual with "war off".
 //  0b. Players marked "In" (`pinned`) are picked first and listed first, whatever their record, and are never
-//     rested by rotation. If more are marked than the war size, the strongest of them fill it. They count as ready.
+//     rested by rotation. Marks only count if set after the latest war started (see livePins). If more are marked than the war size, the strongest of them fill it. They count as ready.
 //  1. Players with 2+ of the recent wars (last WINDOW finished wars) are grouped by attack reliability:
 //       tier 0  reliable  used >= 80% of attacks
 //       tier 1  fine      50%-80%
@@ -31,8 +31,8 @@
 //  4. The picked players are listed strongest first, which is the suggested map order.
 //  5. Everyone else is "next in line", in the same order.
 
-import { statsFromWars, isEnded, newStarsByOrder, roundPct } from './stats.js?v=fee59169';
-import { joinInfo, fmtDay } from './players.js?v=fee59169';
+import { statsFromWars, isEnded, newStarsByOrder, roundPct } from './stats.js?v=19b921fa';
+import { joinInfo, fmtDay } from './players.js?v=19b921fa';
 
 export const WINDOW = 8;
 export const RELIABLE_AT = 0.8;
@@ -54,6 +54,18 @@ export function hitWeight(diff) {
   if (diff === 0) return 1;
   if (diff === -1) return 0.75;
   return 0.5;
+}
+
+/**
+ * "In" marks belong to one war: they are for the roster you are building before a war starts. Once a new war
+ * starts (its preparation begins, the roster is locked in the game) they have done their job, so only marks set
+ * after the latest war started still count. `marks` is the Worker's in list ({ tag, at, ... }); returns the ones
+ * that still count.
+ */
+export function livePins(marks, wars) {
+  const starts = wars.map((w) => Date.parse(w.preparationStartTime ?? w.startTime)).filter(Number.isFinite);
+  const lastStart = starts.length ? Math.max(...starts) : -Infinity;
+  return (marks ?? []).filter((m) => !m.at || Date.parse(m.at) > lastStart);
 }
 
 export const isOptedOut = (m) => m.warPreference === 'out';

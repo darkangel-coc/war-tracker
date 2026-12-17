@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildLineup, classify, heroRatio, isOptedOut, activityUsable, hitStats, hitWeight, playStreak } from '../js/lineup.js';
+import { livePins, buildLineup, classify, heroRatio, isOptedOut, activityUsable, hitStats, hitWeight, playStreak } from '../js/lineup.js';
 
 const atk = (stars = 2) => ({ defenderTag: '#X', stars, destructionPercentage: 70, order: 1 });
 // attacks: how many of 2 attacks the player used in this war; null = not in the roster
@@ -265,4 +265,15 @@ test('more set in than spots: the strongest of them fill the war, the rest wait'
   const r = buildLineup({ members, wars: [], teamSize: 2, pinned: new Set(['#A', '#B', '#C']) });
   assert.deepEqual(r.lineup.map((p) => p.name), ['C', 'B']);
   assert.match(r.bench[0].reason, /^Set in, no room/);
+});
+
+test('In marks only count if set after the latest war started', () => {
+  const wars = [
+    { id: '2', state: 'inWar', preparationStartTime: '2026-12-17T15:00:00Z', startTime: '2026-12-18T15:00:00Z', clan: { members: [] } },
+    { id: '1', state: 'warEnded', preparationStartTime: '2026-12-14T15:00:00Z', startTime: '2026-12-15T15:00:00Z', clan: { members: [] } },
+  ];
+  const marks = [{ tag: '#OLD', at: '2026-12-17T14:00:00Z' }, { tag: '#NEW', at: '2026-12-17T16:00:00Z' }];
+  assert.deepEqual(livePins(marks, wars).map((m) => m.tag), ['#NEW']); // #OLD was set before war 2 started
+  assert.deepEqual(livePins(marks, []).map((m) => m.tag), ['#OLD', '#NEW']); // no war saved yet: all count
+  assert.deepEqual(livePins(undefined, wars), []); // an older Worker has no in list
 });

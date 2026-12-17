@@ -66,7 +66,7 @@ someone ticks the player back in. Players who leave the clan drop off the list b
 
 Leaders can also tick **In** for players they picked in the game. Those players go to the top of the suggested
 lineup and are never rested; the site fills the other spots as usual. A player is either In or Out. In marks are
-shared the same way but expire after 3 days (`IN_TTL_DAYS` in the Worker), so last war's picks don't carry over.
+shared the same way, and belong to one war: the page ignores any mark set before the latest war started (`livePins` in `js/lineup.js`), because once a war starts its roster is locked in the game. Marks set after that are for the next war. The Worker also drops them after 3 days (`IN_TTL_DAYS`).
 **Clear set in** removes them all. The Worker must be redeployed (`npx wrangler deploy` in `worker/`) for In marks
 to save; until then the In box shows an error and everything else works.
 

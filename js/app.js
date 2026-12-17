@@ -1,10 +1,10 @@
-import { CONFIG } from './config.js?v=fee59169';
-import { hashPassphrase } from './hash.js?v=fee59169';
-import { isClanMember, normalizeTag } from './gate.js?v=fee59169';
-import { roundPct, statsFromWars, sortStats, starsText, isEnded, warResult, warRecord, playerForm, newStarsByOrder } from './stats.js?v=fee59169';
-import { buildLineup, ROTATE_AFTER, SIZES, heroRatio } from './lineup.js?v=fee59169';
-import { checkInList, lastActive, lastActiveText } from './checkin.js?v=fee59169';
-import { joinInfo, membershipText, playerWars } from './players.js?v=fee59169';
+import { CONFIG } from './config.js?v=19b921fa';
+import { hashPassphrase } from './hash.js?v=19b921fa';
+import { isClanMember, normalizeTag } from './gate.js?v=19b921fa';
+import { roundPct, statsFromWars, sortStats, starsText, isEnded, warResult, warRecord, playerForm, newStarsByOrder } from './stats.js?v=19b921fa';
+import { buildLineup, livePins, ROTATE_AFTER, SIZES, heroRatio } from './lineup.js?v=19b921fa';
+import { checkInList, lastActive, lastActiveText } from './checkin.js?v=19b921fa';
+import { joinInfo, membershipText, playerWars } from './players.js?v=19b921fa';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -416,7 +416,7 @@ async function availabilityApi(path, body) {
 // The Worker answers { out: [...], in: [...] } (an older Worker has no `in`)
 function applyMarks(data) {
   lineupView.out = new Map((data?.out ?? []).map((o) => [o.tag, o]));
-  lineupView.pinned = new Map((data?.in ?? []).map((o) => [o.tag, o]));
+  lineupView.pinned = new Map(livePins(data?.in, lineupView.wars).map((o) => [o.tag, o])); // marks from before the last war ended are old
 }
 
 // A failed fetch (no connection) is a TypeError; anything else is the server answering with a problem
