@@ -1,11 +1,11 @@
-import { CONFIG } from './config.js?v=0b4c05d8';
-import { hashPassphrase } from './hash.js?v=0b4c05d8';
-import { isClanMember, normalizeTag } from './gate.js?v=0b4c05d8';
-import { roundPct, statsFromWars, sortStats, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder } from './stats.js?v=0b4c05d8';
-import { cwlProgress } from './cwl.js?v=0b4c05d8';
-import { buildLineup, livePins, ROTATE_AFTER, SIZES, heroRatio } from './lineup.js?v=0b4c05d8';
-import { checkInList, lastActive, lastActiveText } from './checkin.js?v=0b4c05d8';
-import { joinInfo, membershipText, playerWars } from './players.js?v=0b4c05d8';
+import { CONFIG } from './config.js?v=ae51a3d8';
+import { hashPassphrase } from './hash.js?v=ae51a3d8';
+import { isClanMember, normalizeTag } from './gate.js?v=ae51a3d8';
+import { roundPct, statsFromWars, sortStats, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder } from './stats.js?v=ae51a3d8';
+import { cwlProgress, planRound } from './cwl.js?v=ae51a3d8';
+import { buildLineup, livePins, ROTATE_AFTER, SIZES, heroRatio } from './lineup.js?v=ae51a3d8';
+import { checkInList, lastActive, lastActiveText } from './checkin.js?v=ae51a3d8';
+import { joinInfo, membershipText, playerWars } from './players.js?v=ae51a3d8';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -680,6 +680,35 @@ async function changeCwl(path, body) {
 
 function renderCwl() {
   const members = [...playerView.members].sort((a, b) => (b.townHallLevel ?? 0) - (a.townHallLevel ?? 0) || a.name.localeCompare(b.name));
+
+  // Round plan: from the in-game roster once the league exists, else from the sign-ups
+  const signedUp = members.filter((m) => cwlView.signed.has(m.tag)).map((m) => ({ tag: m.tag, name: m.name, townHallLevel: m.townHallLevel }));
+  const plan = planRound(cwlView.season, signedUp, { fullStars: CONFIG.cwlFullStars });
+  $('cwl-plan').hidden = !plan;
+  if (plan) {
+    $('cwl-plan-title').textContent = `Round ${plan.round} plan`;
+    $('cwl-plan-note').textContent = [
+      plan.source === 'roster' ? 'From the league roster' : 'From the sign-ups',
+      `${plan.lineup.length} play${plan.bench.length ? `, ${plan.bench.length} rest` : ''}`,
+      plan.outOfReach ? `${plan.outOfReach} can't reach ${CONFIG.cwlFullStars} stars any more` : '',
+    ].filter(Boolean).join(' · ');
+    const planTable = (rows, withNumber) => [
+      h('thead', {}, h('tr', {},
+        withNumber ? h('th', { class: 'num' }, '#') : null,
+        h('th', { class: 'sticky-col' }, 'Player'),
+        h('th', { class: 'num hide-sm' }, 'TH'),
+        h('th', { class: 'why-col' }, 'Why'))),
+      h('tbody', {}, rows.map((p, i) => h('tr', {},
+        withNumber ? h('td', { class: 'num dim' }, i + 1) : null,
+        nameCell(p.name, p.townHallLevel, p.tag),
+        h('td', { class: 'num hide-sm' }, `TH${p.townHallLevel}`),
+        h('td', { class: 'why' }, p.reason)))),
+    ];
+    $('cwl-plan-table').replaceChildren(...planTable(plan.lineup, true));
+    $('cwl-bench-title').hidden = !plan.bench.length;
+    $('cwl-bench-table').parentElement.hidden = !plan.bench.length;
+    $('cwl-bench-table').replaceChildren(...planTable(plan.bench, false));
+  }
 
   // Season progress
   const progress = cwlView.season ? cwlProgress(cwlView.season, CONFIG.cwlFullStars) : null;

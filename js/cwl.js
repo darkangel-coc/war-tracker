@@ -37,3 +37,73 @@ export function cwlProgress(season, fullStars = 8) {
     finished: roundsDone >= CWL_ROUNDS || season?.state === 'ended',
   };
 }
+
+export const CWL_ROUND_SIZE = 15;
+const MAX_STARS = 3; // one attack per round, three stars at most
+
+/**
+ * Who to field in the next round so as many players as possible can reach `fullStars` over the season.
+ * Pool: the roster registered in the game once the league group exists, else the `signedUp` list
+ * ([{ tag, name, townHallLevel }]). Advice only: the lineup is set in the game.
+ *
+ * Order of picks (every pick needs a spot of `size`):
+ *   0 must play    needs a hit in every remaining round to still get there
+ *   1 needs stars  can still get there; those needing the most rounds first, then who has played least, then town hall
+ *   2 done         already has the stars, fills spare spots
+ *   3 out of reach cannot get there any more, last
+ * A player in a running round who has not attacked yet counts as getting 3 stars from it. Someone who missed an
+ * attack in an ended round goes after the others in their group.
+ * Returns { round, roundsRemaining, size, lineup, bench, source, outOfReach } or null when there is nothing to plan.
+ */
+export function planRound(season, signedUp = [], { fullStars = 8, size = CWL_ROUND_SIZE } = {}) {
+  const progress = cwlProgress(season, fullStars);
+  const current = progress.current;
+  let round;
+  if (!season) round = 1;
+  else if (progress.finished) return null;
+  else if (current?.state === 'preparation') round = current.round; // lineup can still change on preparation day
+  else if (current) round = current.round + 1;
+  else round = progress.roundsDone + 1;
+  if (round > progress.roundsTotal) return null;
+  const roundsRemaining = progress.roundsTotal - round + 1;
+
+  const registered = new Set((season?.roster ?? []).map((m) => m.tag));
+  const byTag = new Map(progress.rows.map((r) => [r.tag, r]));
+  const source = registered.size ? 'roster' : 'signup';
+  const pool = registered.size
+    ? [...registered].map((tag) => byTag.get(tag))
+    : signedUp.map((m) => byTag.get(m.tag) ?? { tag: m.tag, name: m.name, townHallLevel: m.townHallLevel, rounds: 0, attacks: 0, stars: 0, due: false });
+  if (!pool.length) return null;
+
+  const rows = pool.map((p) => {
+    const need = Math.max(0, fullStars - p.stars - (p.due ? MAX_STARS : 0));
+    const roundsNeeded = Math.ceil(need / MAX_STARS);
+    const missed = p.attacks < p.rounds - (p.due ? 1 : 0); // was in a lineup of an ended round and did not attack
+    const tier = need === 0 ? 2 : roundsNeeded > roundsRemaining ? 3 : roundsNeeded === roundsRemaining ? 0 : 1;
+    return { ...p, need, roundsNeeded, missed, tier, reason: reasonFor({ ...p, need, roundsNeeded, missed, tier }, fullStars, roundsRemaining) };
+  }).sort((a, b) => a.tier - b.tier || a.missed - b.missed
+    || (a.tier === 1 || a.tier === 0 ? b.roundsNeeded - a.roundsNeeded || a.rounds - b.rounds : 0)
+    || (b.townHallLevel ?? 0) - (a.townHallLevel ?? 0) || a.name.localeCompare(b.name));
+
+  const take = Math.min(size, rows.length);
+  const byStrength = (a, b) => (b.townHallLevel ?? 0) - (a.townHallLevel ?? 0) || a.name.localeCompare(b.name);
+  return {
+    round, roundsRemaining, size: take, source,
+    lineup: rows.slice(0, take).sort(byStrength), // listed by town hall, like a map order
+    bench: rows.slice(take),
+    outOfReach: rows.filter((r) => r.tier === 3).length,
+  };
+}
+
+function reasonFor(p, fullStars, roundsRemaining) {
+  const parts = [];
+  if (p.tier === 2) parts.push(`${p.stars}★, has ${fullStars}`);
+  else if (p.tier === 3) parts.push(`${p.stars}★, can't reach ${fullStars}`);
+  else {
+    parts.push(`${p.stars}/${fullStars}★`);
+    parts.push(p.rounds ? `${p.rounds} round${p.rounds === 1 ? '' : 's'} played` : 'not played yet');
+    if (p.tier === 0) parts.push(`must play${roundsRemaining > 1 ? ' every round' : ''}`);
+  }
+  if (p.missed) parts.push('missed an attack');
+  return parts.join(' · ');
+}

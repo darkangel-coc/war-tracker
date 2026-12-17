@@ -31,8 +31,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Lilita+One&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/theme.css?v=0b4c05d8">
-  <link rel="stylesheet" href="css/style.css?v=0b4c05d8">
+  <link rel="stylesheet" href="css/theme.css?v=ae51a3d8">
+  <link rel="stylesheet" href="css/style.css?v=ae51a3d8">
 </head>
 <body>
   <div id="gate" hidden>
@@ -132,6 +132,25 @@
         <div class="section-head">
           <h2>Clan War League</h2>
         </div>
+        <div id="cwl-plan" hidden>
+          <div class="section-head">
+            <h3 id="cwl-plan-title">Round plan</h3>
+          </div>
+          <p class="muted" id="cwl-plan-note"></p>
+          <div class="table-wrap"><table id="cwl-plan-table"></table></div>
+          <h4 id="cwl-bench-title">Resting this round</h4>
+          <div class="table-wrap"><table id="cwl-bench-table"></table></div>
+          <details class="how">
+            <summary>How it picks</summary>
+            <ol>
+              <li>From the league roster once the game has it, else from the sign-ups.</li>
+              <li>First: players who need a hit in every remaining round to still reach the star target. Then those still short, needing the most rounds first, then who has played least, then town hall.</li>
+              <li>Players who already have the stars fill spare spots. Players who can't reach the target any more go last.</li>
+              <li>An attack still due in a running round counts as 3 stars. Someone who missed an attack goes after others in their group.</li>
+              <li>Advice only: the lineup is set in the game.</li>
+            </ol>
+          </details>
+        </div>
         <div id="cwl-season" hidden>
           <p class="muted" id="cwl-status"></p>
           <div class="table-wrap"><table id="cwl-progress"></table></div>
@@ -197,7 +216,7 @@
   </div>
 
   <noscript><p style="padding:1rem">This page needs JavaScript.</p></noscript>
-  <script type="module" src="js/app.js?v=0b4c05d8"></script>
+  <script type="module" src="js/app.js?v=ae51a3d8"></script>
   <!-- Cloudflare Web Analytics: anonymous visit counts, no cookies. The token is public by design. -->
   <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "67a08811f0ae4e17a23b162bc6018cb6"}'></script>
 </body>
