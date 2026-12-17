@@ -25,7 +25,7 @@ test('with no finished wars, ranking is strength only', () => {
   });
   assert.deepEqual(r.lineup.map((p) => p.name), ['High', 'Mid']);
   assert.deepEqual(r.bench.map((p) => p.name), ['Low']);
-  assert.match(r.lineup[0].reason, /^heroes 80%/);
+  assert.match(r.lineup[0].reason, /^Heroes 80%/);
 });
 
 test('reliability beats strength when there are more members than slots', () => {
@@ -99,7 +99,7 @@ test('activity is ignored right after a season reset (most of the clan at 0)', (
 test('unknown activity (profiles not refreshed yet) is not held against anyone', () => {
   const r = buildLineup({ members: [member('#A', 'A', 15), member('#B', 'B', 17)], wars: [], teamSize: 1 });
   assert.equal(r.lineup[0].name, 'B');
-  assert.match(r.lineup[0].reason, /^heroes 80%/);
+  assert.match(r.lineup[0].reason, /^Heroes 80%/);
 });
 
 test('new and returning members are labelled from the roster', () => {

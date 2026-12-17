@@ -31,8 +31,8 @@
 //  4. The picked players are listed strongest first, which is the suggested map order.
 //  5. Everyone else is "next in line", in the same order.
 
-import { statsFromWars, isEnded, newStarsByOrder, roundPct } from './stats.js?v=c1b7b7d9';
-import { joinInfo, fmtDay } from './players.js?v=c1b7b7d9';
+import { statsFromWars, isEnded, newStarsByOrder, roundPct } from './stats.js?v=e08ab7a2';
+import { joinInfo, fmtDay } from './players.js?v=e08ab7a2';
 
 export const WINDOW = 8;
 export const RELIABLE_AT = 0.8;
@@ -151,13 +151,19 @@ function historyText(p, windowWars) {
   return `Not in last ${plural(windowWars, 'war')}`;
 }
 
-/** Short parts joined by " · ": why they are in, or why they are next in line. */
+const capitalize = (text) => text.charAt(0).toUpperCase() + text.slice(1);
+
+/** Short parts joined by " · ": why they are in, or why they are next in line. Starts with a capital, like the other lines. */
 export function explain(p, windowWars, picked) {
+  return capitalize(explainParts(p, windowWars, picked));
+}
+
+function explainParts(p, windowWars, picked) {
   const strength = strengthText(p);
   const join = (...parts) => [...parts, p.warOff ? 'war off' : ''].filter(Boolean).join(' · ');
   if (p.pinned) return join(picked ? 'Set in' : 'Set in, no room', strength);
   if (p.rested) return join(`Resting: ${p.streak} wars in a row`, strength);
-  if (p.rotatedIn) return join('Rotated in', explain({ ...p, rotatedIn: false }, windowWars, true));
+  if (p.rotatedIn) return join('Rotated in', explainParts({ ...p, rotatedIn: false }, windowWars, true));
   if (LITTLE_HISTORY.has(p.status) || p.status === 'inactive') {
     const head = historyText(p, windowWars);
     if (p.status === 'inactive') return join(head, p.active === false ? 'inactive (0)' : 'inactive', strength);
