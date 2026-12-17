@@ -1,11 +1,11 @@
-import { CONFIG } from './config.js?v=8162fd6a';
-import { hashPassphrase } from './hash.js?v=8162fd6a';
-import { isClanMember, normalizeTag } from './gate.js?v=8162fd6a';
-import { roundPct, statsFromWars, sortStats, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder } from './stats.js?v=8162fd6a';
-import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=8162fd6a';
-import { buildLineup, livePins, ROTATE_AFTER, SIZES, heroRatio } from './lineup.js?v=8162fd6a';
-import { checkInList, lastActive, lastActiveText } from './checkin.js?v=8162fd6a';
-import { joinInfo, membershipText, playerWars } from './players.js?v=8162fd6a';
+import { CONFIG } from './config.js?v=cc2db344';
+import { hashPassphrase } from './hash.js?v=cc2db344';
+import { isClanMember, normalizeTag } from './gate.js?v=cc2db344';
+import { roundPct, statsFromWars, sortStats, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder } from './stats.js?v=cc2db344';
+import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=cc2db344';
+import { buildLineup, livePins, ROTATE_AFTER, SIZES, heroRatio } from './lineup.js?v=cc2db344';
+import { checkInList, lastActive, lastActiveText } from './checkin.js?v=cc2db344';
+import { joinInfo, membershipText, playerWars } from './players.js?v=cc2db344';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -660,7 +660,7 @@ function setupLineup(wars, members, roster, activity) {
 // Two parts. Sign-up: leaders tick who wants to be in the league roster (shared through the Worker, like the Out
 // list). Season: progress per player from the saved league data (data/cwl/), with the stars still needed.
 let cwlReady = false; // renderCwl needs the player list, so marks changes before setupCwl must not call it
-const cwlView = { performance: new Map(), latest: null, season: null, seasons: [], picked: null, signed: new Map(), error: '', offline: false, busy: false };
+const cwlView = { performance: new Map(), warStats: new Map(), latest: null, season: null, seasons: [], picked: null, signed: new Map(), error: '', offline: false, busy: false };
 
 const fmtSeason = (id) => new Date(`${id}-01T12:00:00`).toLocaleDateString([], { month: 'long', year: 'numeric' });
 
@@ -706,6 +706,16 @@ async function changeCwl(path, body) {
   }
   cwlView.busy = false;
   renderCwl();
+}
+
+// Regular war numbers for one player: attacks used out of available, average stars and destruction
+function warStatCells(st) {
+  if (!st?.used) return [h('td', { class: 'num dim' }, st?.available ? `0/${st.available}` : '—'), h('td', { class: 'num dim' }, '—'), h('td', { class: 'num dim hide-sm' }, '—')];
+  return [
+    h('td', { class: 'num' }, `${st.used}/${st.available}`),
+    h('td', { class: 'num' }, st.avgStars.toFixed(1)),
+    h('td', { class: 'num hide-sm' }, pct(st.avgDestruction, 1)),
+  ];
 }
 
 // One round's attack in the same form as the war table: stars and percent, or why there is none
@@ -816,6 +826,9 @@ function renderCwl() {
       h('th', { class: 'num' }, '#'),
       h('th', { class: 'sticky-col' }, 'Player'),
       h('th', { class: 'num' }, 'In'),
+      h('th', { class: 'num' }, 'Attacks'), // regular war stats, to help decide who to sign up
+      h('th', { class: 'num' }, 'Avg ★'),
+      h('th', { class: 'num hide-sm' }, 'Avg %'),
       h('th', { class: 'num hide-sm' }, 'TH'),
       h('th', { class: 'hide-sm' }, 'Marked by'))),
     h('tbody', {}, members.map((m) => h('tr', {},
@@ -826,6 +839,7 @@ function renderCwl() {
         disabled: !lineupView.canEdit || cwlView.busy,
         on: { change: (e) => changeCwl('/cwl', { target: m.tag, in: e.target.checked }) },
       })),
+      ...warStatCells(cwlView.warStats.get(m.tag)),
       h('td', { class: 'num hide-sm' }, `TH${m.townHallLevel}`),
       h('td', { class: 'dim hide-sm' }, markedBy(cwlView.signed.get(m.tag)))))));
 
@@ -1302,6 +1316,7 @@ async function main() {
     view.stats = statsFromWars(wars, rollup);
     // Regular-war performance (0..1) backs the CWL plan until a player has CWL attacks of their own
     cwlView.performance = new Map(view.stats.filter((r) => r.used).map((r) => [r.tag, 0.5 * (r.avgStars / 3) + 0.5 * (r.avgDestruction / 100)]));
+    cwlView.warStats = new Map(view.stats.map((r) => [r.tag, r])); // shown beside each player on the Sign-up tab
     renderCwl();
     view.endedCount = summaries.filter(isEnded).length;
     view.formWars = wars.filter(isEnded).sort((a, b) => a.id.localeCompare(b.id)).slice(-FORM_WARS);
