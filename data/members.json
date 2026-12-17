@@ -6,6 +6,10 @@
       "role": "coLeader",
       "townHallLevel": 19,
       "warStars": 2523,
+      "warPreference": "in",
+      "attackWins": 30,
+      "donations": 3849,
+      "donationsReceived": 1583,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -45,6 +49,10 @@
       "role": "admin",
       "townHallLevel": 19,
       "warStars": 1563,
+      "warPreference": "in",
+      "attackWins": 0,
+      "donations": 112,
+      "donationsReceived": 364,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -84,6 +92,10 @@
       "role": "admin",
       "townHallLevel": 18,
       "warStars": 5468,
+      "warPreference": "in",
+      "attackWins": 0,
+      "donations": 355,
+      "donationsReceived": 0,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -123,6 +135,10 @@
       "role": "coLeader",
       "townHallLevel": 17,
       "warStars": 2443,
+      "warPreference": "in",
+      "attackWins": 0,
+      "donations": 6566,
+      "donationsReceived": 4001,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -162,6 +178,10 @@
       "role": "member",
       "townHallLevel": 19,
       "warStars": 3394,
+      "warPreference": "in",
+      "attackWins": 0,
+      "donations": 322,
+      "donationsReceived": 0,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -201,6 +221,10 @@
       "role": "admin",
       "townHallLevel": 17,
       "warStars": 1706,
+      "warPreference": "in",
+      "attackWins": 0,
+      "donations": 4343,
+      "donationsReceived": 4930,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -240,6 +264,10 @@
       "role": "admin",
       "townHallLevel": 17,
       "warStars": 2271,
+      "warPreference": "in",
+      "attackWins": 0,
+      "donations": 47,
+      "donationsReceived": 0,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -278,7 +306,11 @@
       "name": "ChLoBeNa",
       "role": "admin",
       "townHallLevel": 18,
-      "warStars": 1037,
+      "warStars": 1042,
+      "warPreference": "in",
+      "attackWins": 0,
+      "donations": 2107,
+      "donationsReceived": 3145,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -317,7 +349,11 @@
       "name": "jhelbeth",
       "role": "admin",
       "townHallLevel": 16,
-      "warStars": 1728,
+      "warStars": 1734,
+      "warPreference": "in",
+      "attackWins": 0,
+      "donations": 3,
+      "donationsReceived": 0,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -357,6 +393,10 @@
       "role": "leader",
       "townHallLevel": 19,
       "warStars": 3857,
+      "warPreference": "in",
+      "attackWins": 0,
+      "donations": 447,
+      "donationsReceived": 118,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -439,6 +479,10 @@
       "role": "admin",
       "townHallLevel": 19,
       "warStars": 2389,
+      "warPreference": "in",
+      "attackWins": 0,
+      "donations": 857,
+      "donationsReceived": 526,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -478,6 +522,10 @@
       "role": "member",
       "townHallLevel": 18,
       "warStars": 2005,
+      "warPreference": "in",
+      "attackWins": 0,
+      "donations": 314,
+      "donationsReceived": 0,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -517,6 +565,10 @@
       "role": "admin",
       "townHallLevel": 16,
       "warStars": 1981,
+      "warPreference": "in",
+      "attackWins": 0,
+      "donations": 492,
+      "donationsReceived": 518,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -556,6 +608,10 @@
       "role": "admin",
       "townHallLevel": 18,
       "warStars": 597,
+      "warPreference": "out",
+      "attackWins": 0,
+      "donations": 470,
+      "donationsReceived": 0,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -595,6 +651,10 @@
       "role": "member",
       "townHallLevel": 15,
       "warStars": 930,
+      "warPreference": "in",
+      "attackWins": 0,
+      "donations": 522,
+      "donationsReceived": 1305,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -634,6 +694,10 @@
       "role": "member",
       "townHallLevel": 18,
       "warStars": 1966,
+      "warPreference": "in",
+      "attackWins": 0,
+      "donations": 640,
+      "donationsReceived": 514,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -673,6 +737,10 @@
       "role": "coLeader",
       "townHallLevel": 14,
       "warStars": 196,
+      "warPreference": "in",
+      "attackWins": 0,
+      "donations": 20,
+      "donationsReceived": 1655,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -707,6 +775,10 @@
       "role": "admin",
       "townHallLevel": 15,
       "warStars": 2627,
+      "warPreference": "out",
+      "attackWins": 0,
+      "donations": 90,
+      "donationsReceived": 0,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -720,7 +792,7 @@
         },
         {
           "name": "Grand Warden",
-          "level": 63,
+          "level": 64,
           "maxLevel": 90
         },
         {
@@ -746,6 +818,10 @@
       "role": "member",
       "townHallLevel": 15,
       "warStars": 2726,
+      "warPreference": "out",
+      "attackWins": 0,
+      "donations": 83,
+      "donationsReceived": 0,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -785,6 +861,10 @@
       "role": "admin",
       "townHallLevel": 15,
       "warStars": 2800,
+      "warPreference": "out",
+      "attackWins": 0,
+      "donations": 57,
+      "donationsReceived": 0,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -824,6 +904,10 @@
       "role": "member",
       "townHallLevel": 16,
       "warStars": 682,
+      "warPreference": "out",
+      "attackWins": 0,
+      "donations": 0,
+      "donationsReceived": 0,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -863,6 +947,10 @@
       "role": "member",
       "townHallLevel": 15,
       "warStars": 494,
+      "warPreference": "in",
+      "attackWins": 0,
+      "donations": 83,
+      "donationsReceived": 1200,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -901,7 +989,11 @@
       "name": "leafar",
       "role": "admin",
       "townHallLevel": 14,
-      "warStars": 4742,
+      "warStars": 4748,
+      "warPreference": "in",
+      "attackWins": 0,
+      "donations": 30,
+      "donationsReceived": 449,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -935,7 +1027,11 @@
       "name": "C9ll911",
       "role": "member",
       "townHallLevel": 14,
-      "warStars": 534,
+      "warStars": 538,
+      "warPreference": "in",
+      "attackWins": 0,
+      "donations": 364,
+      "donationsReceived": 81,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -970,6 +1066,10 @@
       "role": "member",
       "townHallLevel": 16,
       "warStars": 983,
+      "warPreference": "out",
+      "attackWins": 0,
+      "donations": 0,
+      "donationsReceived": 0,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -1009,6 +1109,10 @@
       "role": "admin",
       "townHallLevel": 15,
       "warStars": 378,
+      "warPreference": "in",
+      "attackWins": 0,
+      "donations": 8,
+      "donationsReceived": 0,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -1048,6 +1152,10 @@
       "role": "member",
       "townHallLevel": 14,
       "warStars": 353,
+      "warPreference": "in",
+      "attackWins": 0,
+      "donations": 195,
+      "donationsReceived": 78,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -1081,7 +1189,11 @@
       "name": "BozxMapagMahaL",
       "role": "admin",
       "townHallLevel": 13,
-      "warStars": 557,
+      "warStars": 558,
+      "warPreference": "in",
+      "attackWins": 0,
+      "donations": 0,
+      "donationsReceived": 154,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -1116,6 +1228,10 @@
       "role": "admin",
       "townHallLevel": 13,
       "warStars": 150,
+      "warPreference": "in",
+      "attackWins": 0,
+      "donations": 0,
+      "donationsReceived": 0,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -1144,7 +1260,11 @@
       "name": "Justine",
       "role": "member",
       "townHallLevel": 13,
-      "warStars": 283,
+      "warStars": 287,
+      "warPreference": "in",
+      "attackWins": 0,
+      "donations": 0,
+      "donationsReceived": 0,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -1179,6 +1299,10 @@
       "role": "member",
       "townHallLevel": 13,
       "warStars": 292,
+      "warPreference": "in",
+      "attackWins": 0,
+      "donations": 0,
+      "donationsReceived": 0,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -1213,6 +1337,10 @@
       "role": "member",
       "townHallLevel": 10,
       "warStars": 45,
+      "warPreference": "in",
+      "attackWins": 0,
+      "donations": 20,
+      "donationsReceived": 66,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -1237,6 +1365,10 @@
       "role": "member",
       "townHallLevel": 11,
       "warStars": 23,
+      "warPreference": "in",
+      "attackWins": 0,
+      "donations": 0,
+      "donationsReceived": 0,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -1266,6 +1398,10 @@
       "role": "admin",
       "townHallLevel": 18,
       "warStars": 895,
+      "warPreference": "in",
+      "attackWins": 0,
+      "donations": 11,
+      "donationsReceived": 757,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -1305,6 +1441,10 @@
       "role": "member",
       "townHallLevel": 15,
       "warStars": 803,
+      "warPreference": "in",
+      "attackWins": 0,
+      "donations": 0,
+      "donationsReceived": 0,
       "heroes": [
         {
           "name": "Barbarian King",
