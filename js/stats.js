@@ -77,10 +77,11 @@ export function sortStats(rows, key, dir = 'desc') {
     const x = a[key], y = b[key];
     const cmp = typeof x === 'string' ? x.localeCompare(y) : x - y;
     // Ties: on average stars, the better average destruction first; then higher town hall first (not when
-    // sorting by player or town hall itself); then by name
+    // sorting by player), then heroes (% of max level, not when sorting by player); then by name
     const dest = key === 'avgStars' ? (b.avgDestruction ?? 0) - (a.avgDestruction ?? 0) : 0;
     const th = key === 'name' || key === 'townhallLevel' ? 0 : (b.townhallLevel ?? 0) - (a.townhallLevel ?? 0);
-    return cmp * sign || dest || th || a.name.localeCompare(b.name);
+    const hero = key === 'name' ? 0 : (b.heroPct ?? 0) - (a.heroPct ?? 0);
+    return cmp * sign || dest || th || hero || a.name.localeCompare(b.name);
   });
 }
 

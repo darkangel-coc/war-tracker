@@ -94,6 +94,15 @@ test('percent with decimals keeps them and still never reads 100 early', () => {
   assert.equal(roundPct(100, 2), 100);
 });
 
+test('sortStats breaks town hall ties by hero level', () => {
+  const rows = [
+    { name: 'a', townhallLevel: 17, heroPct: 0.5 }, { name: 'b', townhallLevel: 17, heroPct: 0.9 },
+    { name: 'c', townhallLevel: 18, heroPct: 0.1 },
+  ];
+  assert.deepEqual(sortStats(rows, 'townhallLevel').map((r) => r.name), ['c', 'b', 'a']);
+  assert.deepEqual(sortStats(rows, 'townhallLevel', 'asc').map((r) => r.name), ['b', 'a', 'c']);
+});
+
 test('sortStats breaks ties by higher town hall, then name', () => {
   const rows = [
     { name: 'b', townhallLevel: 13, avgStars: 3 }, { name: 'a', townhallLevel: 13, avgStars: 3 },

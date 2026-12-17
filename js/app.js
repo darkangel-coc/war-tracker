@@ -1,11 +1,11 @@
-import { CONFIG } from './config.js?v=14777de1';
-import { hashPassphrase } from './hash.js?v=14777de1';
-import { isClanMember, normalizeTag } from './gate.js?v=14777de1';
-import { roundPct, statsFromWars, sortStats, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder } from './stats.js?v=14777de1';
-import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=14777de1';
-import { buildLineup, livePins, ROTATE_AFTER, SIZES, heroRatio } from './lineup.js?v=14777de1';
-import { checkInList, lastActive, lastActiveText } from './checkin.js?v=14777de1';
-import { joinInfo, membershipText, playerWars } from './players.js?v=14777de1';
+import { CONFIG } from './config.js?v=dc8f4343';
+import { hashPassphrase } from './hash.js?v=dc8f4343';
+import { isClanMember, normalizeTag } from './gate.js?v=dc8f4343';
+import { roundPct, statsFromWars, sortStats, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder } from './stats.js?v=dc8f4343';
+import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=dc8f4343';
+import { buildLineup, livePins, ROTATE_AFTER, SIZES, heroRatio } from './lineup.js?v=dc8f4343';
+import { checkInList, lastActive, lastActiveText } from './checkin.js?v=dc8f4343';
+import { joinInfo, membershipText, playerWars } from './players.js?v=dc8f4343';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -1344,7 +1344,8 @@ async function main() {
     setupSession(members);
     setupReminders(members);
 
-    view.stats = statsFromWars(wars, rollup);
+    const heroPcts = new Map(members.map((m) => [m.tag, heroRatio(m.heroes)]));
+    view.stats = statsFromWars(wars, rollup).map((r) => ({ ...r, heroPct: heroPcts.get(r.tag) ?? 0 })); // heroPct breaks town hall ties when sorting
     // Regular-war performance (0..1) backs the CWL plan until a player has CWL attacks of their own
     cwlView.performance = new Map(view.stats.filter((r) => r.used).map((r) => [r.tag, 0.5 * (r.avgStars / 3) + 0.5 * (r.avgDestruction / 100)]));
     cwlView.warStats = new Map(view.stats.map((r) => [r.tag, r])); // shown beside each player on the Sign-up tab
