@@ -1,10 +1,10 @@
-import { CONFIG } from './config.js?v=90eef006';
-import { hashPassphrase } from './hash.js?v=90eef006';
-import { isClanMember, normalizeTag } from './gate.js?v=90eef006';
-import { statsFromWars, sortStats, starsText, isEnded, warResult, warRecord, playerForm, newStarsByOrder } from './stats.js?v=90eef006';
-import { buildLineup, ROTATE_AFTER, SIZES, isOptedOut, heroRatio } from './lineup.js?v=90eef006';
-import { checkInList, lastActive, lastActiveText } from './checkin.js?v=90eef006';
-import { joinInfo, membershipText, playerWars } from './players.js?v=90eef006';
+import { CONFIG } from './config.js?v=e5dcf177';
+import { hashPassphrase } from './hash.js?v=e5dcf177';
+import { isClanMember, normalizeTag } from './gate.js?v=e5dcf177';
+import { statsFromWars, sortStats, starsText, isEnded, warResult, warRecord, playerForm, newStarsByOrder } from './stats.js?v=e5dcf177';
+import { buildLineup, ROTATE_AFTER, SIZES, isOptedOut, heroRatio } from './lineup.js?v=e5dcf177';
+import { checkInList, lastActive, lastActiveText } from './checkin.js?v=e5dcf177';
+import { joinInfo, membershipText, playerWars } from './players.js?v=e5dcf177';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -174,17 +174,16 @@ function renderWar(war, p) {
       return h('td', {}, ...attackBody(a.stars, fresh.get(a.order) ?? a.stars, a.destructionPercentage, oppPos.get(a.defenderTag)));
     });
     return h('tr', {},
-      h('td', { class: 'num dim hide-sm' }, m.mapPosition),
+      h('td', { class: 'num dim' }, m.mapPosition),
       nameCell(m.name, m.townhallLevel, m.tag),
       h('td', { class: 'num hide-sm' }, `TH${m.townhallLevel}`),
-      ...cells,
-      h('td', { class: 'num' }, `${attacks.length}/${war.attacksPerMember}`));
+      ...cells);
   });
 
   $(`${p}-table`).replaceChildren(
     h('thead', {}, h('tr', {},
-      h('th', { class: 'num hide-sm' }, '#'), h('th', { class: 'sticky-col' }, 'Player'), h('th', { class: 'num hide-sm' }, 'TH'),
-      ...cols.map((c) => h('th', {}, c)), h('th', { class: 'num' }, 'Used'))),
+      h('th', { class: 'num' }, '#'), h('th', { class: 'sticky-col' }, 'Player'), h('th', { class: 'num hide-sm' }, 'TH'),
+      ...cols.map((c) => h('th', {}, c)))),
     h('tbody', {}, rows));
 }
 
