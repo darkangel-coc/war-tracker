@@ -1,11 +1,11 @@
-import { CONFIG } from './config.js?v=9409e62e';
-import { hashPassphrase } from './hash.js?v=9409e62e';
-import { isClanMember, normalizeTag } from './gate.js?v=9409e62e';
-import { roundPct, statsFromWars, sortStats, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder } from './stats.js?v=9409e62e';
-import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=9409e62e';
-import { buildLineup, livePins, ROTATE_AFTER, SIZES, heroRatio } from './lineup.js?v=9409e62e';
-import { checkInList, lastActive, lastActiveText } from './checkin.js?v=9409e62e';
-import { joinInfo, membershipText, playerWars } from './players.js?v=9409e62e';
+import { CONFIG } from './config.js?v=a48e10ce';
+import { hashPassphrase } from './hash.js?v=a48e10ce';
+import { isClanMember, normalizeTag } from './gate.js?v=a48e10ce';
+import { roundPct, statsFromWars, sortStats, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder } from './stats.js?v=a48e10ce';
+import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=a48e10ce';
+import { buildLineup, livePins, ROTATE_AFTER, SIZES, heroRatio } from './lineup.js?v=a48e10ce';
+import { checkInList, lastActive, lastActiveText } from './checkin.js?v=a48e10ce';
+import { joinInfo, membershipText, playerWars } from './players.js?v=a48e10ce';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -403,9 +403,11 @@ function renderPlayer(tag) {
     h('div', { class: 'summary' }, cards),
     heroes,
     h('h3', {}, 'Attendance'),
-    h('p', {}, formDots(tag), h('small', { class: 'muted' }, view.formWars.length ? `  last ${view.formWars.length} war${view.formWars.length === 1 ? '' : 's'}` : '  no finished wars yet')),
-    view.formWars.length ? h('p', { class: 'muted legend' }, [['full', 'all attacks'], ['part', 'some'], ['none', 'none'], ['out', 'not in war']]
-      .map(([st, text]) => h('span', { class: 'lg' }, h('span', { class: `dot ${st}` }), text))) : null,
+    view.formWars.length ? h('div', { class: 'attendance' },
+      h('p', {}, formDots(tag)),
+      h('p', { class: 'muted legend' }, [['full', 'all attacks'], ['part', 'some'], ['none', 'none'], ['out', 'not in war']]
+        .map(([st, text]) => h('span', { class: 'lg' }, h('span', { class: `dot ${st}` }), text))))
+      : h('p', { class: 'muted' }, 'No finished wars yet'),
     h('h3', {}, 'Wars', playerView.rollup?.wars ? h('span', { class: 'muted' }, ` latest ${playerView.rollup.keep}`) : null),
     table,
   );
