@@ -34,6 +34,8 @@ export function makeFetchJson({ apiKey, base = DEFAULT_BASE, fetchImpl = fetch }
   };
 }
 
+let writes = 0; // files written so far, so run() can tell whether anything changed
+
 /** Write a file only if the content changed. Returns true when written. */
 async function writeIfChanged(file, text) {
   try {
@@ -41,6 +43,7 @@ async function writeIfChanged(file, text) {
   } catch {}
   await mkdir(path.dirname(file), { recursive: true });
   await writeFile(file, text);
+  writes += 1;
   return true;
 }
 
@@ -276,6 +279,7 @@ export async function run({
   fetchJson, clanTag = DEFAULT_CLAN_TAG, dataDir = path.join(ROOT, 'data'), log = console.log, refreshProfiles = true,
   now = Date.now(),
 }) {
+  const writesBefore = writes;
   const currentId = await saveWar({ fetchJson, clanTag, dataDir, log });
   await finalizeStaleWars({ dataDir, currentId, now, log });
   await rebuildIndex({ dataDir, log });
@@ -286,6 +290,8 @@ export async function run({
   } catch (e) {
     log(`CWL skipped: ${e.message}`);
   }
+  // When the data last changed, for the page header (it used to ask GitHub's API, which limits anonymous callers)
+  if (writes > writesBefore) await writeIfChanged(path.join(dataDir, 'meta.json'), toJson({ changedAt: new Date(now).toISOString() }));
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

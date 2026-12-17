@@ -83,6 +83,16 @@ test('run saves war, index and members; second run changes nothing', async () =>
   assert.ok(logs.every((l) => !/saved|updated/.test(l)), logs.join('\n'));
 });
 
+test('meta.json records when the data changed, and is left alone when nothing changed', async () => {
+  const dataDir = await mkdtemp(path.join(tmpdir(), 'wt-'));
+  const quiet = () => {};
+  await run({ fetchJson: fakeApi(), dataDir, log: quiet, now: Date.parse('2026-12-20T10:00:00Z') });
+  const first = JSON.parse(await readFile(path.join(dataDir, 'meta.json'), 'utf8'));
+  assert.equal(first.changedAt, '2026-12-20T10:00:00.000Z');
+  await run({ fetchJson: fakeApi(), dataDir, log: quiet, now: Date.parse('2026-12-20T11:00:00Z') }); // same data an hour later
+  assert.equal(JSON.parse(await readFile(path.join(dataDir, 'meta.json'), 'utf8')).changedAt, first.changedAt);
+});
+
 test('notInWar saves no war file', async () => {
   const dataDir = await tmp();
   await run({ fetchJson: fakeApi({ war: { state: 'notInWar' } }), dataDir, log: quiet });

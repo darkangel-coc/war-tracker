@@ -1,11 +1,11 @@
-import { CONFIG } from './config.js?v=e3220eb9';
-import { hashPassphrase } from './hash.js?v=e3220eb9';
-import { isClanMember, normalizeTag } from './gate.js?v=e3220eb9';
-import { roundPct, statsFromWars, sortStats, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder } from './stats.js?v=e3220eb9';
-import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=e3220eb9';
-import { buildLineup, livePins, ROTATE_AFTER, SIZES, heroRatio } from './lineup.js?v=e3220eb9';
-import { checkInList, lastActive, lastActiveText } from './checkin.js?v=e3220eb9';
-import { joinInfo, membershipText, playerWars } from './players.js?v=e3220eb9';
+import { CONFIG } from './config.js?v=bdc31a39';
+import { hashPassphrase } from './hash.js?v=bdc31a39';
+import { isClanMember, normalizeTag } from './gate.js?v=bdc31a39';
+import { roundPct, statsFromWars, sortStats, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder } from './stats.js?v=bdc31a39';
+import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=bdc31a39';
+import { buildLineup, livePins, ROTATE_AFTER, SIZES, heroRatio } from './lineup.js?v=bdc31a39';
+import { checkInList, lastActive, lastActiveText } from './checkin.js?v=bdc31a39';
+import { joinInfo, membershipText, playerWars } from './players.js?v=bdc31a39';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -135,15 +135,18 @@ async function loadAll() {
   return { wars: wars.sort((a, b) => b.id.localeCompare(a.id)), summaries: index.wars, rollup, members: membersFile.members, roster, activity };
 }
 
-/** When the data last changed, from the repo's latest commit touching data/. Best effort. */
+/** When the data last changed: data/meta.json (written by the fetch), else the repo's latest data commit. Best effort. */
 async function showUpdated() {
+  let when = null;
   try {
-    const res = await fetch(`https://api.github.com/repos/${CONFIG.repo}/commits?path=data&per_page=1`);
-    const [commit] = await res.json();
-    $('updated').textContent = `Data last changed ${fmtDate(commit.commit.committer.date)}`;
+    when = (await getJson('data/meta.json')).changedAt;
   } catch {
-    $('updated').textContent = '';
+    try { // older data without meta.json; GitHub limits anonymous calls, so this can fail
+      const [commit] = await (await fetch(`https://api.github.com/repos/${CONFIG.repo}/commits?path=data&per_page=1`)).json();
+      when = commit.commit.committer.date;
+    } catch {}
   }
+  $('updated').textContent = when ? `Data last changed ${fmtDate(when)}` : '';
 }
 
 // ---------- War view ----------
