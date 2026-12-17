@@ -84,3 +84,12 @@ test('percent only reads 100 when it is exactly 100', () => {
   assert.equal(roundPct(50.5), 51);
   assert.equal(roundPct(0), 0);
 });
+
+test('percent with decimals keeps them and still never reads 100 early', () => {
+  assert.equal(roundPct(98.88, 2), 98.88);
+  assert.equal(roundPct(98.88, 1), 98.9);
+  assert.equal(roundPct(50, 1), 50);
+  assert.equal(roundPct(99.996, 2), 99.99);
+  assert.equal(roundPct(99.96, 1), 99.9);
+  assert.equal(roundPct(100, 2), 100);
+});

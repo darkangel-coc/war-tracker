@@ -1,10 +1,10 @@
-import { CONFIG } from './config.js?v=9769b65a';
-import { hashPassphrase } from './hash.js?v=9769b65a';
-import { isClanMember, normalizeTag } from './gate.js?v=9769b65a';
-import { roundPct, statsFromWars, sortStats, starsText, isEnded, warResult, warRecord, playerForm, newStarsByOrder } from './stats.js?v=9769b65a';
-import { buildLineup, ROTATE_AFTER, SIZES, heroRatio } from './lineup.js?v=9769b65a';
-import { checkInList, lastActive, lastActiveText } from './checkin.js?v=9769b65a';
-import { joinInfo, membershipText, playerWars } from './players.js?v=9769b65a';
+import { CONFIG } from './config.js?v=673f9662';
+import { hashPassphrase } from './hash.js?v=673f9662';
+import { isClanMember, normalizeTag } from './gate.js?v=673f9662';
+import { roundPct, statsFromWars, sortStats, starsText, isEnded, warResult, warRecord, playerForm, newStarsByOrder } from './stats.js?v=673f9662';
+import { buildLineup, ROTATE_AFTER, SIZES, heroRatio } from './lineup.js?v=673f9662';
+import { checkInList, lastActive, lastActiveText } from './checkin.js?v=673f9662';
+import { joinInfo, membershipText, playerWars } from './players.js?v=673f9662';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -22,7 +22,8 @@ function h(tag, props = {}, ...children) {
   return el;
 }
 
-const pct = (n) => `${roundPct(n)}%`;
+// Whole percent by default; pass decimals for totals and averages (a trailing .0 is dropped: 50%, 98.9%)
+const pct = (n, decimals = 0) => `${roundPct(n, decimals)}%`;
 const fmtDate = (iso) => (iso ? new Date(iso).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : '—');
 const fmtShort = (iso) => (iso ? new Date(iso).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '—');
 const STATE_LABEL = { preparation: 'Preparation', inWar: 'Battle day', warEnded: 'Ended' };
@@ -182,8 +183,8 @@ function renderWar(war, p) {
   $(`${p}-title`).replaceChildren('vs ', badgeImg(war.opponent.badge, 'md'), `${war.opponent.name} `, h('span', { class: `badge ${live ? 'live' : ''}` }, STATE_LABEL[war.state] ?? war.state));
 
   $(`${p}-summary`).replaceChildren(
-    stat(h('span', {}, badgeImg(war.clan.badge), 'Us'), `${war.clan.stars} ★`, `${pct(war.clan.destructionPercentage)} destruction`),
-    stat(h('span', {}, badgeImg(war.opponent.badge), 'Them'), `${war.opponent.stars} ★`, `${pct(war.opponent.destructionPercentage)} destruction`),
+    stat(h('span', {}, badgeImg(war.clan.badge), 'Us'), `${war.clan.stars} ★`, `${pct(war.clan.destructionPercentage, 2)} destruction`),
+    stat(h('span', {}, badgeImg(war.opponent.badge), 'Them'), `${war.opponent.stars} ★`, `${pct(war.opponent.destructionPercentage, 2)} destruction`),
     stat('Attacks used', `${used} / ${avail}`,
       war.endedInferred ? 'from the last check before the end, late attacks may be missing'
         : ended ? (avail - used ? `${avail - used} unused` : 'everyone used all attacks') : 'war not finished'),
@@ -270,8 +271,8 @@ function renderPlayers() {
     h('td', {}, formDots(r.tag)),
     h('td', { class: `num hide-sm ${r.missed ? 'missed' : 'dim'}` }, r.missed),
     h('td', { class: 'num' }, r.avgStars.toFixed(2)),
-    h('td', { class: 'num hide-sm' }, pct(r.avgDestruction)),
-    h('td', { class: 'num hide-sm' }, pct(r.threeStarRate * 100))));
+    h('td', { class: 'num hide-sm' }, pct(r.avgDestruction, 1)),
+    h('td', { class: 'num hide-sm' }, pct(r.threeStarRate * 100, 1))));
 
   $('players-table').replaceChildren(h('thead', {}, head), h('tbody', {}, body));
   if (!rows.length) $('players-table').append(h('caption', { class: 'empty' }, 'Nothing yet'));
@@ -353,9 +354,9 @@ function renderPlayer(tag) {
     ? stat('Attack wins', String(member.attackWins), typeof member.donations === 'number' ? `${member.donations} donated · ${member.donationsReceived ?? 0} received` : '')
     : null;
   const cards = [
-    stat('Attacks used', ps ? `${ps.used}/${ps.available}` : '—', ps ? `${pct(ps.reliability * 100)} in ${ps.wars} finished war${ps.wars === 1 ? '' : 's'}` : 'no finished wars here yet'),
-    stat('Avg stars', ps?.used ? ps.avgStars.toFixed(2) : '—', ps?.used ? `${pct(ps.avgDestruction)} avg destruction` : ''),
-    stat('3★ rate', ps?.used ? pct(ps.threeStarRate * 100) : '—', ps?.used ? `${ps.threeStars} of ${ps.used} attacks` : ''),
+    stat('Attacks used', ps ? `${ps.used}/${ps.available}` : '—', ps ? `${pct(ps.reliability * 100, 1)} in ${ps.wars} finished war${ps.wars === 1 ? '' : 's'}` : 'no finished wars here yet'),
+    stat('Avg stars', ps?.used ? ps.avgStars.toFixed(2) : '—', ps?.used ? `${pct(ps.avgDestruction, 1)} avg destruction` : ''),
+    stat('3★ rate', ps?.used ? pct(ps.threeStarRate * 100, 1) : '—', ps?.used ? `${ps.threeStars} of ${ps.used} attacks` : ''),
     stat('War stars', member?.warStars != null ? member.warStars.toLocaleString() : '—', 'lifetime, all clans'),
     season,
     member?.heroes?.length ? stat('Heroes', pct(heroRatio(member.heroes) * 100), 'of max level') : null,

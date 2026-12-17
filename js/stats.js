@@ -2,8 +2,12 @@
 
 export const isEnded = (war) => war.state === 'warEnded';
 
-/** Whole-number percent that only reads 100 when it really is 100 (99.6 stays 99, not rounded up to 100). */
-export const roundPct = (n) => (n >= 100 ? 100 : Math.min(99, Math.round(n)));
+/** Percent rounded to `decimals` places that only reads 100 when it really is 100 (99.96 stays 99.9 or 99.96, never 100). */
+export const roundPct = (n, decimals = 0) => {
+  if (n >= 100) return 100;
+  const f = 10 ** decimals;
+  return Math.min((100 * f - 1) / f, Math.round(n * f) / f);
+};
 
 /** Per-player stats over ended wars only (a war in progress cannot have "missed" attacks yet). */
 export function computePlayerStats(wars) {
