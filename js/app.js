@@ -1,10 +1,10 @@
-import { CONFIG } from './config.js?v=ccb6ed17';
-import { hashPassphrase } from './hash.js?v=ccb6ed17';
-import { isClanMember, normalizeTag } from './gate.js?v=ccb6ed17';
-import { statsFromWars, sortStats, starsText, isEnded, warResult, warRecord, playerForm, newStarsByOrder } from './stats.js?v=ccb6ed17';
-import { buildLineup, ROTATE_AFTER, SIZES, heroRatio } from './lineup.js?v=ccb6ed17';
-import { checkInList, lastActive, lastActiveText } from './checkin.js?v=ccb6ed17';
-import { joinInfo, membershipText, playerWars } from './players.js?v=ccb6ed17';
+import { CONFIG } from './config.js?v=aa29927e';
+import { hashPassphrase } from './hash.js?v=aa29927e';
+import { isClanMember, normalizeTag } from './gate.js?v=aa29927e';
+import { statsFromWars, sortStats, starsText, isEnded, warResult, warRecord, playerForm, newStarsByOrder } from './stats.js?v=aa29927e';
+import { buildLineup, ROTATE_AFTER, SIZES, heroRatio } from './lineup.js?v=aa29927e';
+import { checkInList, lastActive, lastActiveText } from './checkin.js?v=aa29927e';
+import { joinInfo, membershipText, playerWars } from './players.js?v=aa29927e';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -401,7 +401,7 @@ function renderPlayer(tag) {
 // Anyone can read it. Leaders and co-leaders (by the tag entered at the gate) can change it; the Worker
 // checks this too. Marks stay until someone ticks the player back in.
 const EDIT_ROLES = new Set(['leader', 'coLeader']);
-const lineupView = { rotate: localStorage.getItem('wt-rotate') !== 'off', wars: [], members: [], roster: null, teamSize: 25, out: new Map(), canEdit: false, myTag: '', busy: false, error: '' };
+const lineupView = { rotate: localStorage.getItem('wt-rotate') !== 'off', wars: [], members: [], roster: null, teamSize: 25, out: new Map(), canEdit: false, myTag: '', busy: false, error: '', offline: false };
 
 async function availabilityApi(path, body) {
   const res = await fetch(CONFIG.availabilityUrl + path, body
@@ -416,13 +416,30 @@ function applyOut(list) {
   lineupView.out = new Map((list ?? []).map((o) => [o.tag, o]));
 }
 
+// A failed fetch (no connection) is a TypeError; anything else is the server answering with a problem
+function setLineupError(e, text) {
+  lineupView.offline = e instanceof TypeError;
+  lineupView.error = lineupView.offline ? 'No internet' : `${text} ${e.message}`;
+}
+
+function cloudOffIcon() {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('class', 'icon');
+  svg.setAttribute('aria-hidden', 'true');
+  const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  path.setAttribute('d', 'M3 3l18 18M7.5 7.6A5.5 5.5 0 0 0 7 18h11a4 4 0 0 0 1.6-.3M9.2 4.9A5.5 5.5 0 0 1 17 9.5a4 4 0 0 1 3.4 5');
+  svg.append(path);
+  return svg;
+}
+
 async function loadSharedOut() {
   if (!CONFIG.availabilityUrl) return;
   try {
     applyOut((await availabilityApi('/availability')).out);
     lineupView.error = '';
   } catch (e) {
-    lineupView.error = `Could not load the shared out list. ${e.message}`;
+    setLineupError(e, 'Could not load the out list.');
   }
   renderLineup();
 }
@@ -435,7 +452,7 @@ async function changeOut(path, body) {
     applyOut((await availabilityApi(path, { actor: lineupView.myTag, ...body })).out);
     lineupView.error = '';
   } catch (e) {
-    lineupView.error = `Not saved: ${e.message}`;
+    setLineupError(e, 'Not saved.');
   }
   lineupView.busy = false;
   renderLineup();
@@ -524,7 +541,8 @@ function renderLineup() {
   const help = $('out-help');
   if (lineupView.error) {
     help.className = 'out-help error';
-    help.textContent = lineupView.error;
+    if (lineupView.offline) help.replaceChildren(cloudOffIcon(), lineupView.error);
+    else help.textContent = lineupView.error;
   } else {
     help.className = 'muted out-help';
     help.textContent = !CONFIG.availabilityUrl ? ''

@@ -25,6 +25,7 @@ h3 { font-family: var(--font-display); font-weight: normal; font-size: 1.2rem; m
 html { -webkit-text-size-adjust: 100%; }
 .accent { color: var(--gold); }
 .muted { color: var(--muted); margin: .25rem 0; }
+.out-help .icon { width: 1.1em; height: 1.1em; vertical-align: -.2em; margin-right: .35em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .error { color: var(--bad); margin: .5rem 0 0; font-weight: 600; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 [hidden] { display: none !important; }
