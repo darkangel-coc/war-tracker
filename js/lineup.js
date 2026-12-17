@@ -7,6 +7,8 @@
 //       tier 0  reliable  used >= 80% of attacks
 //       tier 1  fine      50%-80%
 //       tier 2  shaky     used under 50% of attacks
+//     One finished war is too little to judge a player, except one who used none of their attacks in it:
+//     that counts as shaky.
 //  2. Players with little or no history here (new, returning, sat out, or no wars saved yet) are judged on
 //     in-game signals instead:
 //       tier 1  active this season (multiplayer attacks > 0), or activity unknown
@@ -25,8 +27,8 @@
 //  4. The picked players are listed strongest first, which is the suggested map order.
 //  5. Everyone else is "next in line", in the same order.
 
-import { statsFromWars, isEnded, newStarsByOrder, roundPct } from './stats.js?v=673f9662';
-import { joinInfo, fmtDay } from './players.js?v=673f9662';
+import { statsFromWars, isEnded, newStarsByOrder, roundPct } from './stats.js?v=3f953cbd';
+import { joinInfo, fmtDay } from './players.js?v=3f953cbd';
 
 export const WINDOW = 8;
 export const RELIABLE_AT = 0.8;
@@ -96,7 +98,7 @@ export function playStreak(endedNewestFirst, tag) {
 export function classify(stat, windowWars) {
   if (!windowWars) return 'new';
   if (!stat || stat.wars === 0) return 'absent';
-  if (stat.wars < 2) return 'limited';
+  if (stat.wars < 2) return stat.used === 0 ? 'shaky' : 'limited'; // one war is too little to judge, unless they skipped every attack
   if (stat.reliability >= RELIABLE_AT) return 'reliable';
   if (stat.reliability >= FINE_AT) return 'fine';
   return 'shaky';

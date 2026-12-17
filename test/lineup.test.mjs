@@ -48,7 +48,8 @@ test('picked players are listed strongest first with positions', () => {
 test('classify tiers', () => {
   assert.equal(classify(null, 0), 'new');
   assert.equal(classify(null, 3), 'absent');
-  assert.equal(classify({ wars: 1, reliability: 0 }, 3), 'limited');
+  assert.equal(classify({ wars: 1, used: 1, reliability: 0.5 }, 3), 'limited');
+  assert.equal(classify({ wars: 1, used: 0, reliability: 0 }, 3), 'shaky'); // skipped every attack in their only war
   assert.equal(classify({ wars: 5, reliability: 0.9 }, 5), 'reliable');
   assert.equal(classify({ wars: 5, reliability: 0.6 }, 5), 'fine');
   assert.equal(classify({ wars: 5, reliability: 0.2 }, 5), 'shaky');
