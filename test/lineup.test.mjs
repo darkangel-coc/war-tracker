@@ -25,7 +25,7 @@ test('with no finished wars, ranking is strength only', () => {
   });
   assert.deepEqual(r.lineup.map((p) => p.name), ['High', 'Mid']);
   assert.deepEqual(r.bench.map((p) => p.name), ['Low']);
-  assert.match(r.lineup[0].reason, /^TH17/);
+  assert.match(r.lineup[0].reason, /^heroes 80%/);
 });
 
 test('reliability beats strength when there are more members than slots', () => {
@@ -35,8 +35,8 @@ test('reliability beats strength when there are more members than slots', () => 
   ];
   const r = buildLineup({ members: [member('#S', 'StrongSkipper', 19), member('#W', 'WeakReliable', 12)], wars, teamSize: 1 });
   assert.equal(r.lineup[0].name, 'WeakReliable');
-  assert.match(r.lineup[0].reason, /^Reliable · 4\/4 attacks · TH12/);
-  assert.match(r.bench[0].reason, /^Shaky · 0\/4 attacks · TH19/);
+  assert.match(r.lineup[0].reason, /^Reliable · 4\/4 attacks · heroes/);
+  assert.match(r.bench[0].reason, /^Shaky · 0\/4 attacks · heroes/);
 });
 
 test('picked players are listed strongest first with positions', () => {
@@ -60,7 +60,7 @@ test('absent players fill last and the team size is capped at the member count',
   const members = [member('#A', 'A', 15), member('#B', 'B', 15), member('#N', 'Newbie', 19)];
   const r = buildLineup({ members, wars, teamSize: 2 });
   assert.equal(r.bench[0].name, 'Newbie');
-  assert.match(r.bench[0].reason, /^Not in last 2 wars · TH19/);
+  assert.match(r.bench[0].reason, /^Not in last 2 wars · heroes/);
   assert.equal(buildLineup({ members, wars, teamSize: 50 }).lineup.length, 3);
 });
 
@@ -84,7 +84,7 @@ test('an active newcomer ranks above a shaky regular; an inactive one goes last'
   assert.deepEqual(r.lineup.map((p) => p.name).sort(), ['Newbie', 'Reg']);
   assert.deepEqual(r.bench.map((p) => p.name), ['Shaky', 'Sleepy']);
   const newbie = r.lineup.find((p) => p.name === 'Newbie');
-  assert.match(newbie.reason, /^Not in last 2 wars · active \(25\) · TH14/);
+  assert.match(newbie.reason, /^Not in last 2 wars · active \(25\) · heroes/);
   assert.match(r.bench[1].reason, /inactive \(0\)/);
 });
 
@@ -99,7 +99,7 @@ test('activity is ignored right after a season reset (most of the clan at 0)', (
 test('unknown activity (profiles not refreshed yet) is not held against anyone', () => {
   const r = buildLineup({ members: [member('#A', 'A', 15), member('#B', 'B', 17)], wars: [], teamSize: 1 });
   assert.equal(r.lineup[0].name, 'B');
-  assert.match(r.lineup[0].reason, /^TH17/);
+  assert.match(r.lineup[0].reason, /^heroes 80%/);
 });
 
 test('new and returning members are labelled from the roster', () => {

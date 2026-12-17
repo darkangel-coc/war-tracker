@@ -31,8 +31,8 @@
 //  4. The picked players are listed strongest first, which is the suggested map order.
 //  5. Everyone else is "next in line", in the same order.
 
-import { statsFromWars, isEnded, newStarsByOrder, roundPct } from './stats.js?v=e30c2516';
-import { joinInfo, fmtDay } from './players.js?v=e30c2516';
+import { statsFromWars, isEnded, newStarsByOrder, roundPct } from './stats.js?v=c1b7b7d9';
+import { joinInfo, fmtDay } from './players.js?v=c1b7b7d9';
 
 export const WINDOW = 8;
 export const RELIABLE_AT = 0.8;
@@ -127,8 +127,9 @@ const byPick = (a, b) => a.tier - b.tier || hitBand(b) - hitBand(a) || byStrengt
 
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
+// The town hall level is not repeated here: the icon beside every name and the TH column already show it
 function strengthText(p) {
-  return `TH${p.townHallLevel}` + (p.heroPct ? `, heroes ${roundPct(p.heroPct * 100)}%` : '');
+  return p.heroPct ? `heroes ${roundPct(p.heroPct * 100)}%` : '';
 }
 
 function usedText(p) {
