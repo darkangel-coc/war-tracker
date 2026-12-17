@@ -1,6 +1,6 @@
 # war-tracker
 
-Casual war tracker for the Dark Angel clan. Shows who attacked in each war, whether both attacks were used, recent form, results, and a suggested lineup with reasons.
+Casual war tracker for the Dark Angel clan. Shows who attacked in each war, whether both attacks were used, the last 6 wars, results, and a suggested lineup with reasons.
 
 Live site: https://darkangel-coc.github.io/war-tracker/
 

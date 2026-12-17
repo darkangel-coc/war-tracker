@@ -1,10 +1,10 @@
-import { CONFIG } from './config.js?v=d1fa852d';
-import { hashPassphrase } from './hash.js?v=d1fa852d';
-import { isClanMember, normalizeTag } from './gate.js?v=d1fa852d';
-import { statsFromWars, sortStats, starsText, isEnded, warResult, warRecord, playerForm, newStarsByOrder } from './stats.js?v=d1fa852d';
-import { buildLineup, ROTATE_AFTER, SIZES, heroRatio } from './lineup.js?v=d1fa852d';
-import { checkInList, lastActive, lastActiveText } from './checkin.js?v=d1fa852d';
-import { joinInfo, membershipText, playerWars } from './players.js?v=d1fa852d';
+import { CONFIG } from './config.js?v=691d1c80';
+import { hashPassphrase } from './hash.js?v=691d1c80';
+import { isClanMember, normalizeTag } from './gate.js?v=691d1c80';
+import { statsFromWars, sortStats, starsText, isEnded, warResult, warRecord, playerForm, newStarsByOrder } from './stats.js?v=691d1c80';
+import { buildLineup, ROTATE_AFTER, SIZES, heroRatio } from './lineup.js?v=691d1c80';
+import { checkInList, lastActive, lastActiveText } from './checkin.js?v=691d1c80';
+import { joinInfo, membershipText, playerWars } from './players.js?v=691d1c80';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -188,19 +188,19 @@ function renderWar(war, p) {
 }
 
 // ---------- Players view ----------
+const FORM_WARS = 6;
 const PLAYER_COLS = [
   { key: 'name', label: 'Player', sortDir: 'asc', cls: 'sticky-col' },
   { key: 'townhallLevel', label: 'TH', num: true, cls: 'hide-sm' },
   { key: 'wars', label: 'Wars', num: true, cls: 'hide-sm' },
   { key: 'reliability', label: 'Attacks used', num: true },
-  { key: 'form', label: 'Recent', sortable: false },
+  { key: 'form', label: `Last ${FORM_WARS}`, sortable: false },
   { key: 'missed', label: 'Missed', num: true, cls: 'hide-sm' },
   { key: 'avgStars', label: 'Avg ★', num: true },
   { key: 'avgDestruction', label: 'Avg %', num: true, cls: 'hide-sm' },
   { key: 'threeStarRate', label: '3★ rate', num: true, cls: 'hide-sm' },
 ];
 
-const FORM_WARS = 6;
 const FORM_TEXT = { full: 'used all attacks', part: 'used some attacks', none: 'did not attack', out: 'not in the roster' };
 const view = { sortKey: 'reliability', sortDir: 'desc', showFormer: false, stats: [], currentTags: new Set(), endedCount: 0, formWars: [] };
 
@@ -355,8 +355,8 @@ function renderPlayer(tag) {
     h('p', { class: 'chips' }, chips),
     h('div', { class: 'summary' }, cards),
     heroes,
-    h('h3', {}, 'Recent form'),
-    h('p', {}, formDots(tag), h('span', { class: 'muted' }, view.formWars.length ? `  last ${view.formWars.length} finished wars, oldest first` : '  no finished wars yet')),
+    h('h3', {}, 'Attendance'),
+    h('p', {}, formDots(tag), h('span', { class: 'muted' }, view.formWars.length ? '  oldest first' : '  no finished wars yet')),
     h('h3', {}, 'Wars'),
     table,
   );
