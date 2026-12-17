@@ -737,7 +737,7 @@
       "role": "coLeader",
       "townHallLevel": 14,
       "warStars": 196,
-      "warPreference": "in",
+      "warPreference": "out",
       "attackWins": 0,
       "donations": 20,
       "donationsReceived": 1655,
