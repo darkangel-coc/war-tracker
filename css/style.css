@@ -36,7 +36,9 @@ a { color: var(--gold); }
 footer > p.session { padding-bottom: 0; }
 footer > p.session + p { padding-top: .5rem; }
 footer > .remind-accounts + p { padding-top: .5rem; }
-#updated { font-size: .8rem; margin-top: .2rem; }
+.updated-line { font-size: .8rem; margin-top: .2rem; }
+#refresh { font-size: inherit; }
+#refresh:disabled { color: var(--muted); text-decoration: none; cursor: default; }
 .offline { display: inline-block; margin: .4rem 0 0; padding: .15rem .6rem; border-radius: 999px; background: var(--gold); color: var(--gold-ink); font-size: .85rem; font-weight: 600; }
 .clan-badge { display: inline-block; vertical-align: middle; object-fit: contain; }
 .clan-badge.sm { width: 1.3em; height: 1.3em; margin-right: .3em; vertical-align: -.3em; }

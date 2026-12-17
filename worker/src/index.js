@@ -4,6 +4,8 @@
 //       GET  /availability          -> { out: [{ tag, name, by, byName, at }] }        (anyone)
 //       POST /availability          { actor, target, out: true|false }                 (leaders, co-leaders)
 //       POST /availability/clear    { actor }                                          (leaders, co-leaders)
+//     POST /refresh                 { actor }   fetch the data now, skipping the 20-minute guard  (leaders, co-leaders;
+//                                              at most once per REFRESH_GAP_MIN minutes for the whole clan)
 //  3. War reminders by Web Push (see push.js and reminders.js):
 //       POST /push/subscribe        { tags, subscription }  a clan member's device signs up for up to MAX_TAGS of
 //                                                           their accounts (a test push is sent the first time)
@@ -27,10 +29,12 @@ const EDIT_ROLES = new Set(['leader', 'coLeader']);
 const KEY = 'out';
 const SUB_PREFIX = 'sub:';
 export const MAX_TAGS = 5;
+export const REFRESH_GAP_MIN = 5;
+const REFRESH_KEY = 'refresh:last';
 const MAX_SUBS = 300;
 
 // ---------- Timer ----------
-export async function triggerWorkflow(env, fetchImpl = fetch) {
+export async function triggerWorkflow(env, fetchImpl = fetch, inputs = undefined) {
   const url = `https://api.github.com/repos/${env.GITHUB_REPO}/actions/workflows/${env.WORKFLOW_FILE}/dispatches`;
   const res = await fetchImpl(url, {
     method: 'POST',
@@ -40,7 +44,7 @@ export async function triggerWorkflow(env, fetchImpl = fetch) {
       'X-GitHub-Api-Version': '2022-11-28',
       'User-Agent': 'war-tracker-timer',
     },
-    body: JSON.stringify({ ref: 'main' }),
+    body: JSON.stringify(inputs ? { ref: 'main', inputs } : { ref: 'main' }),
   });
   // GitHub answers 204 No Content when the run was queued.
   if (res.status !== 204) {
@@ -93,6 +97,28 @@ function cors(env, request) {
 const json = (body, status, headers) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...headers } });
 
+// ---------- Refresh now ----------
+async function handleRefresh(request, env, headers, fetchImpl, now) {
+  if (request.method !== 'POST') return json({ error: 'method_not_allowed' }, 405, headers);
+  const body = await request.json().catch(() => null);
+  try {
+    const { members = [] } = await siteJson(env, 'data/members.json', fetchImpl);
+    const actor = await authorize(env, body?.actor, members);
+    if (!actor) return json({ error: 'not_allowed', message: 'Only leaders can refresh.' }, 403, headers);
+
+    const last = await env.AVAIL.get(REFRESH_KEY);
+    const wait = last ? Date.parse(last) + REFRESH_GAP_MIN * 60000 - Date.parse(now()) : 0;
+    if (wait > 0) {
+      return json({ error: 'too_soon', message: `Try again in ${Math.ceil(wait / 60000)}m` }, 429, headers);
+    }
+    await triggerWorkflow(env, fetchImpl, { force: 'true' });
+    await env.AVAIL.put(REFRESH_KEY, now(), { expirationTtl: 3600 });
+    return json({ ok: true, at: now() }, 200, headers);
+  } catch (e) {
+    return json({ error: 'server_error', message: String(e.message ?? e) }, 500, headers);
+  }
+}
+
 // ---------- Availability API ----------
 export async function handleRequest(request, env, fetchImpl = fetch, now = () => new Date().toISOString()) {
   const url = new URL(request.url);
@@ -100,6 +126,7 @@ export async function handleRequest(request, env, fetchImpl = fetch, now = () =>
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers });
 
   if (url.pathname.startsWith('/push/')) return handlePush(request, env, url, headers, fetchImpl, now);
+  if (url.pathname === '/refresh') return handleRefresh(request, env, headers, fetchImpl, now);
 
   const isList = url.pathname === '/availability';
   const isClear = url.pathname === '/availability/clear';

@@ -139,3 +139,49 @@ test('EXTRA_EDITORS lets a listed member edit, and only members', async () => {
   assert.equal((await withExtra.call('POST', '/availability', { actor: '#ELD', target: '#MEM', out: true })).status, 200);
   assert.equal((await withExtra.call('POST', '/availability', { actor: '#NOTAMEMBER', target: '#MEM', out: true })).status, 403);
 });
+
+// ---------- refresh now ----------
+function refreshSetup() {
+  const store = new Map();
+  const dispatched = [];
+  let clock = '2026-12-16T15:00:00.000Z';
+  const env = { ...baseEnv, AVAIL: {
+    get: async (k) => store.get(k) ?? null,
+    put: async (k, v) => { store.set(k, v); },
+  } };
+  const fetchImpl = async (url, init = {}) => {
+    const u = String(url);
+    if (u.includes('data/members.json')) return Response.json({ members });
+    if (u.endsWith('/dispatches')) { dispatched.push(JSON.parse(init.body)); return new Response(null, { status: 204 }); }
+    return new Response('nope', { status: 404 });
+  };
+  const call = async (actor) => {
+    const req = new Request('https://worker.test/refresh', {
+      method: 'POST', headers: { Origin: 'https://darkangel-coc.github.io', 'Content-Type': 'application/json' }, body: JSON.stringify({ actor }),
+    });
+    const res = await handleRequest(req, env, fetchImpl, () => clock);
+    return { status: res.status, body: await res.json() };
+  };
+  return { call, dispatched, setClock: (c) => { clock = c; } };
+}
+
+test('refresh: leaders start a forced fetch; members cannot', async () => {
+  const t = refreshSetup();
+  assert.equal((await t.call('#MEM')).status, 403);
+  assert.equal(t.dispatched.length, 0);
+  const r = await t.call('#CL1');
+  assert.equal(r.status, 200);
+  assert.deepEqual(t.dispatched, [{ ref: 'main', inputs: { force: 'true' } }]);
+});
+
+test('refresh: once per 5 minutes for the whole clan', async () => {
+  const t = refreshSetup();
+  assert.equal((await t.call('#LEAD')).status, 200);
+  t.setClock('2026-12-16T15:03:00.000Z');
+  const again = await t.call('#CL1'); // a different leader, 3 minutes later
+  assert.equal(again.status, 429);
+  assert.equal(again.body.message, 'Try again in 2m');
+  t.setClock('2026-12-16T15:05:00.000Z');
+  assert.equal((await t.call('#CL1')).status, 200);
+  assert.equal(t.dispatched.length, 2);
+});

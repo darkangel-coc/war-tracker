@@ -1,10 +1,10 @@
-import { CONFIG } from './config.js?v=64e26894';
-import { hashPassphrase } from './hash.js?v=64e26894';
-import { isClanMember, normalizeTag } from './gate.js?v=64e26894';
-import { statsFromWars, sortStats, starsText, isEnded, warResult, warRecord, playerForm, newStarsByOrder } from './stats.js?v=64e26894';
-import { buildLineup, ROTATE_AFTER, SIZES, isOptedOut, heroRatio } from './lineup.js?v=64e26894';
-import { checkInList, lastActive, lastActiveText } from './checkin.js?v=64e26894';
-import { joinInfo, membershipText, playerWars } from './players.js?v=64e26894';
+import { CONFIG } from './config.js?v=12721ce0';
+import { hashPassphrase } from './hash.js?v=12721ce0';
+import { isClanMember, normalizeTag } from './gate.js?v=12721ce0';
+import { statsFromWars, sortStats, starsText, isEnded, warResult, warRecord, playerForm, newStarsByOrder } from './stats.js?v=12721ce0';
+import { buildLineup, ROTATE_AFTER, SIZES, isOptedOut, heroRatio } from './lineup.js?v=12721ce0';
+import { checkInList, lastActive, lastActiveText } from './checkin.js?v=12721ce0';
+import { joinInfo, membershipText, playerWars } from './players.js?v=12721ce0';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -587,6 +587,69 @@ function setupTabs() {
   showTab(location.hash.slice(1));
 }
 
+// ---------- Refresh now (leaders only) ----------
+// Asks the Worker to start the fetch workflow, then watches GitHub's public run list and reloads once it is done.
+// The Worker allows one refresh per 5 minutes for the whole clan; this device also counts down its own.
+const REFRESH_AT = 'wt-refresh-at';
+const REFRESH_GAP = 5 * 60000;
+const sleepMs = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function waitForRun(since) {
+  const url = `https://api.github.com/repos/${CONFIG.repo}/actions/workflows/fetch.yml/runs?event=workflow_dispatch&per_page=5`;
+  for (let i = 0; i < 24; i++) { // up to about 4 minutes
+    await sleepMs(10000);
+    try {
+      const { workflow_runs: runs = [] } = await (await fetch(url, { cache: 'no-store' })).json();
+      const run = runs.find((r) => Date.parse(r.created_at) >= since - 30000);
+      if (run?.status === 'completed') return run.conclusion;
+    } catch {}
+  }
+  return 'timeout';
+}
+
+function setupRefresh(members) {
+  const me = members.find((m) => m.tag === localStorage.getItem(STORE_KEY));
+  if (!CONFIG.availabilityUrl || !me || !(EDIT_ROLES.has(me.role) || (CONFIG.extraEditors ?? []).includes(me.tag))) return;
+  const button = $('refresh');
+  $('refresh-wrap').hidden = false;
+  let timer = null;
+  const cooldown = () => {
+    clearInterval(timer);
+    const tick = () => {
+      const left = Number(localStorage.getItem(REFRESH_AT) || 0) + REFRESH_GAP - Date.now();
+      button.disabled = left > 0;
+      button.textContent = left > 0 ? `Refresh in ${Math.ceil(left / 60000)}m` : 'Refresh';
+      if (left <= 0) clearInterval(timer);
+    };
+    tick();
+    timer = setInterval(tick, 15000);
+  };
+  cooldown();
+  button.addEventListener('click', async () => {
+    clearInterval(timer);
+    button.disabled = true;
+    button.textContent = 'Refreshing…';
+    const since = Date.now();
+    try {
+      const res = await fetch(`${CONFIG.availabilityUrl}/refresh`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ actor: localStorage.getItem(STORE_KEY) }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.message || `Error ${res.status}`);
+      localStorage.setItem(REFRESH_AT, String(since));
+      const result = await waitForRun(since);
+      if (result !== 'success') throw new Error(result === 'timeout' ? 'Still running' : 'Refresh failed');
+      button.textContent = 'Updating…';
+      await sleepMs(45000); // the site redeploys after the data commit
+      location.reload();
+    } catch (e) {
+      button.textContent = String(e.message ?? e);
+      setTimeout(cooldown, 5000);
+    }
+  });
+}
+
 // ---------- Inactive members (leaders only) ----------
 function setupCheckIn(wars, members, roster, activity) {
   const me = members.find((m) => m.tag === localStorage.getItem(STORE_KEY));
@@ -887,6 +950,7 @@ async function main() {
     setupPast(wars);
     setupLineup(wars, members, roster);
     setupCheckIn(wars, members, roster, activity);
+    setupRefresh(members);
     setupSession(members);
     setupReminders(members);
 
