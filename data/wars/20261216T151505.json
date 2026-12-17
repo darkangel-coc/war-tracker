@@ -113,7 +113,7 @@
             "duration": 140
           }
         ],
-        "opponentAttacks": 3
+        "opponentAttacks": 4
       },
       {
         "tag": "#2JP2QRLUY",
@@ -421,7 +421,7 @@
             "duration": 103
           }
         ],
-        "opponentAttacks": 1
+        "opponentAttacks": 2
       },
       {
         "tag": "#2Y9CVVLU0",
@@ -477,9 +477,9 @@
     "name": "Pakistan",
     "clanLevel": 24,
     "badge": "https://api-assets.clashofclans.com/badges/200/5Avr9Bja7u_8PL-9CaVGovasIIq-EO6lWMgon2Olb9Y.png",
-    "stars": 73,
-    "destructionPercentage": 98.24,
-    "attacks": 31,
+    "stars": 74,
+    "destructionPercentage": 98.72,
+    "attacks": 33,
     "members": [
       {
         "tag": "#V2YY9Q0U",
