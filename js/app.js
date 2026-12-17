@@ -1,10 +1,10 @@
-import { CONFIG } from './config.js?v=a0cd1656';
-import { hashPassphrase } from './hash.js?v=a0cd1656';
-import { isClanMember, normalizeTag } from './gate.js?v=a0cd1656';
-import { statsFromWars, sortStats, starsText, isEnded, warResult, warRecord, playerForm, newStarsByOrder } from './stats.js?v=a0cd1656';
-import { buildLineup, ROTATE_AFTER, SIZES, heroRatio } from './lineup.js?v=a0cd1656';
-import { checkInList, lastActive, lastActiveText } from './checkin.js?v=a0cd1656';
-import { joinInfo, membershipText, playerWars } from './players.js?v=a0cd1656';
+import { CONFIG } from './config.js?v=906c9d41';
+import { hashPassphrase } from './hash.js?v=906c9d41';
+import { isClanMember, normalizeTag } from './gate.js?v=906c9d41';
+import { statsFromWars, sortStats, starsText, isEnded, warResult, warRecord, playerForm, newStarsByOrder } from './stats.js?v=906c9d41';
+import { buildLineup, ROTATE_AFTER, SIZES, heroRatio } from './lineup.js?v=906c9d41';
+import { checkInList, lastActive, lastActiveText } from './checkin.js?v=906c9d41';
+import { joinInfo, membershipText, playerWars } from './players.js?v=906c9d41';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -154,8 +154,11 @@ function preloadThIcons(members, wars) {
   for (const n of levels) if (Number(n)) new Image().src = `assets/th/th${Number(n)}.webp`;
 }
 const playerHref = (tag) => `#player/${String(tag).replace(/^#/, '')}`;
-const nameCell = (name, level, tag) => h('td', { class: 'sticky-col' },
-  h('a', { class: 'who', href: playerHref(tag), title: `${name}: open player page` }, thIcon(level), h('span', { class: 'pname' }, name)));
+// Player profiles are for signed-in visitors only (when the page is open to read)
+const canSeeProfiles = () => CONFIG.gate !== 'tag' || !!localStorage.getItem(STORE_KEY);
+const nameCell = (name, level, tag) => h('td', { class: 'sticky-col' }, canSeeProfiles()
+  ? h('a', { class: 'who', href: playerHref(tag), title: `${name}: open player page` }, thIcon(level), h('span', { class: 'pname' }, name))
+  : h('span', { class: 'who', title: name }, thIcon(level), h('span', { class: 'pname' }, name)));
 
 // Clan badge from the API. Only Supercell's API image host is used, and a broken image just disappears.
 function badgeImg(url, size = 'sm') {
@@ -308,6 +311,13 @@ const HERO_SHORT = { 'Barbarian King': 'BK', 'Archer Queen': 'AQ', 'Grand Warden
 const heroShort = (name) => HERO_SHORT[name] ?? name.split(/\s+/).map((w) => w[0]).join('').toUpperCase();
 
 function renderPlayer(tag) {
+  if (!canSeeProfiles()) {
+    $('panel-player').replaceChildren(
+      h('a', { class: 'back', href: `#${playerView.lastTab}` }, '← Back'),
+      h('h2', {}, 'Sign in to see player profiles'),
+      h('p', {}, h('button', { type: 'button', class: 'btn', on: { click: signIn } }, 'Sign in')));
+    return;
+  }
   if (!playerView.loaded) { // opened from a link: data still on its way
     $('panel-player').replaceChildren(
       h('a', { class: 'back', href: `#${playerView.lastTab}` }, '← Back'),
@@ -790,20 +800,20 @@ function setupPast(wars) {
   renderResults(past, (id) => { show(id); $('details-head').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
 }
 
-// Footer line. Signed out: a "Sign in" link. Signed in: "Signed in as …" with a Sign out button, so a shared
-// phone or a typo'd tag can be cleared.
+// Signed out: a "Sign in" link next to the update time at the top. Signed in: a footer line with
+// "Signed in as …" and a Sign out button, so a shared phone or a typo'd tag can be cleared.
 function setupSession(members) {
   if (CONFIG.gate === 'off') return;
   const saved = localStorage.getItem(STORE_KEY);
-  $('session').hidden = false;
-  if (CONFIG.gate === 'tag' && !saved) {
-    $('signed-out').hidden = false;
+  if (!saved) {
+    if (CONFIG.gate !== 'tag') return;
+    $('signin-wrap').hidden = false;
     $('sign-in').addEventListener('click', signIn);
     return;
   }
-  if (!saved) return;
   const me = CONFIG.gate === 'tag' ? members.find((m) => m.tag === saved) : null;
   $('session-who').textContent = me ? `Signed in as ${me.name}` : 'Signed in';
+  $('session').hidden = false;
   $('signed-in').hidden = false;
   $('sign-out').addEventListener('click', async () => {
     await stopReminders().catch(() => {}); // reminders belong to the signed-in player
@@ -952,7 +962,7 @@ async function setupReminders(members = []) {
 function setupInstall() {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
   if (isStandalone()) return; // already installed
-  const show = () => { $('install-wrap').hidden = false; };
+  const show = () => { $('install-wrap').hidden = false; $('session').hidden = false; };
   // Android / desktop Chrome: the browser hands us an install prompt to use from our own button
   let prompt = null;
   addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); prompt = e; show(); });
