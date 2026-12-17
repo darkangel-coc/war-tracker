@@ -1,11 +1,11 @@
-import { CONFIG } from './config.js?v=cc2db344';
-import { hashPassphrase } from './hash.js?v=cc2db344';
-import { isClanMember, normalizeTag } from './gate.js?v=cc2db344';
-import { roundPct, statsFromWars, sortStats, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder } from './stats.js?v=cc2db344';
-import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=cc2db344';
-import { buildLineup, livePins, ROTATE_AFTER, SIZES, heroRatio } from './lineup.js?v=cc2db344';
-import { checkInList, lastActive, lastActiveText } from './checkin.js?v=cc2db344';
-import { joinInfo, membershipText, playerWars } from './players.js?v=cc2db344';
+import { CONFIG } from './config.js?v=e714a81b';
+import { hashPassphrase } from './hash.js?v=e714a81b';
+import { isClanMember, normalizeTag } from './gate.js?v=e714a81b';
+import { roundPct, statsFromWars, sortStats, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder } from './stats.js?v=e714a81b';
+import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=e714a81b';
+import { buildLineup, livePins, ROTATE_AFTER, SIZES, heroRatio } from './lineup.js?v=e714a81b';
+import { checkInList, lastActive, lastActiveText } from './checkin.js?v=e714a81b';
+import { joinInfo, membershipText, playerWars } from './players.js?v=e714a81b';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -726,7 +726,9 @@ function roundCell(r) {
 }
 
 function renderCwl() {
-  const members = [...playerView.members].sort((a, b) => (b.townHallLevel ?? 0) - (a.townHallLevel ?? 0) || a.name.localeCompare(b.name));
+  // Strongest first: town hall, then how far the heroes are levelled (the same order the war Lineup uses), then name
+  const members = [...playerView.members].sort((a, b) => (b.townHallLevel ?? 0) - (a.townHallLevel ?? 0)
+    || heroRatio(b.heroes) - heroRatio(a.heroes) || a.name.localeCompare(b.name));
   const stars = CONFIG.cwlFullStars;
 
   // ----- Plan: who plays and rests next round, beside each player's season numbers.
@@ -829,7 +831,6 @@ function renderCwl() {
       h('th', { class: 'num' }, 'Attacks'), // regular war stats, to help decide who to sign up
       h('th', { class: 'num' }, 'Avg ★'),
       h('th', { class: 'num hide-sm' }, 'Avg %'),
-      h('th', { class: 'num hide-sm' }, 'TH'),
       h('th', { class: 'hide-sm' }, 'Marked by'))),
     h('tbody', {}, members.map((m) => h('tr', {},
       h('td', { class: 'num dim' }, cwlView.signed.has(m.tag) ? ++spot : ''), // counts the signed-up players: 1 to 30
@@ -840,7 +841,6 @@ function renderCwl() {
         on: { change: (e) => changeCwl('/cwl', { target: m.tag, in: e.target.checked }) },
       })),
       ...warStatCells(cwlView.warStats.get(m.tag)),
-      h('td', { class: 'num hide-sm' }, `TH${m.townHallLevel}`),
       h('td', { class: 'dim hide-sm' }, markedBy(cwlView.signed.get(m.tag)))))));
 
   const help = $('cwl-help');
