@@ -1,10 +1,10 @@
-import { CONFIG } from './config.js?v=0f25047a';
-import { hashPassphrase } from './hash.js?v=0f25047a';
-import { isClanMember, normalizeTag } from './gate.js?v=0f25047a';
-import { roundPct, statsFromWars, sortStats, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder } from './stats.js?v=0f25047a';
-import { buildLineup, livePins, ROTATE_AFTER, SIZES, heroRatio } from './lineup.js?v=0f25047a';
-import { checkInList, lastActive, lastActiveText } from './checkin.js?v=0f25047a';
-import { joinInfo, membershipText, playerWars } from './players.js?v=0f25047a';
+import { CONFIG } from './config.js?v=2d27f764';
+import { hashPassphrase } from './hash.js?v=2d27f764';
+import { isClanMember, normalizeTag } from './gate.js?v=2d27f764';
+import { roundPct, statsFromWars, sortStats, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder } from './stats.js?v=2d27f764';
+import { buildLineup, livePins, ROTATE_AFTER, SIZES, heroRatio } from './lineup.js?v=2d27f764';
+import { checkInList, lastActive, lastActiveText } from './checkin.js?v=2d27f764';
+import { joinInfo, membershipText, playerWars } from './players.js?v=2d27f764';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -509,7 +509,9 @@ function renderLineup() {
   // Out = marked out on the shared list (the in-game war switch is only shown, see lineup.js). Leavers drop off.
   const isAway = (m) => lineupView.out.has(m.tag);
   const available = lineupView.members.filter((m) => !isAway(m));
-  const away = lineupView.members.filter(isAway);
+  // Highest town hall first, then by name
+  const away = lineupView.members.filter(isAway)
+    .sort((a, b) => (b.townHallLevel ?? 0) - (a.townHallLevel ?? 0) || a.name.localeCompare(b.name));
 
   const build = () => buildLineup({
     inactive: lineupView.inactive, pinned: new Set(lineupView.pinned.keys()), members: available, wars: lineupView.wars, teamSize: lineupView.teamSize, roster: lineupView.roster,
