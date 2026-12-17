@@ -253,7 +253,6 @@ input[type=checkbox] { width: 1.15rem; height: 1.15rem; accent-color: var(--gold
 .out-help:empty { display: none; }
 .legend { font-size: .85rem; }
 .legend { display: flex; flex-wrap: wrap; column-gap: .75rem; row-gap: .2rem; align-items: center; }
-.attendance p { margin: .25rem 0; }
 .legend .lg { white-space: nowrap; }
 .legend .dot { margin: 0 .3rem 0 0; vertical-align: -1px; }
 
