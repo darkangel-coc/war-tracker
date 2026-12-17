@@ -76,9 +76,16 @@ public. A real check through the in-game API token can be added later where `aut
 
 ## Data
 
-- `data/wars/<start-time>.json` one file per war
-- `data/index.json` list of wars, rebuilt on every run
+- `data/wars/<start-time>.json` one file per war. They are never deleted: the repo is the archive.
+- `data/index.json` one small row per war (date, opponent, stars, destruction, attacks used), rebuilt on every run
+- `data/rollup.json` per-player totals for every finished war except the newest 30 (`KEEP_WARS` in `scripts/fetch.mjs`), rebuilt on every run
 - `data/members.json` current members with town hall and hero levels
+
+**Why:** the page used to download every war file on each visit, which would not scale (about 17 KB and one request per war).
+Now it loads `index.json`, `rollup.json` and only the newest 30 finished wars plus any war still running. The Past wars list
+comes from the index, and an older war's details are fetched when someone picks it. The Stats table adds the rollup to the
+newest wars, so all-time totals are exact. Only the player profile's Wars table is limited to the newest 30. If `rollup.json`
+is missing, the page loads every war as before.
 
 Visits are counted with Cloudflare Web Analytics (anonymous, no cookies), viewable in the Cloudflare dashboard under Web Analytics.
 

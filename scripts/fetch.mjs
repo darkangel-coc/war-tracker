@@ -9,6 +9,7 @@
 import { readFile, writeFile, readdir, mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { buildRollup } from '../js/stats.js';
 import { normalizeWar, normalizePlayer, summarizeWar, toJson } from './lib.mjs';
 
 const DEFAULT_CLAN_TAG = '#2J9R2R2PP';
@@ -89,16 +90,27 @@ export async function finalizeStaleWars({ dataDir, currentId, now, log }) {
   }
 }
 
-async function rebuildIndex({ dataDir, log }) {
+// The page loads only the newest KEEP_WARS finished wars one by one (plus any war still running). Older wars stay
+// in data/wars/ and are opened on demand; their per-player totals are in data/rollup.json so the Stats table still
+// covers every war. The page reads `keep` from the rollup, so this is the only place to change it.
+export const KEEP_WARS = 30;
+
+export async function rebuildIndex({ dataDir, log }) {
   const dir = path.join(dataDir, 'wars');
   const files = (await readdir(dir).catch(() => [])).filter((f) => f.endsWith('.json')).sort().reverse();
   const wars = [];
+  const full = [];
   for (const f of files) {
     const war = await readJson(path.join(dir, f));
-    if (war) wars.push(summarizeWar(war));
+    if (!war) continue;
+    wars.push(summarizeWar(war));
+    full.push(war);
   }
   const changed = await writeIfChanged(path.join(dataDir, 'index.json'), toJson({ wars }));
   log(`Index: ${wars.length} war(s), ${changed ? 'updated' : 'unchanged'}.`);
+  const rollup = buildRollup(full, KEEP_WARS);
+  const rolled = await writeIfChanged(path.join(dataDir, 'rollup.json'), toJson(rollup));
+  log(`Rollup: ${rollup.wars} older war(s), ${rolled ? 'updated' : 'unchanged'}.`);
 }
 
 async function mapLimit(items, limit, fn) {

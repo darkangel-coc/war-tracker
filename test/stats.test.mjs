@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { statsFromWars, sortStats, starsText, roundPct } from '../js/stats.js';
+import { statsFromWars, sortStats, starsText, roundPct, buildRollup, summaryResult } from '../js/stats.js';
 import { hashPassphrase } from '../js/hash.js';
 
 const atk = (stars, pct, order) => ({ defenderTag: '#X', stars, destructionPercentage: pct, order });
@@ -102,4 +102,45 @@ test('sortStats breaks ties by higher town hall, then name', () => {
   assert.deepEqual(sortStats(rows, 'avgStars').map((r) => r.name), ['c', 'a', 'b', 'd']);
   assert.deepEqual(sortStats(rows, 'avgStars', 'asc').map((r) => r.name), ['d', 'c', 'a', 'b']); // ties still TH first
   assert.deepEqual(sortStats(rows, 'townhallLevel').map((r) => r.name), ['c', 'd', 'a', 'b']); // own key: name only
+});
+
+// ---------- rollup of older wars ----------
+const history = () => {
+  const names = { '#A': 'Alice', '#B': 'Bob', '#C': 'Cy' };
+  const ids = ['1', '2', '3', '4', '5', '6'];
+  return ids.map((id, i) => {
+    const rows = Object.entries(names)
+      .filter(([tag]) => !(tag === '#C' && i > 2)) // Cy left after war 3
+      .map(([tag, name]) => [tag, i === 5 && tag === '#A' ? 'Alice 2' : name,
+        Array.from({ length: (i + tag.charCodeAt(1)) % 3 }, (_, k) => atk(((i + k) % 3) + 1, 40 + i * 9 + k * 7, k + 1))]);
+    return war(id, 'warEnded', rows);
+  });
+};
+
+test('rollup + newest wars give the same stats as loading every war', () => {
+  const wars = history();
+  const all = statsFromWars(wars);
+  const rollup = buildRollup(wars, 2); // wars 1-4 are rolled up, 5-6 are loaded
+  assert.equal(rollup.wars, 4);
+  const merged = statsFromWars(wars.filter((w) => ['5', '6'].includes(w.id)), rollup);
+  const byTag = (rows) => Object.fromEntries(rows.map((r) => [r.tag, r]));
+  assert.deepEqual(byTag(merged), byTag(all));
+  assert.equal(merged[0].totalWars, 6);
+});
+
+test('rollup keeps players who left, and only counts ended wars', () => {
+  const wars = [...history(), war('7', 'inWar', [['#A', 'Alice', []]])];
+  const rollup = buildRollup(wars, 1);
+  assert.equal(rollup.wars, 5);
+  assert.ok(rollup.players['#C']); // Cy only played early wars
+  assert.deepEqual(buildRollup(wars, 99), { keep: 99, wars: 0, players: {} }); // nothing old enough yet
+});
+
+test('war results and the record work from index rows too', () => {
+  const full = (a, b, x, y) => ({ clan: { stars: a, destructionPercentage: x }, opponent: { stars: b, destructionPercentage: y } });
+  const sum = (a, b, x, y) => ({ clanStars: a, opponentStars: b, clanDestruction: x, opponentDestruction: y });
+  for (const args of [[74, 75, 99.68, 100], [5, 3, 50, 90], [4, 4, 80, 70], [4, 4, 60, 70], [4, 4, 70, 70]]) {
+    assert.equal(summaryResult(sum(...args)), warResult(full(...args)), args.join());
+  }
+  assert.deepEqual(warRecord([sum(5, 3, 1, 1), sum(1, 3, 1, 1), sum(2, 2, 5, 5), full(9, 1, 0, 0)]), { win: 2, loss: 1, draw: 1 });
 });

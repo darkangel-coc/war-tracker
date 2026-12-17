@@ -62,6 +62,15 @@ test('summarizeWar counts attacks used and available', () => {
   assert.equal(s.id, '20261216T120000');
 });
 
+test('index rows carry destruction and badge, and a rollup file is written', async () => {
+  const dataDir = await tmp();
+  await run({ fetchJson: fakeApi(), dataDir, log: () => {} });
+  const { wars } = JSON.parse(await readFile(path.join(dataDir, 'index.json'), 'utf8'));
+  for (const k of ['clanDestruction', 'opponentDestruction', 'opponentBadge']) assert.ok(k in wars[0], k);
+  const rollup = JSON.parse(await readFile(path.join(dataDir, 'rollup.json'), 'utf8'));
+  assert.deepEqual(rollup, { keep: 30, wars: 0, players: {} }); // one war: nothing old enough to roll up
+});
+
 test('run saves war, index and members; second run changes nothing', async () => {
   const dataDir = await tmp();
   const logs = [];

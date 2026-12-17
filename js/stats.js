@@ -9,10 +9,17 @@ export const roundPct = (n, decimals = 0) => {
   return Math.min((100 * f - 1) / f, Math.round(n * f) / f);
 };
 
-/** Per-player stats over ended wars only (a war in progress cannot have "missed" attacks yet). */
-export function computePlayerStats(wars) {
+const SUMS = ['wars', 'available', 'used', 'stars', 'destruction', 'threeStars'];
+
+/**
+ * Per-player stats over ended wars only (a war in progress cannot have "missed" attacks yet).
+ * `base` is an optional rollup ({ wars, players }, see buildRollup) of older wars that are not loaded one by one:
+ * its totals are added first, so the numbers are the same as if every war were loaded.
+ */
+export function computePlayerStats(wars, base = null) {
   const ended = wars.filter(isEnded);
   const byTag = new Map();
+  for (const [tag, r] of Object.entries(base?.players ?? {})) byTag.set(tag, { tag, ...r });
   for (const war of ended) {
     for (const m of war.clan.members) {
       const p = byTag.get(m.tag) ?? {
@@ -33,9 +40,10 @@ export function computePlayerStats(wars) {
       byTag.set(m.tag, p);
     }
   }
+  const totalWars = ended.length + (base?.wars ?? 0);
   return [...byTag.values()].map((p) => ({
     ...p,
-    totalWars: ended.length,
+    totalWars,
     missed: p.available - p.used,
     reliability: p.available ? p.used / p.available : 0,
     avgStars: p.used ? p.stars / p.used : 0,
@@ -45,8 +53,22 @@ export function computePlayerStats(wars) {
 }
 
 /** Oldest first in, so the latest war wins for name and town hall. */
-export function statsFromWars(wars) {
-  return computePlayerStats([...wars].sort((a, b) => a.id.localeCompare(b.id)));
+export function statsFromWars(wars, base = null) {
+  return computePlayerStats([...wars].sort((a, b) => a.id.localeCompare(b.id)), base);
+}
+
+/**
+ * Totals per player for every ended war except the newest `keep`, so the page only has to load the newest
+ * ones one by one (data/rollup.json, written by the hourly fetch). Add it back with computePlayerStats(recent, rollup).
+ */
+export function buildRollup(wars, keep) {
+  const ended = wars.filter(isEnded).sort((a, b) => b.id.localeCompare(a.id));
+  const older = ended.slice(keep);
+  const players = {};
+  for (const p of statsFromWars(older)) {
+    players[p.tag] = { name: p.name, townhallLevel: p.townhallLevel, ...Object.fromEntries(SUMS.map((k) => [k, p[k]])) };
+  }
+  return { keep, wars: older.length, players };
 }
 
 export function sortStats(rows, key, dir = 'desc') {
@@ -81,17 +103,21 @@ export function starsText(n) {
 }
 
 /** Clash of Clans rule: more stars wins, then higher destruction, otherwise a draw. */
-export function warResult(war) {
-  const a = war.clan.stars, b = war.opponent.stars;
-  if (a !== b) return a > b ? 'win' : 'loss';
-  const x = war.clan.destructionPercentage, y = war.opponent.destructionPercentage;
-  if (x !== y) return x > y ? 'win' : 'loss';
+function resultOf(ourStars, theirStars, ourDestruction, theirDestruction) {
+  if (ourStars !== theirStars) return ourStars > theirStars ? 'win' : 'loss';
+  if (ourDestruction !== theirDestruction) return ourDestruction > theirDestruction ? 'win' : 'loss';
   return 'draw';
 }
 
-export function warRecord(wars) {
+export const warResult = (war) => resultOf(war.clan.stars, war.opponent.stars, war.clan.destructionPercentage, war.opponent.destructionPercentage);
+
+/** The same, from a row of data/index.json (no need to load the whole war). */
+export const summaryResult = (s) => resultOf(s.clanStars, s.opponentStars, s.clanDestruction, s.opponentDestruction);
+
+/** Wins, losses and draws. Each item is a full war or an index row. */
+export function warRecord(items) {
   const rec = { win: 0, loss: 0, draw: 0 };
-  for (const w of wars) rec[warResult(w)] += 1;
+  for (const w of items) rec[w.clan ? warResult(w) : summaryResult(w)] += 1;
   return rec;
 }
 

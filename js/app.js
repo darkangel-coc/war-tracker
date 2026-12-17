@@ -1,10 +1,10 @@
-import { CONFIG } from './config.js?v=6fc52a57';
-import { hashPassphrase } from './hash.js?v=6fc52a57';
-import { isClanMember, normalizeTag } from './gate.js?v=6fc52a57';
-import { roundPct, statsFromWars, sortStats, starsText, isEnded, warResult, warRecord, playerForm, newStarsByOrder } from './stats.js?v=6fc52a57';
-import { buildLineup, livePins, ROTATE_AFTER, SIZES, heroRatio } from './lineup.js?v=6fc52a57';
-import { checkInList, lastActive, lastActiveText } from './checkin.js?v=6fc52a57';
-import { joinInfo, membershipText, playerWars } from './players.js?v=6fc52a57';
+import { CONFIG } from './config.js?v=88659b9c';
+import { hashPassphrase } from './hash.js?v=88659b9c';
+import { isClanMember, normalizeTag } from './gate.js?v=88659b9c';
+import { roundPct, statsFromWars, sortStats, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder } from './stats.js?v=88659b9c';
+import { buildLineup, livePins, ROTATE_AFTER, SIZES, heroRatio } from './lineup.js?v=88659b9c';
+import { checkInList, lastActive, lastActiveText } from './checkin.js?v=88659b9c';
+import { joinInfo, membershipText, playerWars } from './players.js?v=88659b9c';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -118,15 +118,20 @@ async function getJson(path) {
   return res.json();
 }
 
+// Only the newest `rollup.keep` finished wars (and any war still running) are loaded one by one. Older wars are
+// opened on demand from the Past wars tab; their totals are in the rollup. `summaries` has every war, newest first.
 async function loadAll() {
-  const [index, membersFile, roster, activity] = await Promise.all([
+  const [index, membersFile, roster, activity, rollup] = await Promise.all([
     getJson('data/index.json'),
     getJson('data/members.json').catch(() => ({ members: [] })),
     getJson('data/roster.json').catch(() => null), // join/leave history, saved by the fetch from Dec 17
     getJson('data/activity.json').catch(() => null), // last active, worked out by the fetch
+    getJson('data/rollup.json').catch(() => null), // totals of the older wars (missing: load every war)
   ]);
-  const wars = await Promise.all(index.wars.map((w) => getJson(`data/wars/${w.id}.json`)));
-  return { wars: wars.sort((a, b) => b.id.localeCompare(a.id)), members: membersFile.members, roster, activity };
+  let room = rollup?.keep ?? Infinity;
+  const toLoad = index.wars.filter((w) => !isEnded(w) || room-- > 0);
+  const wars = await Promise.all(toLoad.map((w) => getJson(`data/wars/${w.id}.json`)));
+  return { wars: wars.sort((a, b) => b.id.localeCompare(a.id)), summaries: index.wars, rollup, members: membersFile.members, roster, activity };
 }
 
 /** When the data last changed, from the repo's latest commit touching data/. Best effort. */
@@ -282,7 +287,7 @@ function renderPlayers() {
 
 // ---------- Player page ----------
 const ROLE_LABEL = { leader: 'Leader', coLeader: 'Co-leader', admin: 'Elder', member: 'Member' };
-const playerView = { wars: [], members: [], roster: null, lastTab: 'stats' };
+const playerView = { wars: [], members: [], roster: null, rollup: null, lastTab: 'stats' };
 
 /**
  * Stars like the game shows them: new stars bright, stars already taken by an earlier attack on that base dim,
@@ -331,7 +336,7 @@ function renderPlayer(tag) {
   const member = playerView.members.find((m) => m.tag === tag);
   const history = playerWars(playerView.wars, tag);
   const ended = history.filter((x) => isEnded(x.war));
-  const ps = statsFromWars(ended.map((x) => x.war)).find((s) => s.tag === tag);
+  const ps = view.stats.find((s) => s.tag === tag); // includes older wars from the rollup
   const name = member?.name ?? history[0]?.war.clan.members.find((m) => m.tag === tag)?.name;
   const th = member?.townHallLevel ?? history[0]?.townhallLevel;
   const panel = $('panel-player');
@@ -394,7 +399,7 @@ function renderPlayer(tag) {
     heroes,
     h('h3', {}, 'Attendance'),
     h('p', {}, formDots(tag), h('span', { class: 'muted' }, view.formWars.length ? `  last ${view.formWars.length} wars, oldest first` : '  no finished wars yet')),
-    h('h3', {}, 'Wars'),
+    h('h3', {}, 'Wars', playerView.rollup?.wars ? h('span', { class: 'muted' }, ` latest ${playerView.rollup.keep}`) : null),
     table,
   );
 }
@@ -797,17 +802,15 @@ function renderResults(past, pick) {
   $('record').textContent = `${rec.win} won · ${rec.loss} lost · ${rec.draw} drawn`;
   const label = { win: 'Win', loss: 'Loss', draw: 'Draw' };
   const rows = past.map((w) => {
-    const used = w.clan.members.reduce((n, m) => n + m.attacks.length, 0);
-    const avail = w.clan.members.length * w.attacksPerMember;
-    const r = warResult(w);
+    const r = summaryResult(w);
     return h('tr', {},
       h('td', { class: 'sticky-col' }, h('button', { class: 'linkbtn', title: 'Show this war below', on: { click: () => pick(w.id) } }, fmtWarDay(w.startTime))),
-      h('td', { class: 'opp' }, badgeImg(w.opponent.badge), w.opponent.name),
+      h('td', { class: 'opp' }, badgeImg(w.opponentBadge), w.opponentName),
       h('td', {}, h('span', { class: `badge res-${r}` }, label[r])),
-      h('td', { class: 'num' }, `${w.clan.stars}–${w.opponent.stars} ★`),
+      h('td', { class: 'num' }, `${w.clanStars}–${w.opponentStars} ★`),
       h('td', { class: 'num' },
-        h('span', { class: 'bar' }, h('span', { style: `width:${avail ? roundPct((used / avail) * 100) : 0}%` })),
-        `${used}/${avail}`));
+        h('span', { class: 'bar' }, h('span', { style: `width:${w.attacksAvailable ? roundPct((w.attacksUsed / w.attacksAvailable) * 100) : 0}%` })),
+        `${w.attacksUsed}/${w.attacksAvailable}`));
   });
   $('results-table').replaceChildren(
     h('thead', {}, h('tr', {}, h('th', { class: 'sticky-col' }, 'War'), h('th', {}, 'Opponent'), h('th', {}, 'Result'),
@@ -815,8 +818,9 @@ function renderResults(past, pick) {
     h('tbody', {}, rows));
 }
 
-function setupPast(wars) {
-  const past = wars.filter(isEnded);
+// `summaries` is every war (data/index.json); `wars` only the ones already loaded. An older war is fetched when picked.
+function setupPast(wars, summaries) {
+  const past = summaries.filter(isEnded);
   const select = $('past-select');
   if (!past.length) {
     select.hidden = true;
@@ -830,11 +834,22 @@ function setupPast(wars) {
     return;
   }
   for (const w of past) {
-    select.append(h('option', { value: w.id }, `${fmtWarDay(w.startTime)} vs ${w.opponent.name}`));
+    select.append(h('option', { value: w.id }, `${fmtWarDay(w.startTime)} vs ${w.opponentName}`));
   }
-  const show = (id) => {
+  const loaded = new Map(wars.map((w) => [w.id, w]));
+  const show = async (id) => {
     select.value = id;
-    renderWar(past.find((w) => w.id === id), 'past');
+    if (!loaded.has(id)) {
+      $('past-summary').replaceChildren(h('p', { class: 'muted' }, 'Loading…'));
+      $('past-table').replaceChildren();
+      try {
+        loaded.set(id, await getJson(`data/wars/${id}.json`));
+      } catch (e) {
+        if (select.value === id) $('past-summary').replaceChildren(h('p', { class: 'error' }, 'Could not load this war.'));
+        return;
+      }
+    }
+    if (select.value === id) renderWar(loaded.get(id), 'past'); // skip if another war was picked meanwhile
   };
   select.addEventListener('change', () => show(select.value));
   show(past[0].id);
@@ -1026,8 +1041,8 @@ async function main() {
   if (!early || $('app').hidden) { $('app').hidden = false; setupTabs(); showSkeletons(); }
   showUpdated();
   try {
-    const { wars, members, roster, activity } = await loadAll();
-    Object.assign(playerView, { wars, members, roster, activity, loaded: true });
+    const { wars, summaries, rollup, members, roster, activity } = await loadAll();
+    Object.assign(playerView, { wars, members, roster, activity, rollup, loaded: true });
     if (CONFIG.gate === 'tag' && members.length && !isClanMember(localStorage.getItem(STORE_KEY) ?? '', members)) {
       localStorage.removeItem(STORE_KEY); // left the clan (or a bad tag): signed out until they sign in again
       localStorage.removeItem(REMIND_KEY);
@@ -1037,15 +1052,15 @@ async function main() {
     const ours = wars.find((w) => w.clan?.badge)?.clan.badge; // newest saved war that has the badge
     if (ours) $('our-badge').replaceChildren(badgeImg(ours, 'lg'));
     if (wars[0]?.clan?.name) $('clan-name').textContent = wars[0].clan.name; // the in-game name, as it is now
-    setupPast(wars);
+    setupPast(wars, summaries);
     setupLineup(wars, members, roster, activity);
     setupCheckIn(wars, members, roster, activity);
     setupRefresh(members);
     setupSession(members);
     setupReminders(members);
 
-    view.stats = statsFromWars(wars);
-    view.endedCount = wars.filter(isEnded).length;
+    view.stats = statsFromWars(wars, rollup);
+    view.endedCount = summaries.filter(isEnded).length;
     view.formWars = wars.filter(isEnded).sort((a, b) => a.id.localeCompare(b.id)).slice(-FORM_WARS);
     view.currentTags = new Set(members.map((m) => m.tag));
     $('show-former').addEventListener('change', (e) => { view.showFormer = e.target.checked; renderPlayers(); });
