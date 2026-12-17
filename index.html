@@ -31,8 +31,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Lilita+One&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/theme.css?v=2d27f764">
-  <link rel="stylesheet" href="css/style.css?v=2d27f764">
+  <link rel="stylesheet" href="css/theme.css?v=6dfa2be6">
+  <link rel="stylesheet" href="css/style.css?v=6dfa2be6">
 </head>
 <body>
   <div id="gate" hidden>
@@ -100,7 +100,7 @@
         <p class="size-hint" id="size-hint" hidden></p>
         <p class="muted" id="lineup-note"></p>
         <div class="lineup-opts">
-          <label class="check"><input type="checkbox" id="lineup-rotate"> Rotate after 3 wars in a row</label>
+          <label class="check" hidden><input type="checkbox" id="lineup-rotate"> Rotate after 3 wars in a row</label> <!-- hidden for now: rotation is off, see ROTATION_ON in js/app.js -->
           <button class="linkbtn" id="in-clear" type="button" hidden>Clear set in</button>
         </div>
         <div class="table-wrap"><table id="lineup-table"></table></div>
@@ -120,7 +120,7 @@
             <li>Players marked In come first and are never rested. Players marked Out are skipped. War off in game is only shown, since it's often out of date.</li>
             <li>Grouped by attacks used (last 8 wars): reliable 80%+, fine 50–80%, shaky under 50%. New players count as fine if active this season.</li>
             <li>In a group: hit score first (new stars; ×1.25 stronger base, ×0.75 or ×0.5 weaker), then town hall and heroes.</li>
-            <li>Rotate: 3 wars in a row rests if someone reliable is waiting. War size: biggest that ready players fill.</li>
+            <li>War size: biggest that ready players fill.</li>
           </ol>
         </details>
       </section>
@@ -179,7 +179,7 @@
   </div>
 
   <noscript><p style="padding:1rem">This page needs JavaScript.</p></noscript>
-  <script type="module" src="js/app.js?v=2d27f764"></script>
+  <script type="module" src="js/app.js?v=6dfa2be6"></script>
   <!-- Cloudflare Web Analytics: anonymous visit counts, no cookies. The token is public by design. -->
   <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "67a08811f0ae4e17a23b162bc6018cb6"}'></script>
 </body>

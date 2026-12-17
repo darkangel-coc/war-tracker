@@ -1,10 +1,10 @@
-import { CONFIG } from './config.js?v=2d27f764';
-import { hashPassphrase } from './hash.js?v=2d27f764';
-import { isClanMember, normalizeTag } from './gate.js?v=2d27f764';
-import { roundPct, statsFromWars, sortStats, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder } from './stats.js?v=2d27f764';
-import { buildLineup, livePins, ROTATE_AFTER, SIZES, heroRatio } from './lineup.js?v=2d27f764';
-import { checkInList, lastActive, lastActiveText } from './checkin.js?v=2d27f764';
-import { joinInfo, membershipText, playerWars } from './players.js?v=2d27f764';
+import { CONFIG } from './config.js?v=6dfa2be6';
+import { hashPassphrase } from './hash.js?v=6dfa2be6';
+import { isClanMember, normalizeTag } from './gate.js?v=6dfa2be6';
+import { roundPct, statsFromWars, sortStats, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder } from './stats.js?v=6dfa2be6';
+import { buildLineup, livePins, ROTATE_AFTER, SIZES, heroRatio } from './lineup.js?v=6dfa2be6';
+import { checkInList, lastActive, lastActiveText } from './checkin.js?v=6dfa2be6';
+import { joinInfo, membershipText, playerWars } from './players.js?v=6dfa2be6';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -409,7 +409,10 @@ function renderPlayer(tag) {
 // Anyone can read it. Leaders and co-leaders (by the tag entered at the gate) can change it; the Worker
 // checks this too. Marks stay until someone ticks the player back in.
 const EDIT_ROLES = new Set(['leader', 'coLeader']);
-const lineupView = { rotate: localStorage.getItem('wt-rotate') !== 'off', wars: [], members: [], roster: null, teamSize: 25, out: new Map(), pinned: new Map(), canEdit: false, myTag: '', busy: false, error: '', offline: false, inactive: new Set() };
+// Rotation (rest players who played the last 3 wars) is switched off and its checkbox hidden for now.
+// Set ROTATION_ON to true and remove `hidden` from the checkbox in index.html to bring it back.
+const ROTATION_ON = false;
+const lineupView = { rotate: ROTATION_ON && localStorage.getItem('wt-rotate') !== 'off', wars: [], members: [], roster: null, teamSize: 25, out: new Map(), pinned: new Map(), canEdit: false, myTag: '', busy: false, error: '', offline: false, inactive: new Set() };
 
 async function availabilityApi(path, body) {
   const res = await fetch(CONFIG.availabilityUrl + path, body
