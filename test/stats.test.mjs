@@ -144,3 +144,14 @@ test('war results and the record work from index rows too', () => {
   }
   assert.deepEqual(warRecord([sum(5, 3, 1, 1), sum(1, 3, 1, 1), sum(2, 2, 5, 5), full(9, 1, 0, 0)]), { win: 2, loss: 1, draw: 1 });
 });
+
+test('equal average stars: better average destruction first, then town hall', () => {
+  const rows = [
+    { name: 'a', townhallLevel: 19, avgStars: 2.5, avgDestruction: 80 },
+    { name: 'b', townhallLevel: 13, avgStars: 2.5, avgDestruction: 90 },
+    { name: 'c', townhallLevel: 15, avgStars: 2.5, avgDestruction: 80 },
+    { name: 'd', townhallLevel: 19, avgStars: 3, avgDestruction: 70 },
+  ];
+  assert.deepEqual(sortStats(rows, 'avgStars').map((r) => r.name), ['d', 'b', 'a', 'c']);
+  assert.deepEqual(sortStats(rows, 'avgStars', 'asc').map((r) => r.name), ['b', 'a', 'c', 'd']); // ties keep the same order
+});
