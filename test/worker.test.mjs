@@ -69,7 +69,7 @@ test('anyone can read; the list starts empty', async () => {
   const { call } = setup();
   const r = await call('GET', '/availability');
   assert.equal(r.status, 200);
-  assert.deepEqual(r.body, { out: [] });
+  assert.deepEqual(r.body, { out: [], in: [] });
   assert.equal(r.headers.get('Access-Control-Allow-Origin'), 'https://darkangel-coc.github.io');
 });
 
@@ -82,6 +82,35 @@ test('a co-leader can mark a member out and back in', async () => {
   assert.equal(r.body.out.length, 1);
   r = await call('POST', '/availability', { actor: '#LEAD', target: '#MEM', out: false });
   assert.deepEqual(r.body.out, []);
+});
+
+test('in marks pin a player, replace an out mark, and clear separately', async () => {
+  const { call } = setup();
+  await call('POST', '/availability', { actor: '#LEAD', target: '#MEM', out: true });
+  let r = await call('POST', '/availability', { actor: '#CL1', target: '#MEM', in: true });
+  assert.deepEqual(r.body.out, []); // in replaces out
+  assert.deepEqual(r.body.in.map((m) => [m.tag, m.byName]), [['#MEM', 'Co']]);
+  r = await call('POST', '/availability', { actor: '#CL1', target: '#MEM', out: false });
+  assert.equal(r.body.in.length, 1); // "back in" on the out list does not touch an in mark
+  r = await call('POST', '/availability', { actor: '#LEAD', target: '#ELD', out: true });
+  r = await call('POST', '/availability/clear', { actor: '#LEAD', kind: 'in' });
+  assert.deepEqual(r.body.in, []);
+  assert.deepEqual(r.body.out.map((m) => m.tag), ['#ELD']); // clearing in leaves out alone
+  r = await call('POST', '/availability', { actor: '#LEAD', target: '#MEM', in: true });
+  r = await call('POST', '/availability/clear', { actor: '#LEAD' });
+  assert.deepEqual(r.body.out, []); // default clear is the out list
+  assert.equal(r.body.in.length, 1);
+  assert.equal((await call('POST', '/availability', { actor: '#MEM', target: '#MEM', in: true })).status, 403);
+  assert.equal((await call('POST', '/availability', { actor: '#LEAD', target: '#MEM', in: 'yes' })).status, 400);
+});
+
+test('in marks expire after a few days', async () => {
+  const { call, store } = setup();
+  store.set('out', JSON.stringify({ marks: {
+    '#MEM': { name: 'Member', by: '#LEAD', byName: 'Leader', at: '2026-12-10T00:00:00.000Z', kind: 'in' }, // 6 days before "now"
+    '#ELD': { name: 'Elder', by: '#LEAD', byName: 'Leader', at: '2026-12-15T00:00:00.000Z', kind: 'in' },
+  } }));
+  assert.deepEqual((await call('GET', '/availability')).body.in.map((m) => m.tag), ['#ELD']);
 });
 
 test('elders, members and unknown tags cannot change the list', async () => {

@@ -245,3 +245,24 @@ test('members on the Inactive list go last when they have little history, even i
   assert.match(r.bench[0].reason, /inactive/);
   assert.doesNotMatch(r.bench[0].reason, /inactive \(0\)/); // not from attack wins, so no "(0)"
 });
+
+test('players set in come first, whatever their record, and are never rested', () => {
+  const wars = [war('3', [['#R', 'Reg', 2], ['#S', 'Shaky', 0], ['#N', 'Newbie', null]]),
+    war('2', [['#R', 'Reg', 2], ['#S', 'Shaky', 0]]), war('1', [['#R', 'Reg', 2], ['#S', 'Shaky', 0]])];
+  const members = [member('#R', 'Reg', 15), member('#S', 'Shaky', 14), member('#N', 'Newbie', 19)];
+  const plain = buildLineup({ members, wars, teamSize: 2, rotateAfter: 0 });
+  assert.ok(!plain.lineup.some((p) => p.name === 'Shaky')); // shaky misses out normally
+  const r = buildLineup({ members, wars, teamSize: 2, rotateAfter: 3, pinned: new Set(['#S']) });
+  assert.equal(r.lineup[0].name, 'Shaky'); // on top, ahead of stronger players
+  assert.equal(r.lineup[0].reason.split(' · ')[0], 'Set in');
+  assert.equal(r.lineup.length, 2);
+  assert.ok(!r.bench.some((p) => p.name === 'Shaky')); // Shaky has a streak of 3 but is pinned, so no resting
+  assert.ok(r.bench.some((p) => p.name === 'Reg' && p.rested)); // the unpinned player with the same streak does rest
+});
+
+test('more set in than spots: the strongest of them fill the war, the rest wait', () => {
+  const members = [member('#A', 'A', 15), member('#B', 'B', 17), member('#C', 'C', 19)];
+  const r = buildLineup({ members, wars: [], teamSize: 2, pinned: new Set(['#A', '#B', '#C']) });
+  assert.deepEqual(r.lineup.map((p) => p.name), ['C', 'B']);
+  assert.match(r.bench[0].reason, /^Set in, no room/);
+});

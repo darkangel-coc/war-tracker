@@ -1,10 +1,10 @@
-import { CONFIG } from './config.js?v=5eecf177';
-import { hashPassphrase } from './hash.js?v=5eecf177';
-import { isClanMember, normalizeTag } from './gate.js?v=5eecf177';
-import { roundPct, statsFromWars, sortStats, starsText, isEnded, warResult, warRecord, playerForm, newStarsByOrder } from './stats.js?v=5eecf177';
-import { buildLineup, ROTATE_AFTER, SIZES, heroRatio } from './lineup.js?v=5eecf177';
-import { checkInList, lastActive, lastActiveText } from './checkin.js?v=5eecf177';
-import { joinInfo, membershipText, playerWars } from './players.js?v=5eecf177';
+import { CONFIG } from './config.js?v=7d1f8d87';
+import { hashPassphrase } from './hash.js?v=7d1f8d87';
+import { isClanMember, normalizeTag } from './gate.js?v=7d1f8d87';
+import { roundPct, statsFromWars, sortStats, starsText, isEnded, warResult, warRecord, playerForm, newStarsByOrder } from './stats.js?v=7d1f8d87';
+import { buildLineup, ROTATE_AFTER, SIZES, heroRatio } from './lineup.js?v=7d1f8d87';
+import { checkInList, lastActive, lastActiveText } from './checkin.js?v=7d1f8d87';
+import { joinInfo, membershipText, playerWars } from './players.js?v=7d1f8d87';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -402,7 +402,7 @@ function renderPlayer(tag) {
 // Anyone can read it. Leaders and co-leaders (by the tag entered at the gate) can change it; the Worker
 // checks this too. Marks stay until someone ticks the player back in.
 const EDIT_ROLES = new Set(['leader', 'coLeader']);
-const lineupView = { rotate: localStorage.getItem('wt-rotate') !== 'off', wars: [], members: [], roster: null, teamSize: 25, out: new Map(), canEdit: false, myTag: '', busy: false, error: '', offline: false, inactive: new Set() };
+const lineupView = { rotate: localStorage.getItem('wt-rotate') !== 'off', wars: [], members: [], roster: null, teamSize: 25, out: new Map(), pinned: new Map(), canEdit: false, myTag: '', busy: false, error: '', offline: false, inactive: new Set() };
 
 async function availabilityApi(path, body) {
   const res = await fetch(CONFIG.availabilityUrl + path, body
@@ -413,8 +413,10 @@ async function availabilityApi(path, body) {
   return data;
 }
 
-function applyOut(list) {
-  lineupView.out = new Map((list ?? []).map((o) => [o.tag, o]));
+// The Worker answers { out: [...], in: [...] } (an older Worker has no `in`)
+function applyMarks(data) {
+  lineupView.out = new Map((data?.out ?? []).map((o) => [o.tag, o]));
+  lineupView.pinned = new Map((data?.in ?? []).map((o) => [o.tag, o]));
 }
 
 // A failed fetch (no connection) is a TypeError; anything else is the server answering with a problem
@@ -437,7 +439,7 @@ function cloudOffIcon() {
 async function loadSharedOut() {
   if (!CONFIG.availabilityUrl) return;
   try {
-    applyOut((await availabilityApi('/availability')).out);
+    applyMarks(await availabilityApi('/availability'));
     lineupView.error = '';
   } catch (e) {
     setLineupError(e, 'Could not load the out list.');
@@ -450,7 +452,7 @@ async function changeOut(path, body) {
   lineupView.busy = true;
   renderLineup();
   try {
-    applyOut((await availabilityApi(path, { actor: lineupView.myTag, ...body })).out);
+    applyMarks(await availabilityApi(path, { actor: lineupView.myTag, ...body }));
     lineupView.error = '';
   } catch (e) {
     setLineupError(e, 'Not saved.');
@@ -460,6 +462,15 @@ async function changeOut(path, body) {
 }
 
 const setOut = (tag, isOut) => changeOut('/availability', { target: tag, out: isOut });
+const setIn = (tag, isIn) => changeOut('/availability', { target: tag, in: isIn });
+
+function inBox(p) {
+  return h('input', {
+    type: 'checkbox', checked: lineupView.pinned.has(p.tag), 'aria-label': `Set in ${p.name}`,
+    disabled: !lineupView.canEdit || lineupView.busy,
+    on: { change: (e) => setIn(p.tag, e.target.checked) },
+  });
+}
 
 function outBox(p, label) {
   return h('input', {
@@ -473,12 +484,14 @@ function lineupTable(rows, { withPosition = false, outLabel = 'Out', outHead = '
   const head = h('tr', {},
     withPosition ? h('th', { class: 'num' }, '#') : null,
     h('th', { class: 'sticky-col' }, 'Player'),
+    h('th', { class: 'num' }, 'In'),
     h('th', { class: 'num' }, outHead),
     h('th', { class: 'num hide-sm' }, 'TH'),
     h('th', { class: 'why-col' }, 'Why'));
   const body = rows.map((p) => h('tr', {},
     withPosition ? h('td', { class: 'num dim' }, p.position) : null,
     nameCell(p.name, p.townHallLevel, p.tag),
+    h('td', { class: 'num' }, inBox(p)),
     h('td', { class: 'num' }, outBox(p, outLabel)),
     h('td', { class: 'num hide-sm' }, `TH${p.townHallLevel}`),
     h('td', { class: 'why' }, p.reason)));
@@ -492,7 +505,7 @@ function renderLineup() {
   const away = lineupView.members.filter(isAway);
 
   const build = () => buildLineup({
-    inactive: lineupView.inactive, members: available, wars: lineupView.wars, teamSize: lineupView.teamSize, roster: lineupView.roster,
+    inactive: lineupView.inactive, pinned: new Set(lineupView.pinned.keys()), members: available, wars: lineupView.wars, teamSize: lineupView.teamSize, roster: lineupView.roster,
     rotateAfter: lineupView.rotate ? ROTATE_AFTER : 0,
   });
   let result = build();
@@ -507,6 +520,7 @@ function renderLineup() {
   const notes = [
     !lineupView.members.length ? 'No members yet' : windowWars ? `Based on the last ${windowWars} war${windowWars === 1 ? '' : 's'}` : 'Ranked by town hall and heroes until wars finish',
     lineup.length < lineupView.teamSize ? `only ${available.length} available` : '',
+    lineupView.pinned.size ? `${lineupView.pinned.size} set in` : '',
     rotated ? `${rotated} resting` : '',
   ];
   $('lineup-note').textContent = notes.filter(Boolean).join(' · ');
@@ -520,6 +534,8 @@ function renderLineup() {
   $('out-section').hidden = !away.length;
   $('out-clear').hidden = !lineupView.canEdit;
   $('out-clear').disabled = lineupView.busy;
+  $('in-clear').hidden = !lineupView.canEdit || !lineupView.pinned.size;
+  $('in-clear').disabled = lineupView.busy;
   $('out-table').replaceChildren(
     h('thead', {}, h('tr', {},
       h('th', { class: 'sticky-col' }, 'Player'),
@@ -595,6 +611,9 @@ function setupLineup(wars, members, roster, activity) {
   select.addEventListener('change', () => { lineupView.teamSize = Number(select.value); lineupView.sizeManual = true; renderLineup(); });
   $('out-clear').addEventListener('click', () => {
     if (confirm('Clear the whole out list for everyone?')) changeOut('/availability/clear', {});
+  });
+  $('in-clear').addEventListener('click', () => {
+    if (confirm('Clear everyone set in, for everyone?')) changeOut('/availability/clear', { kind: 'in' });
   });
   // Pick up other leaders' changes whenever the Lineup tab is opened
   addEventListener('hashchange', () => { if (location.hash === '#lineup') loadSharedOut(); });

@@ -1,9 +1,13 @@
 // war-tracker Worker
 //  1. Timer: asks GitHub to start the "Fetch war data" workflow (scheduled handler).
 //  2. Shared "out" list for the Lineup tab, stored in Workers KV (fetch handler):
-//       GET  /availability          -> { out: [{ tag, name, by, byName, at }] }        (anyone)
-//       POST /availability          { actor, target, out: true|false }                 (leaders, co-leaders)
-//       POST /availability/clear    { actor }                                          (leaders, co-leaders)
+//       GET  /availability          -> { out: [{ tag, name, by, byName, at }], in: [...] }   (anyone)
+//       POST /availability          { actor, target, out: true|false }  or  { actor, target, in: true|false }
+//                                                                                      (leaders, co-leaders)
+//       POST /availability/clear    { actor, kind?: 'out' | 'in' }  clears the out list (default) or the in list
+//                                                                                      (leaders, co-leaders)
+//     "In" marks pin a player into the lineup. A player is either out or in, never both. In marks expire after
+//     IN_TTL_DAYS days, so last war's picks do not carry into the next war.
 //     POST /refresh                 { actor }   fetch the data now, skipping the 20-minute guard  (leaders, co-leaders;
 //                                              at most once per REFRESH_GAP_MIN minutes for the whole clan)
 //  3. War reminders by Web Push (see push.js and reminders.js):
@@ -27,6 +31,7 @@ import { planReminders, planWarEnded } from './reminders.js';
 
 const EDIT_ROLES = new Set(['leader', 'coLeader']);
 const KEY = 'out';
+export const IN_TTL_DAYS = 3;
 const SUB_PREFIX = 'sub:';
 export const MAX_TAGS = 5;
 export const REFRESH_GAP_MIN = 5;
@@ -80,11 +85,16 @@ async function authorize(env, actorTag, members) {
   return EDIT_ROLES.has(m.role) || extra.includes(m.tag) ? m : null;
 }
 
-function listOut(marks) {
+/** Marks of one kind ('out' or 'in'). Old saved marks have no kind and are out marks. */
+function listMarks(marks, kind, now) {
   return Object.entries(marks)
+    .filter(([, v]) => (v.kind ?? 'out') === kind)
+    .filter(([, v]) => kind !== 'in' || !v.at || Date.parse(now) - Date.parse(v.at) < IN_TTL_DAYS * 86400000)
     .map(([tag, v]) => ({ tag, name: v.name, by: v.by, byName: v.byName, at: v.at }))
     .sort((a, b) => a.name.localeCompare(b.name));
 }
+
+const lists = (marks, now) => ({ out: listMarks(marks, 'out', now), in: listMarks(marks, 'in', now) });
 
 function cors(env, request) {
   const origin = request.headers.get('Origin') ?? '';
@@ -135,7 +145,7 @@ export async function handleRequest(request, env, fetchImpl = fetch, now = () =>
   try {
     const marks = ((await env.AVAIL.get(KEY, 'json')) ?? { marks: {} }).marks ?? {};
 
-    if (request.method === 'GET' && isList) return json({ out: listOut(marks) }, 200, headers);
+    if (request.method === 'GET' && isList) return json(lists(marks, now()), 200, headers);
     if (request.method !== 'POST') return json({ error: 'method_not_allowed' }, 405, headers);
 
     const body = await request.json().catch(() => null);
@@ -145,22 +155,26 @@ export async function handleRequest(request, env, fetchImpl = fetch, now = () =>
     if (!actor) return json({ error: 'not_allowed', message: 'Only leaders and co-leaders can change this list.' }, 403, headers);
 
     if (isClear) {
-      await env.AVAIL.put(KEY, JSON.stringify({ marks: {} }));
-      return json({ out: [] }, 200, headers);
+      const kind = body.kind === 'in' ? 'in' : 'out';
+      for (const [tag, v] of Object.entries(marks)) if ((v.kind ?? 'out') === kind) delete marks[tag];
+      await env.AVAIL.put(KEY, JSON.stringify({ marks }));
+      return json(lists(marks, now()), 200, headers);
     }
 
     const target = members.find((x) => x.tag === normalizeTag(body.target));
-    if (!target || typeof body.out !== 'boolean') return json({ error: 'bad_request' }, 400, headers);
-    if (body.out) {
-      marks[target.tag] = { name: target.name, by: actor.tag, byName: actor.name, at: now() };
-    } else {
-      delete marks[target.tag];
+    const kind = typeof body.in === 'boolean' ? 'in' : 'out';
+    if (!target || typeof body[kind] !== 'boolean') return json({ error: 'bad_request' }, 400, headers);
+    if (body[kind]) {
+      // Marking replaces any mark of the other kind: a player is either out or in
+      marks[target.tag] = { name: target.name, by: actor.tag, byName: actor.name, at: now(), kind };
+    } else if ((marks[target.tag]?.kind ?? 'out') === kind) {
+      delete marks[target.tag]; // only clears a mark of the same kind
     }
     // Players who left the clan are dropped from the list on every change.
     const current = new Set(members.map((m) => m.tag));
     for (const tag of Object.keys(marks)) if (!current.has(tag)) delete marks[tag];
     await env.AVAIL.put(KEY, JSON.stringify({ marks }));
-    return json({ out: listOut(marks) }, 200, headers);
+    return json(lists(marks, now()), 200, headers);
   } catch (e) {
     return json({ error: 'server_error', message: String(e.message ?? e) }, 500, headers);
   }

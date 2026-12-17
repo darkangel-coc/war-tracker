@@ -3,6 +3,8 @@
 // Rules, in order:
 //  0. Players marked out on the shared list are left out. The in-game war switch is NOT used to leave anyone
 //     out (players often leave it off or forget it); a switched-off player is ranked as usual with "war off".
+//  0b. Players marked "In" (`pinned`) are picked first and listed first, whatever their record, and are never
+//     rested by rotation. If more are marked than the war size, the strongest of them fill it. They count as ready.
 //  1. Players with 2+ of the recent wars (last WINDOW finished wars) are grouped by attack reliability:
 //       tier 0  reliable  used >= 80% of attacks
 //       tier 1  fine      50%-80%
@@ -29,8 +31,8 @@
 //  4. The picked players are listed strongest first, which is the suggested map order.
 //  5. Everyone else is "next in line", in the same order.
 
-import { statsFromWars, isEnded, newStarsByOrder, roundPct } from './stats.js?v=5eecf177';
-import { joinInfo, fmtDay } from './players.js?v=5eecf177';
+import { statsFromWars, isEnded, newStarsByOrder, roundPct } from './stats.js?v=7d1f8d87';
+import { joinInfo, fmtDay } from './players.js?v=7d1f8d87';
 
 export const WINDOW = 8;
 export const RELIABLE_AT = 0.8;
@@ -140,6 +142,7 @@ function historyText(p, windowWars) {
 export function explain(p, windowWars, picked) {
   const strength = strengthText(p);
   const join = (...parts) => [...parts, p.warOff ? 'war off' : ''].filter(Boolean).join(' · ');
+  if (p.pinned) return join(picked ? 'Set in' : 'Set in, no room', strength);
   if (p.rested) return join(`Resting: ${p.streak} wars in a row`, strength);
   if (p.rotatedIn) return join('Rotated in', explain({ ...p, rotatedIn: false }, windowWars, true));
   if (LITTLE_HISTORY.has(p.status) || p.status === 'inactive') {
@@ -154,7 +157,7 @@ export function explain(p, windowWars, picked) {
   }
 }
 
-export function buildLineup({ members, wars, teamSize, window = WINDOW, roster = null, rotateAfter = ROTATE_AFTER, inactive = new Set() }) {
+export function buildLineup({ members, wars, teamSize, window = WINDOW, roster = null, rotateAfter = ROTATE_AFTER, inactive = new Set(), pinned = new Set() }) {
   const ended = wars.filter(isEnded).sort((a, b) => b.id.localeCompare(a.id));
   const recent = ended.slice(0, window);
   const stats = new Map(statsFromWars(recent).map((s) => [s.tag, s]));
@@ -181,10 +184,12 @@ export function buildLineup({ members, wars, teamSize, window = WINDOW, roster =
       status,
       tier: TIER[status],
       stat,
+      pinned: pinned.has(m.tag),
     };
   });
 
-  const ranked = [...players].sort(byPick);
+  // Players marked "In" by a leader come first, whatever their tier; the rest follow the usual order
+  const ranked = [...players].sort((a, b) => b.pinned - a.pinned || byPick(a, b));
   const size = Math.max(0, Math.min(teamSize, players.length));
   let picks = ranked.slice(0, size);
   let rest = ranked.slice(size);
@@ -192,7 +197,7 @@ export function buildLineup({ members, wars, teamSize, window = WINDOW, roster =
   let rested = [];
   if (rotateAfter > 0) {
     const waiting = rest.filter((p) => p.tier <= 1);
-    const tired = picks.filter((p) => p.streak >= rotateAfter)
+    const tired = picks.filter((p) => !p.pinned && p.streak >= rotateAfter)
       .sort((a, b) => b.streak - a.streak || byStrength(b, a));
     const swaps = Math.min(waiting.length, tired.length);
     if (swaps) {
@@ -205,8 +210,8 @@ export function buildLineup({ members, wars, teamSize, window = WINDOW, roster =
     }
   }
 
-  const lineup = picks.sort(byStrength).map((p, i) => ({ ...p, position: i + 1, reason: explain(p, recent.length, true) }));
+  const lineup = picks.sort((a, b) => b.pinned - a.pinned || byStrength(a, b)).map((p, i) => ({ ...p, position: i + 1, reason: explain(p, recent.length, true) }));
   const bench = [...rested, ...rest].map((p) => ({ ...p, reason: explain(p, recent.length, false) }));
-  const ready = players.filter((p) => p.tier <= 1).length;
+  const ready = players.filter((p) => p.tier <= 1 || p.pinned).length;
   return { lineup, bench, windowWars: recent.length, teamSize: size, rotated: rested.length, ready, suggestedSize: suggestSize(ready) };
 }

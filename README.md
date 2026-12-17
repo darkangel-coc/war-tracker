@@ -64,6 +64,12 @@ On the Lineup tab, leaders and co-leaders tick **Out** for players who can't pla
 Worker in `worker/` keeps it in Cloudflare KV (`AVAIL`), so everyone sees the same marks. A mark stays until
 someone ticks the player back in. Players who leave the clan drop off the list by themselves.
 
+Leaders can also tick **In** for players they picked in the game. Those players go to the top of the suggested
+lineup and are never rested; the site fills the other spots as usual. A player is either In or Out. In marks are
+shared the same way but expire after 3 days (`IN_TTL_DAYS` in the Worker), so last war's picks don't carry over.
+**Clear set in** removes them all. The Worker must be redeployed (`npx wrangler deploy` in `worker/`) for In marks
+to save; until then the In box shows an error and everything else works.
+
 Who can edit: whoever signed in with a leader or co-leader tag, plus any tags in `EXTRA_EDITORS`
 (`worker/wrangler.toml`, mirrored in `extraEditors` in `js/config.js`). This is a lax check, since tags are
 public. A real check through the in-game API token can be added later where `authorize` is in the Worker.
