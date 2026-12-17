@@ -113,6 +113,7 @@ th .skel { height: .7rem; }
 /* Installed on a notched phone, the page runs under the status bar and home bar */
 .top { padding-top: env(safe-area-inset-top); }
 footer { padding-bottom: env(safe-area-inset-bottom); }
+.linkbtn:disabled { opacity: .5; cursor: default; text-decoration: none; }
 .session .linkbtn { color: var(--gold, #f4d35e); }
 
 .tabs { width: 100%; max-width: 1000px; margin: 0 auto; padding: 1.1rem 1rem .5rem; display: flex; gap: .6rem; overflow-x: auto; }

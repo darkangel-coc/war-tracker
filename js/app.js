@@ -1,10 +1,10 @@
-import { CONFIG } from './config.js?v=20a926a8';
-import { hashPassphrase } from './hash.js?v=20a926a8';
-import { isClanMember, normalizeTag } from './gate.js?v=20a926a8';
-import { roundPct, statsFromWars, sortStats, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder } from './stats.js?v=20a926a8';
-import { buildLineup, livePins, ROTATE_AFTER, SIZES, heroRatio } from './lineup.js?v=20a926a8';
-import { checkInList, lastActive, lastActiveText } from './checkin.js?v=20a926a8';
-import { joinInfo, membershipText, playerWars } from './players.js?v=20a926a8';
+import { CONFIG } from './config.js?v=0f25047a';
+import { hashPassphrase } from './hash.js?v=0f25047a';
+import { isClanMember, normalizeTag } from './gate.js?v=0f25047a';
+import { roundPct, statsFromWars, sortStats, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder } from './stats.js?v=0f25047a';
+import { buildLineup, livePins, ROTATE_AFTER, SIZES, heroRatio } from './lineup.js?v=0f25047a';
+import { checkInList, lastActive, lastActiveText } from './checkin.js?v=0f25047a';
+import { joinInfo, membershipText, playerWars } from './players.js?v=0f25047a';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -537,7 +537,7 @@ function renderLineup() {
   $('bench-table').parentElement.hidden = !bench.length;
   $('bench-table').replaceChildren(...lineupTable(bench));
 
-  // Marked out: their own list, with who marked them and a "back in" box
+  // Marked out: their own list, with who marked them and a Remove link (leaders only) that takes them off it
   $('out-section').hidden = !away.length;
   $('out-clear').hidden = !lineupView.canEdit;
   $('out-clear').disabled = lineupView.busy;
@@ -546,20 +546,19 @@ function renderLineup() {
   $('out-table').replaceChildren(
     h('thead', {}, h('tr', {},
       h('th', { class: 'sticky-col' }, 'Player'),
-      h('th', { class: 'num' }, 'Back in'),
-      h('th', {}, 'Marked by'))),
+      h('th', {}, 'Marked by'),
+      h('th', { class: 'num' }, h('span', { class: 'sr-only' }, 'Remove')))),
     h('tbody', {}, away.map((m) => {
       const o = lineupView.out.get(m.tag);
       const marked = o ? `${o.byName ?? '?'}${o.at ? `, ${fmtShort(o.at)}` : ''}` : '';
-      const by = marked;
       return h('tr', {},
         nameCell(m.name, m.townHallLevel, m.tag),
-        h('td', { class: 'num' }, h('input', {
-          type: 'checkbox', checked: true, 'aria-label': `Back in: ${m.name}`,
-          disabled: !lineupView.canEdit || lineupView.busy,
-          on: { change: () => setOut(m.tag, false) },
-        })),
-        h('td', { class: 'dim' }, by));
+        h('td', { class: 'dim' }, marked),
+        h('td', { class: 'num' }, lineupView.canEdit ? h('button', {
+          type: 'button', class: 'linkbtn', 'aria-label': `Remove ${m.name} from the Out list`,
+          disabled: lineupView.busy,
+          on: { click: () => setOut(m.tag, false) },
+        }, 'Remove') : null));
     })));
 
   const help = $('out-help');
