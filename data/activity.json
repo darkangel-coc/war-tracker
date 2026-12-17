@@ -167,9 +167,9 @@
     },
     "#QCYJJYLUJ": {
       "watchingSince": "2026-12-16T21:05:49Z",
-      "lastActive": null,
+      "lastActive": "2026-12-17T02:05:50Z",
       "sig": {
-        "d": 640,
+        "d": 672,
         "r": 514,
         "b": 2989,
         "x": 222,
@@ -233,10 +233,10 @@
     },
     "#YVRRVVU9J": {
       "watchingSince": "2026-12-16T21:05:49Z",
-      "lastActive": null,
+      "lastActive": "2026-12-17T02:05:50Z",
       "sig": {
         "d": 83,
-        "r": 1200,
+        "r": 1232,
         "b": 2781,
         "x": 170,
         "a": 0
@@ -277,10 +277,10 @@
     },
     "#LCYULUR9L": {
       "watchingSince": "2026-12-16T21:05:49Z",
-      "lastActive": null,
+      "lastActive": "2026-12-17T02:05:50Z",
       "sig": {
         "d": 8,
-        "r": 0,
+        "r": 83,
         "b": 2313,
         "x": 144,
         "a": 0
@@ -288,9 +288,9 @@
     },
     "#GPJQ80RQV": {
       "watchingSince": "2026-12-16T21:05:49Z",
-      "lastActive": null,
+      "lastActive": "2026-12-17T02:05:50Z",
       "sig": {
-        "d": 195,
+        "d": 278,
         "r": 78,
         "b": 2283,
         "x": 137,
@@ -376,11 +376,11 @@
     },
     "#LGRJVJLUV": {
       "watchingSince": "2026-12-16T21:05:49Z",
-      "lastActive": null,
+      "lastActive": "2026-12-17T02:05:50Z",
       "sig": {
         "d": 0,
         "r": 0,
-        "b": 2670,
+        "b": 2647,
         "x": 156,
         "a": 0
       }

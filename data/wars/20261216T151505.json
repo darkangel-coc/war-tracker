@@ -11,9 +11,9 @@
     "name": "*Dark Angel 2™",
     "clanLevel": 22,
     "badge": "https://api-assets.clashofclans.com/badges/200/9gu7ZfUljm0fX4EftXljEz2w3cvSqH68XTvkKSjjtqk.png",
-    "stars": 48,
-    "destructionPercentage": 67.8,
-    "attacks": 19,
+    "stars": 52,
+    "destructionPercentage": 73.6,
+    "attacks": 21,
     "members": [
       {
         "tag": "#2UYY8JYPP",
@@ -253,7 +253,22 @@
         "name": ".PENGGAPLUK.",
         "townhallLevel": 15,
         "mapPosition": 17,
-        "attacks": [],
+        "attacks": [
+          {
+            "defenderTag": "#QC2R8Q0QV",
+            "stars": 3,
+            "destructionPercentage": 100,
+            "order": 47,
+            "duration": 139
+          },
+          {
+            "defenderTag": "#2PJLJYLC2",
+            "stars": 3,
+            "destructionPercentage": 100,
+            "order": 48,
+            "duration": 112
+          }
+        ],
         "opponentAttacks": 0
       },
       {
