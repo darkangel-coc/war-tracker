@@ -13,7 +13,7 @@
     "badge": "https://api-assets.clashofclans.com/badges/200/9gu7ZfUljm0fX4EftXljEz2w3cvSqH68XTvkKSjjtqk.png",
     "stars": 74,
     "destructionPercentage": 99,
-    "attacks": 38,
+    "attacks": 41,
     "members": [
       {
         "tag": "#2UYY8JYPP",
@@ -296,7 +296,22 @@
         "name": "hasby cland",
         "townhallLevel": 19,
         "mapPosition": 4,
-        "attacks": [],
+        "attacks": [
+          {
+            "defenderTag": "#QRUC9QUJ8",
+            "stars": 1,
+            "destructionPercentage": 72,
+            "order": 74,
+            "duration": 97
+          },
+          {
+            "defenderTag": "#8UJ9P0PJY",
+            "stars": 1,
+            "destructionPercentage": 76,
+            "order": 75,
+            "duration": 142
+          }
+        ],
         "opponentAttacks": 1
       },
       {
@@ -396,7 +411,15 @@
         "name": "marc",
         "townhallLevel": 15,
         "mapPosition": 13,
-        "attacks": [],
+        "attacks": [
+          {
+            "defenderTag": "#QC2R8Q0QV",
+            "stars": 3,
+            "destructionPercentage": 100,
+            "order": 76,
+            "duration": 154
+          }
+        ],
         "opponentAttacks": 1
       },
       {
@@ -428,7 +451,7 @@
         "townhallLevel": 19,
         "mapPosition": 3,
         "attacks": [],
-        "opponentAttacks": 2
+        "opponentAttacks": 3
       },
       {
         "tag": "#2J822Q20Q",
@@ -507,9 +530,9 @@
     "name": "Pakistan",
     "clanLevel": 24,
     "badge": "https://api-assets.clashofclans.com/badges/200/5Avr9Bja7u_8PL-9CaVGovasIIq-EO6lWMgon2Olb9Y.png",
-    "stars": 74,
-    "destructionPercentage": 98.72,
-    "attacks": 34,
+    "stars": 75,
+    "destructionPercentage": 100,
+    "attacks": 35,
     "members": [
       {
         "tag": "#V2YY9Q0U",
