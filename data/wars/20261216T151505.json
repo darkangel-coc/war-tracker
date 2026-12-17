@@ -398,7 +398,7 @@
         "townhallLevel": 19,
         "mapPosition": 3,
         "attacks": [],
-        "opponentAttacks": 1
+        "opponentAttacks": 2
       },
       {
         "tag": "#2J822Q20Q",
@@ -479,7 +479,7 @@
     "badge": "https://api-assets.clashofclans.com/badges/200/5Avr9Bja7u_8PL-9CaVGovasIIq-EO6lWMgon2Olb9Y.png",
     "stars": 74,
     "destructionPercentage": 98.72,
-    "attacks": 33,
+    "attacks": 34,
     "members": [
       {
         "tag": "#V2YY9Q0U",

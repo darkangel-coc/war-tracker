@@ -818,7 +818,7 @@
       "role": "member",
       "townHallLevel": 15,
       "warStars": 2731,
-      "warPreference": "out",
+      "warPreference": "in",
       "attackWins": 0,
       "donations": 83,
       "donationsReceived": 0,
@@ -861,7 +861,7 @@
       "role": "admin",
       "townHallLevel": 15,
       "warStars": 2806,
-      "warPreference": "out",
+      "warPreference": "in",
       "attackWins": 0,
       "donations": 57,
       "donationsReceived": 0,
@@ -1415,7 +1415,7 @@
         },
         {
           "name": "Grand Warden",
-          "level": 26,
+          "level": 27,
           "maxLevel": 90
         },
         {
