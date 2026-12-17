@@ -1,11 +1,11 @@
-import { CONFIG } from './config.js?v=33a09e47';
-import { hashPassphrase } from './hash.js?v=33a09e47';
-import { isClanMember, normalizeTag } from './gate.js?v=33a09e47';
-import { roundPct, statsFromWars, sortStats, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder } from './stats.js?v=33a09e47';
-import { cwlProgress, planRound } from './cwl.js?v=33a09e47';
-import { buildLineup, livePins, ROTATE_AFTER, SIZES, heroRatio } from './lineup.js?v=33a09e47';
-import { checkInList, lastActive, lastActiveText } from './checkin.js?v=33a09e47';
-import { joinInfo, membershipText, playerWars } from './players.js?v=33a09e47';
+import { CONFIG } from './config.js?v=bc6026df';
+import { hashPassphrase } from './hash.js?v=bc6026df';
+import { isClanMember, normalizeTag } from './gate.js?v=bc6026df';
+import { roundPct, statsFromWars, sortStats, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder } from './stats.js?v=bc6026df';
+import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=bc6026df';
+import { buildLineup, livePins, ROTATE_AFTER, SIZES, heroRatio } from './lineup.js?v=bc6026df';
+import { checkInList, lastActive, lastActiveText } from './checkin.js?v=bc6026df';
+import { joinInfo, membershipText, playerWars } from './players.js?v=bc6026df';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -698,7 +698,7 @@ function renderCwl() {
     $('cwl-plan-title').textContent = `Round ${plan.round} plan`;
     $('cwl-plan-note').textContent = [
       plan.source === 'roster' ? 'From the league roster' : 'From the sign-ups',
-      `${plan.lineup.length} play${plan.bench.length ? `, ${plan.bench.length} rest` : ''}`,
+      plan.lineup.length < CWL_ROUND_SIZE ? `${plan.lineup.length} of ${CWL_ROUND_SIZE} spots filled` : `${plan.lineup.length} play${plan.bench.length ? `, ${plan.bench.length} rest` : ''}`,
       plan.outOfReach ? `${plan.outOfReach} can't reach ${CONFIG.cwlFullStars} stars any more` : '',
     ].filter(Boolean).join(' · ');
     const planTable = (rows, withNumber) => [
