@@ -1,6 +1,19 @@
 {
   "wars": [
     {
+      "id": "20261218T150604",
+      "state": "preparation",
+      "startTime": "2026-12-18T15:06:04Z",
+      "endTime": "2026-12-19T15:06:04Z",
+      "teamSize": 20,
+      "attacksPerMember": 2,
+      "opponentName": "Oms Avengers",
+      "clanStars": 0,
+      "opponentStars": 0,
+      "attacksUsed": 0,
+      "attacksAvailable": 40
+    },
+    {
       "id": "20261216T151505",
       "state": "warEnded",
       "startTime": "2026-12-16T15:15:05Z",
