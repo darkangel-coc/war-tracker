@@ -1,10 +1,10 @@
-import { CONFIG } from './config.js?v=721924e6';
-import { hashPassphrase } from './hash.js?v=721924e6';
-import { isClanMember, normalizeTag } from './gate.js?v=721924e6';
-import { statsFromWars, sortStats, starsText, isEnded, warResult, warRecord, playerForm, newStarsByOrder } from './stats.js?v=721924e6';
-import { buildLineup, ROTATE_AFTER, SIZES, heroRatio } from './lineup.js?v=721924e6';
-import { checkInList, lastActive, lastActiveText } from './checkin.js?v=721924e6';
-import { joinInfo, membershipText, playerWars } from './players.js?v=721924e6';
+import { CONFIG } from './config.js?v=568646ad';
+import { hashPassphrase } from './hash.js?v=568646ad';
+import { isClanMember, normalizeTag } from './gate.js?v=568646ad';
+import { statsFromWars, sortStats, starsText, isEnded, warResult, warRecord, playerForm, newStarsByOrder } from './stats.js?v=568646ad';
+import { buildLineup, ROTATE_AFTER, SIZES, heroRatio } from './lineup.js?v=568646ad';
+import { checkInList, lastActive, lastActiveText } from './checkin.js?v=568646ad';
+import { joinInfo, membershipText, playerWars } from './players.js?v=568646ad';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -125,9 +125,15 @@ function thIcon(level) {
   const n = Number(level);
   if (!n) return null;
   const chip = h('span', { class: 'th', title: `Town Hall ${n}` });
-  const img = h('img', { src: `assets/th/th${n}.webp`, alt: `TH${n}`, loading: 'lazy', on: { error: () => { chip.classList.add('noimg'); img.remove(); } } });
+  const img = h('img', { src: `assets/th/th${n}.webp`, alt: `TH${n}`, decoding: 'sync', on: { error: () => { chip.classList.add('noimg'); img.remove(); } } });
   chip.append(img, h('span', { class: 'th-lvl' }, n));
   return chip;
+}
+// Start loading the town hall icons the page will need, so they are ready when the tables are drawn.
+function preloadThIcons(members, wars) {
+  const levels = new Set(members.map((m) => m.townHallLevel));
+  for (const w of wars) for (const m of w.clan?.members ?? []) levels.add(m.townhallLevel);
+  for (const n of levels) if (Number(n)) new Image().src = `assets/th/th${Number(n)}.webp`;
 }
 const playerHref = (tag) => `#player/${String(tag).replace(/^#/, '')}`;
 const nameCell = (name, level, tag) => h('td', { class: 'sticky-col' },
@@ -945,6 +951,7 @@ async function main() {
   try {
     const { wars, members, roster, activity } = await loadAll();
     Object.assign(playerView, { wars, members, roster, activity, loaded: true });
+    preloadThIcons(members, wars);
     setupCurrent(wars);
     const ours = wars.find((w) => w.clan?.badge)?.clan.badge; // newest saved war that has the badge
     if (ours) $('our-badge').replaceChildren(badgeImg(ours, 'lg'));

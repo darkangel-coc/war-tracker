@@ -19,8 +19,18 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   const url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== self.location.origin) return;
-  event.respondWith(networkFirst(req, url));
+  // Town hall icons never change under the same name: serve the saved copy first so they paint at once.
+  event.respondWith(url.pathname.includes('/assets/th/') ? cacheFirst(req) : networkFirst(req, url));
 });
+
+async function cacheFirst(req) {
+  const cache = await caches.open(CACHE);
+  const hit = await cache.match(req);
+  if (hit) return hit;
+  const res = await fetch(req);
+  if (res.ok) await cache.put(req, res.clone());
+  return res;
+}
 
 async function networkFirst(req, url) {
   const cache = await caches.open(CACHE);
