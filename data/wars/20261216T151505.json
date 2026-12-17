@@ -497,7 +497,7 @@
             "duration": 37
           }
         ],
-        "opponentAttacks": 1
+        "opponentAttacks": 2
       },
       {
         "tag": "#UCL2J2Y9",
@@ -547,7 +547,7 @@
     "badge": "https://api-assets.clashofclans.com/badges/200/5Avr9Bja7u_8PL-9CaVGovasIIq-EO6lWMgon2Olb9Y.png",
     "stars": 75,
     "destructionPercentage": 100,
-    "attacks": 38,
+    "attacks": 39,
     "members": [
       {
         "tag": "#V2YY9Q0U",
