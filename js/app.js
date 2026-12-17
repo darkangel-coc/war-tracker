@@ -1,11 +1,11 @@
-import { CONFIG } from './config.js?v=bdc31a39';
-import { hashPassphrase } from './hash.js?v=bdc31a39';
-import { isClanMember, normalizeTag } from './gate.js?v=bdc31a39';
-import { roundPct, statsFromWars, sortStats, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder } from './stats.js?v=bdc31a39';
-import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=bdc31a39';
-import { buildLineup, livePins, ROTATE_AFTER, SIZES, heroRatio } from './lineup.js?v=bdc31a39';
-import { checkInList, lastActive, lastActiveText } from './checkin.js?v=bdc31a39';
-import { joinInfo, membershipText, playerWars } from './players.js?v=bdc31a39';
+import { CONFIG } from './config.js?v=23403c28';
+import { hashPassphrase } from './hash.js?v=23403c28';
+import { isClanMember, normalizeTag } from './gate.js?v=23403c28';
+import { roundPct, statsFromWars, sortStats, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder } from './stats.js?v=23403c28';
+import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=23403c28';
+import { buildLineup, livePins, ROTATE_AFTER, SIZES, heroRatio } from './lineup.js?v=23403c28';
+import { checkInList, lastActive, lastActiveText } from './checkin.js?v=23403c28';
+import { joinInfo, membershipText, playerWars } from './players.js?v=23403c28';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -720,17 +720,18 @@ function renderCwl() {
   if (plan) {
     const inLeague = !!cwlView.latest; // before the league exists there are no season numbers yet
     const marks = lineupView.canEdit; // leaders get In / Out boxes
-    const cols = 3 + (inLeague ? 3 : 0) + (marks ? 2 : 0);
+    const cols = 4 + (inLeague ? 3 : 0) + (marks ? 2 : 0);
     $('cwl-note').textContent = [
       plan.source === 'roster' ? 'From the league roster' : 'From the sign-ups',
       plan.lineup.length < CWL_ROUND_SIZE ? `${plan.lineup.length} of ${CWL_ROUND_SIZE} spots filled` : `${plan.lineup.length} play${plan.bench.length ? `, ${plan.bench.length} rest` : ''}`,
       plan.outOfReach ? `${plan.outOfReach} can't reach ${stars} stars any more` : '',
       `${stars} stars for the full share`,
     ].filter(Boolean).join(' · ');
-    const row = (p, next) => {
+    const row = (p, next, number) => {
       const name = nameCell(p.name, p.townHallLevel, p.tag);
       if (p.tags?.length) name.append(h('div', { class: 'chips' }, p.tags.map((t) => h('span', { class: 'chip' }, t))));
       return h('tr', { class: next === 'Rests' ? 'rest' : '' },
+        h('td', { class: 'num dim' }, number ?? ''), // 1 to 15 for the players who play
         name,
         h('td', { class: 'num hide-sm' }, `TH${p.townHallLevel}`),
         inLeague ? h('td', { class: 'num' }, p.stars) : null,
@@ -742,6 +743,7 @@ function renderCwl() {
     };
     $('cwl-table').replaceChildren(
       h('thead', {}, h('tr', {},
+        h('th', { class: 'num' }, '#'),
         h('th', { class: 'sticky-col' }, 'Player'),
         h('th', { class: 'num hide-sm' }, 'TH'),
         inLeague ? h('th', { class: 'num' }, 'Stars') : null,
@@ -751,7 +753,7 @@ function renderCwl() {
         marks ? h('th', { class: 'num' }, 'In') : null,
         marks ? h('th', { class: 'num' }, 'Out') : null)),
       h('tbody', {},
-        plan.lineup.map((p) => row(p, 'Plays')),
+        plan.lineup.map((p, i) => row(p, 'Plays', i + 1)),
         plan.bench.length ? h('tr', { class: 'sep' }, h('td', { colspan: cols }, 'Resting this round')) : null,
         plan.bench.map((p) => row(p, 'Rests'))));
   } else {
@@ -772,13 +774,15 @@ function renderCwl() {
     ].join(' · ');
     $('cwl-results-table').replaceChildren(
       h('thead', {}, h('tr', {},
+        h('th', { class: 'num' }, '#'),
         h('th', { class: 'sticky-col' }, 'Player'),
         h('th', { class: 'num hide-sm' }, 'TH'),
         h('th', { class: 'num' }, 'Stars'),
         h('th', { class: 'num hide-sm' }, 'Avg %'),
         h('th', { class: 'num' }, `To ${stars}`),
         ...progress.roundList.map((n) => h('th', {}, `Round ${n}`)))),
-      h('tbody', {}, progress.rows.map((p) => h('tr', {},
+      h('tbody', {}, progress.rows.map((p, i) => h('tr', {},
+        h('td', { class: 'num dim' }, i + 1), // rank by stars
         nameCell(p.name, p.townHallLevel, p.tag),
         h('td', { class: 'num hide-sm' }, `TH${p.townHallLevel}`),
         h('td', { class: 'num' }, p.stars),
@@ -794,13 +798,16 @@ function renderCwl() {
   $('cwl-count').textContent = !CONFIG.availabilityUrl ? '' : `${signed} of 30 signed up`;
   $('cwl-clear').hidden = !lineupView.canEdit || !signed;
   $('cwl-clear').disabled = cwlView.busy;
+  let spot = 0;
   $('cwl-signup').replaceChildren(
     h('thead', {}, h('tr', {},
+      h('th', { class: 'num' }, '#'),
       h('th', { class: 'sticky-col' }, 'Player'),
       h('th', { class: 'num' }, 'In'),
       h('th', { class: 'num hide-sm' }, 'TH'),
       h('th', { class: 'hide-sm' }, 'Marked by'))),
     h('tbody', {}, members.map((m) => h('tr', {},
+      h('td', { class: 'num dim' }, cwlView.signed.has(m.tag) ? ++spot : ''), // counts the signed-up players: 1 to 30
       nameCell(m.name, m.townHallLevel, m.tag),
       h('td', { class: 'num' }, h('input', {
         type: 'checkbox', checked: cwlView.signed.has(m.tag), 'aria-label': `CWL sign-up: ${m.name}`,
