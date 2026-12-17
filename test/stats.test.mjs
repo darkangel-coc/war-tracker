@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { statsFromWars, sortStats, starsText } from '../js/stats.js';
+import { statsFromWars, sortStats, starsText, roundPct } from '../js/stats.js';
 import { hashPassphrase } from '../js/hash.js';
 
 const atk = (stars, pct, order) => ({ defenderTag: '#X', stars, destructionPercentage: pct, order });
@@ -74,4 +74,13 @@ test('playerForm: full, part, none and out of the roster, oldest first', () => {
   const m = (tag, n) => ({ tag, attacks: Array.from({ length: n }, () => ({})) });
   const wars = [mk('1', [m('#A', 2)]), mk('2', [m('#A', 1)]), mk('3', [m('#A', 0)]), mk('4', [m('#B', 2)])];
   assert.deepEqual(playerForm(wars, '#A'), ['full', 'part', 'none', 'out']);
+});
+
+test('percent only reads 100 when it is exactly 100', () => {
+  assert.equal(roundPct(100), 100);
+  assert.equal(roundPct(99.96), 99);
+  assert.equal(roundPct(99.5), 99);
+  assert.equal(roundPct(98.4), 98);
+  assert.equal(roundPct(50.5), 51);
+  assert.equal(roundPct(0), 0);
 });

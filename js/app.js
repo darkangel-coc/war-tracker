@@ -1,10 +1,10 @@
-import { CONFIG } from './config.js?v=aa29927e';
-import { hashPassphrase } from './hash.js?v=aa29927e';
-import { isClanMember, normalizeTag } from './gate.js?v=aa29927e';
-import { statsFromWars, sortStats, starsText, isEnded, warResult, warRecord, playerForm, newStarsByOrder } from './stats.js?v=aa29927e';
-import { buildLineup, ROTATE_AFTER, SIZES, heroRatio } from './lineup.js?v=aa29927e';
-import { checkInList, lastActive, lastActiveText } from './checkin.js?v=aa29927e';
-import { joinInfo, membershipText, playerWars } from './players.js?v=aa29927e';
+import { CONFIG } from './config.js?v=9769b65a';
+import { hashPassphrase } from './hash.js?v=9769b65a';
+import { isClanMember, normalizeTag } from './gate.js?v=9769b65a';
+import { roundPct, statsFromWars, sortStats, starsText, isEnded, warResult, warRecord, playerForm, newStarsByOrder } from './stats.js?v=9769b65a';
+import { buildLineup, ROTATE_AFTER, SIZES, heroRatio } from './lineup.js?v=9769b65a';
+import { checkInList, lastActive, lastActiveText } from './checkin.js?v=9769b65a';
+import { joinInfo, membershipText, playerWars } from './players.js?v=9769b65a';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -22,7 +22,7 @@ function h(tag, props = {}, ...children) {
   return el;
 }
 
-const pct = (n) => `${Math.round(n)}%`;
+const pct = (n) => `${roundPct(n)}%`;
 const fmtDate = (iso) => (iso ? new Date(iso).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : '—');
 const fmtShort = (iso) => (iso ? new Date(iso).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '—');
 const STATE_LABEL = { preparation: 'Preparation', inWar: 'Battle day', warEnded: 'Ended' };
@@ -265,7 +265,7 @@ function renderPlayers() {
     h('td', { class: 'num hide-sm' }, `TH${r.townhallLevel}`),
     h('td', { class: 'num hide-sm' }, `${r.wars}/${r.totalWars}`),
     h('td', { class: 'num' },
-      h('span', { class: 'bar' }, h('span', { style: `width:${Math.round(r.reliability * 100)}%` })),
+      h('span', { class: 'bar' }, h('span', { style: `width:${roundPct(r.reliability * 100)}%` })),
       `${r.used}/${r.available}`),
     h('td', {}, formDots(r.tag)),
     h('td', { class: `num hide-sm ${r.missed ? 'missed' : 'dim'}` }, r.missed),
@@ -783,7 +783,7 @@ function renderResults(past, pick) {
       h('td', {}, h('span', { class: `badge res-${r}` }, label[r])),
       h('td', { class: 'num' }, `${w.clan.stars}–${w.opponent.stars} ★`),
       h('td', { class: 'num' },
-        h('span', { class: 'bar' }, h('span', { style: `width:${avail ? Math.round((used / avail) * 100) : 0}%` })),
+        h('span', { class: 'bar' }, h('span', { style: `width:${avail ? roundPct((used / avail) * 100) : 0}%` })),
         `${used}/${avail}`));
   });
   $('results-table').replaceChildren(
