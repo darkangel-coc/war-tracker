@@ -1,10 +1,10 @@
-import { CONFIG } from './config.js?v=19b921fa';
-import { hashPassphrase } from './hash.js?v=19b921fa';
-import { isClanMember, normalizeTag } from './gate.js?v=19b921fa';
-import { roundPct, statsFromWars, sortStats, starsText, isEnded, warResult, warRecord, playerForm, newStarsByOrder } from './stats.js?v=19b921fa';
-import { buildLineup, livePins, ROTATE_AFTER, SIZES, heroRatio } from './lineup.js?v=19b921fa';
-import { checkInList, lastActive, lastActiveText } from './checkin.js?v=19b921fa';
-import { joinInfo, membershipText, playerWars } from './players.js?v=19b921fa';
+import { CONFIG } from './config.js?v=a43c87f3';
+import { hashPassphrase } from './hash.js?v=a43c87f3';
+import { isClanMember, normalizeTag } from './gate.js?v=a43c87f3';
+import { roundPct, statsFromWars, sortStats, starsText, isEnded, warResult, warRecord, playerForm, newStarsByOrder } from './stats.js?v=a43c87f3';
+import { buildLineup, livePins, ROTATE_AFTER, SIZES, heroRatio } from './lineup.js?v=a43c87f3';
+import { checkInList, lastActive, lastActiveText } from './checkin.js?v=a43c87f3';
+import { joinInfo, membershipText, playerWars } from './players.js?v=a43c87f3';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -230,7 +230,7 @@ const PLAYER_COLS = [
 ];
 
 const FORM_TEXT = { full: 'used all attacks', part: 'used some attacks', none: 'did not attack', out: 'not in the roster' };
-const view = { sortKey: 'reliability', sortDir: 'desc', showFormer: false, stats: [], currentTags: new Set(), endedCount: 0, formWars: [] };
+const view = { sortKey: 'avgStars', sortDir: 'desc', showFormer: false, stats: [], currentTags: new Set(), endedCount: 0, formWars: [] };
 
 /** A row of small dots, oldest war on the left. Hover (or long-press) a dot to see the war. */
 function formDots(tag) {
