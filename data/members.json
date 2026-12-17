@@ -8,7 +8,7 @@
       "warStars": 2523,
       "warPreference": "in",
       "attackWins": 30,
-      "donations": 3849,
+      "donations": 3927,
       "donationsReceived": 1583,
       "heroes": [
         {
@@ -134,11 +134,11 @@
       "name": "Flash⚡️",
       "role": "coLeader",
       "townHallLevel": 17,
-      "warStars": 2443,
+      "warStars": 2446,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 6566,
-      "donationsReceived": 4001,
+      "donations": 6681,
+      "donationsReceived": 4114,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -223,8 +223,8 @@
       "warStars": 1706,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 4343,
-      "donationsReceived": 4930,
+      "donations": 4456,
+      "donationsReceived": 5018,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -263,7 +263,7 @@
       "name": "ClarkDevil14",
       "role": "admin",
       "townHallLevel": 17,
-      "warStars": 2271,
+      "warStars": 2274,
       "warPreference": "in",
       "attackWins": 0,
       "donations": 47,
@@ -271,7 +271,7 @@
       "heroes": [
         {
           "name": "Barbarian King",
-          "level": 96,
+          "level": 97,
           "maxLevel": 115
         },
         {
@@ -310,7 +310,7 @@
       "warPreference": "in",
       "attackWins": 0,
       "donations": 2107,
-      "donationsReceived": 3145,
+      "donationsReceived": 3288,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -392,10 +392,10 @@
       "name": "Ecyor <3",
       "role": "leader",
       "townHallLevel": 19,
-      "warStars": 3857,
+      "warStars": 3862,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 447,
+      "donations": 501,
       "donationsReceived": 118,
       "heroes": [
         {
@@ -481,7 +481,7 @@
       "warStars": 2389,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 857,
+      "donations": 945,
       "donationsReceived": 526,
       "heroes": [
         {
@@ -653,8 +653,8 @@
       "warStars": 930,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 522,
-      "donationsReceived": 1305,
+      "donations": 578,
+      "donationsReceived": 1388,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -696,7 +696,7 @@
       "warStars": 1966,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 640,
+      "donations": 672,
       "donationsReceived": 514,
       "heroes": [
         {
@@ -774,7 +774,7 @@
       "name": ".EGME.",
       "role": "admin",
       "townHallLevel": 15,
-      "warStars": 2627,
+      "warStars": 2633,
       "warPreference": "out",
       "attackWins": 0,
       "donations": 90,
@@ -817,7 +817,7 @@
       "name": ".eng-galing.",
       "role": "member",
       "townHallLevel": 15,
-      "warStars": 2726,
+      "warStars": 2731,
       "warPreference": "out",
       "attackWins": 0,
       "donations": 83,
@@ -860,7 +860,7 @@
       "name": ".PENGGAPLUK.",
       "role": "admin",
       "townHallLevel": 15,
-      "warStars": 2800,
+      "warStars": 2806,
       "warPreference": "out",
       "attackWins": 0,
       "donations": 57,
@@ -942,6 +942,44 @@
       ]
     },
     {
+      "tag": "#2Q0LVCYV0",
+      "name": "leafar",
+      "role": "admin",
+      "townHallLevel": 14,
+      "warStars": 4748,
+      "warPreference": "in",
+      "attackWins": 0,
+      "donations": 30,
+      "donationsReceived": 526,
+      "heroes": [
+        {
+          "name": "Barbarian King",
+          "level": 75,
+          "maxLevel": 115
+        },
+        {
+          "name": "Archer Queen",
+          "level": 75,
+          "maxLevel": 115
+        },
+        {
+          "name": "Grand Warden",
+          "level": 50,
+          "maxLevel": 90
+        },
+        {
+          "name": "Royal Champion",
+          "level": 25,
+          "maxLevel": 60
+        },
+        {
+          "name": "Minion Prince",
+          "level": 50,
+          "maxLevel": 100
+        }
+      ]
+    },
+    {
       "tag": "#YVRRVVU9J",
       "name": "marc",
       "role": "member",
@@ -950,7 +988,7 @@
       "warPreference": "in",
       "attackWins": 0,
       "donations": 83,
-      "donationsReceived": 1200,
+      "donationsReceived": 1232,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -985,44 +1023,6 @@
       ]
     },
     {
-      "tag": "#2Q0LVCYV0",
-      "name": "leafar",
-      "role": "admin",
-      "townHallLevel": 14,
-      "warStars": 4748,
-      "warPreference": "in",
-      "attackWins": 0,
-      "donations": 30,
-      "donationsReceived": 449,
-      "heroes": [
-        {
-          "name": "Barbarian King",
-          "level": 75,
-          "maxLevel": 115
-        },
-        {
-          "name": "Archer Queen",
-          "level": 75,
-          "maxLevel": 115
-        },
-        {
-          "name": "Grand Warden",
-          "level": 50,
-          "maxLevel": 90
-        },
-        {
-          "name": "Royal Champion",
-          "level": 25,
-          "maxLevel": 60
-        },
-        {
-          "name": "Minion Prince",
-          "level": 50,
-          "maxLevel": 100
-        }
-      ]
-    },
-    {
       "tag": "#88QP9G9J8",
       "name": "C9ll911",
       "role": "member",
@@ -1040,12 +1040,12 @@
         },
         {
           "name": "Archer Queen",
-          "level": 76,
+          "level": 77,
           "maxLevel": 115
         },
         {
           "name": "Grand Warden",
-          "level": 49,
+          "level": 50,
           "maxLevel": 90
         },
         {
@@ -1112,7 +1112,7 @@
       "warPreference": "in",
       "attackWins": 0,
       "donations": 8,
-      "donationsReceived": 0,
+      "donationsReceived": 83,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -1151,10 +1151,10 @@
       "name": "NIGHT MARE",
       "role": "member",
       "townHallLevel": 14,
-      "warStars": 353,
+      "warStars": 359,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 195,
+      "donations": 278,
       "donationsReceived": 78,
       "heroes": [
         {
@@ -1164,12 +1164,12 @@
         },
         {
           "name": "Archer Queen",
-          "level": 84,
+          "level": 85,
           "maxLevel": 115
         },
         {
           "name": "Grand Warden",
-          "level": 58,
+          "level": 59,
           "maxLevel": 90
         },
         {
