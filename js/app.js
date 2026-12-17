@@ -1,10 +1,10 @@
-import { CONFIG } from './config.js?v=1a854c7d';
-import { hashPassphrase } from './hash.js?v=1a854c7d';
-import { isClanMember, normalizeTag } from './gate.js?v=1a854c7d';
-import { roundPct, statsFromWars, sortStats, starsText, isEnded, warResult, warRecord, playerForm, newStarsByOrder } from './stats.js?v=1a854c7d';
-import { buildLineup, livePins, ROTATE_AFTER, SIZES, heroRatio } from './lineup.js?v=1a854c7d';
-import { checkInList, lastActive, lastActiveText } from './checkin.js?v=1a854c7d';
-import { joinInfo, membershipText, playerWars } from './players.js?v=1a854c7d';
+import { CONFIG } from './config.js?v=6fc52a57';
+import { hashPassphrase } from './hash.js?v=6fc52a57';
+import { isClanMember, normalizeTag } from './gate.js?v=6fc52a57';
+import { roundPct, statsFromWars, sortStats, starsText, isEnded, warResult, warRecord, playerForm, newStarsByOrder } from './stats.js?v=6fc52a57';
+import { buildLineup, livePins, ROTATE_AFTER, SIZES, heroRatio } from './lineup.js?v=6fc52a57';
+import { checkInList, lastActive, lastActiveText } from './checkin.js?v=6fc52a57';
+import { joinInfo, membershipText, playerWars } from './players.js?v=6fc52a57';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -25,6 +25,8 @@ function h(tag, props = {}, ...children) {
 // Whole percent by default; pass decimals for totals and averages (a trailing .0 is dropped: 50%, 98.9%)
 const pct = (n, decimals = 0) => `${roundPct(n, decimals)}%`;
 const fmtDate = (iso) => (iso ? new Date(iso).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : '—');
+// Date only, for lists of wars: wars can't overlap, so the date alone tells them apart
+const fmtWarDay = (iso) => (iso ? new Date(iso).toLocaleDateString([], { month: 'short', day: 'numeric' }) : '—');
 const fmtShort = (iso) => (iso ? new Date(iso).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '—');
 const STATE_LABEL = { preparation: 'Preparation', inWar: 'Battle day', warEnded: 'Ended' };
 
@@ -799,7 +801,7 @@ function renderResults(past, pick) {
     const avail = w.clan.members.length * w.attacksPerMember;
     const r = warResult(w);
     return h('tr', {},
-      h('td', { class: 'sticky-col' }, h('button', { class: 'linkbtn', title: 'Show this war below', on: { click: () => pick(w.id) } }, fmtShort(w.startTime))),
+      h('td', { class: 'sticky-col' }, h('button', { class: 'linkbtn', title: 'Show this war below', on: { click: () => pick(w.id) } }, fmtWarDay(w.startTime))),
       h('td', { class: 'opp' }, badgeImg(w.opponent.badge), w.opponent.name),
       h('td', {}, h('span', { class: `badge res-${r}` }, label[r])),
       h('td', { class: 'num' }, `${w.clan.stars}–${w.opponent.stars} ★`),
@@ -828,7 +830,7 @@ function setupPast(wars) {
     return;
   }
   for (const w of past) {
-    select.append(h('option', { value: w.id }, `${fmtDate(w.startTime)} vs ${w.opponent.name}`));
+    select.append(h('option', { value: w.id }, `${fmtWarDay(w.startTime)} vs ${w.opponent.name}`));
   }
   const show = (id) => {
     select.value = id;
