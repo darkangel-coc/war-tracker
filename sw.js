@@ -2,6 +2,8 @@
 // Network first for everything, so war data is never staler than the live site. The saved copy is used
 // only when the network fails. Only this site's own files are handled (not the Worker, fonts or analytics).
 const CACHE = 'wt-v1'; // keep the name: changing it would throw away everyone's saved copy
+const BADGE_HOST = 'https://api-assets.clashofclans.com';
+const MAX_BADGES = 60; // opponents change every war: keep the newest ones only
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png'];
 
 self.addEventListener('install', (event) => {
@@ -18,7 +20,10 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   const url = new URL(req.url);
-  if (req.method !== 'GET' || url.origin !== self.location.origin) return;
+  if (req.method !== 'GET') return;
+  // Clan badges come from Supercell's image host. The file name is a hash of the image, so a saved copy never goes stale.
+  if (url.origin === BADGE_HOST && url.pathname.startsWith('/badges/')) return event.respondWith(cacheFirst(req));
+  if (url.origin !== self.location.origin) return;
   // Town hall icons never change under the same name: serve the saved copy first so they paint at once.
   event.respondWith(url.pathname.includes('/assets/th/') ? cacheFirst(req) : networkFirst(req, url));
 });
@@ -28,8 +33,17 @@ async function cacheFirst(req) {
   const hit = await cache.match(req);
   if (hit) return hit;
   const res = await fetch(req);
-  if (res.ok) await cache.put(req, res.clone());
+  // An image loaded from another site comes back "opaque": it can be saved but its status can't be read
+  if (res.ok || res.type === 'opaque') {
+    await cache.put(req, res.clone());
+    if (new URL(req.url).origin === BADGE_HOST) await trimBadges(cache);
+  }
   return res;
+}
+
+async function trimBadges(cache) {
+  const badges = (await cache.keys()).filter((r) => r.url.startsWith(`${BADGE_HOST}/badges/`));
+  for (const old of badges.slice(0, Math.max(0, badges.length - MAX_BADGES))) await cache.delete(old); // oldest first
 }
 
 async function networkFirst(req, url) {

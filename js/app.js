@@ -1,10 +1,10 @@
-import { CONFIG } from './config.js?v=3567546c';
-import { hashPassphrase } from './hash.js?v=3567546c';
-import { isClanMember, normalizeTag } from './gate.js?v=3567546c';
-import { statsFromWars, sortStats, starsText, isEnded, warResult, warRecord, playerForm, newStarsByOrder } from './stats.js?v=3567546c';
-import { buildLineup, ROTATE_AFTER, SIZES, heroRatio } from './lineup.js?v=3567546c';
-import { checkInList, lastActive, lastActiveText } from './checkin.js?v=3567546c';
-import { joinInfo, membershipText, playerWars } from './players.js?v=3567546c';
+import { CONFIG } from './config.js?v=ccb6ed17';
+import { hashPassphrase } from './hash.js?v=ccb6ed17';
+import { isClanMember, normalizeTag } from './gate.js?v=ccb6ed17';
+import { statsFromWars, sortStats, starsText, isEnded, warResult, warRecord, playerForm, newStarsByOrder } from './stats.js?v=ccb6ed17';
+import { buildLineup, ROTATE_AFTER, SIZES, heroRatio } from './lineup.js?v=ccb6ed17';
+import { checkInList, lastActive, lastActiveText } from './checkin.js?v=ccb6ed17';
+import { joinInfo, membershipText, playerWars } from './players.js?v=ccb6ed17';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -163,7 +163,7 @@ const nameCell = (name, level, tag) => h('td', { class: 'sticky-col' }, canSeePr
 // Clan badge from the API. Only Supercell's API image host is used, and a broken image just disappears.
 function badgeImg(url, size = 'sm') {
   if (!url || !/^https:\/\/api-assets\.clashofclans\.com\//.test(url)) return null;
-  return h('img', { class: `clan-badge ${size}`, src: url, alt: '', loading: 'lazy', on: { error: (e) => e.target.remove() } });
+  return h('img', { class: `clan-badge ${size}`, src: url, alt: '', loading: size === 'lg' ? null : 'lazy', on: { error: (e) => e.target.remove() } });
 }
 
 function stat(label, value, sub) {
