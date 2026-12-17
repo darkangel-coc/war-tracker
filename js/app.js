@@ -1,11 +1,11 @@
-import { CONFIG } from './config.js?v=23403c28';
-import { hashPassphrase } from './hash.js?v=23403c28';
-import { isClanMember, normalizeTag } from './gate.js?v=23403c28';
-import { roundPct, statsFromWars, sortStats, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder } from './stats.js?v=23403c28';
-import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=23403c28';
-import { buildLineup, livePins, ROTATE_AFTER, SIZES, heroRatio } from './lineup.js?v=23403c28';
-import { checkInList, lastActive, lastActiveText } from './checkin.js?v=23403c28';
-import { joinInfo, membershipText, playerWars } from './players.js?v=23403c28';
+import { CONFIG } from './config.js?v=e30c2516';
+import { hashPassphrase } from './hash.js?v=e30c2516';
+import { isClanMember, normalizeTag } from './gate.js?v=e30c2516';
+import { roundPct, statsFromWars, sortStats, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder } from './stats.js?v=e30c2516';
+import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=e30c2516';
+import { buildLineup, livePins, ROTATE_AFTER, SIZES, heroRatio } from './lineup.js?v=e30c2516';
+import { checkInList, lastActive, lastActiveText } from './checkin.js?v=e30c2516';
+import { joinInfo, membershipText, playerWars } from './players.js?v=e30c2516';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -439,6 +439,17 @@ function setLineupError(e, text) {
   lineupView.error = lineupView.offline ? 'No internet' : `${text} ${e.message}`;
 }
 
+// A return arrow, drawn as an icon: the arrow character turns into a coloured emoji on iPhones
+function undoIcon() {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  path.setAttribute('d', 'M9 14L4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11');
+  svg.append(path);
+  return svg;
+}
+
 function cloudOffIcon() {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   svg.setAttribute('viewBox', '0 0 24 24');
@@ -560,22 +571,23 @@ function renderLineup() {
   $('out-clear').disabled = lineupView.busy;
   $('in-clear').hidden = !lineupView.canEdit || !lineupView.pinned.size;
   $('in-clear').disabled = lineupView.busy;
+  // Back in (remove) is an icon in the first column so it never falls off a phone screen; the date of the mark shows on wide screens only
+  const canRemove = lineupView.canEdit;
   $('out-table').replaceChildren(
     h('thead', {}, h('tr', {},
+      canRemove ? h('th', { class: 'num rm-col' }, h('span', { class: 'sr-only' }, 'Remove')) : null,
       h('th', { class: 'sticky-col' }, 'Player'),
-      h('th', {}, 'Marked by'),
-      h('th', { class: 'num' }, h('span', { class: 'sr-only' }, 'Remove')))),
+      h('th', {}, 'Marked by'))),
     h('tbody', {}, away.map((m) => {
       const o = lineupView.out.get(m.tag);
-      const marked = o ? `${o.byName ?? '?'}${o.at ? `, ${fmtShort(o.at)}` : ''}` : '';
       return h('tr', {},
-        nameCell(m.name, m.townHallLevel, m.tag),
-        h('td', { class: 'dim' }, marked),
-        h('td', { class: 'num' }, lineupView.canEdit ? h('button', {
-          type: 'button', class: 'linkbtn', 'aria-label': `Remove ${m.name} from the Out list`,
+        canRemove ? h('td', { class: 'num rm-col' }, h('button', {
+          type: 'button', class: 'iconbtn', title: 'Back in', 'aria-label': `Put ${m.name} back in (remove from the Out list)`,
           disabled: lineupView.busy,
           on: { click: () => setOut(m.tag, false) },
-        }, 'Remove') : null));
+        }, undoIcon())) : null,
+        nameCell(m.name, m.townHallLevel, m.tag),
+        h('td', { class: 'dim' }, o ? (o.byName ?? '?') : '', o?.at ? h('span', { class: 'hide-sm' }, `, ${fmtShort(o.at)}`) : null));
     })));
 
   const help = $('out-help');
@@ -804,7 +816,7 @@ function renderCwl() {
       h('th', { class: 'num' }, '#'),
       h('th', { class: 'sticky-col' }, 'Player'),
       h('th', { class: 'num' }, 'In'),
-      h('th', { class: 'num hide-sm' }, 'TH'),
+      h('th', { class: 'num' }, 'TH'), // shown on phones too: there is room, and it helps when picking
       h('th', { class: 'hide-sm' }, 'Marked by'))),
     h('tbody', {}, members.map((m) => h('tr', {},
       h('td', { class: 'num dim' }, cwlView.signed.has(m.tag) ? ++spot : ''), // counts the signed-up players: 1 to 30
@@ -814,7 +826,7 @@ function renderCwl() {
         disabled: !lineupView.canEdit || cwlView.busy,
         on: { change: (e) => changeCwl('/cwl', { target: m.tag, in: e.target.checked }) },
       })),
-      h('td', { class: 'num hide-sm' }, `TH${m.townHallLevel}`),
+      h('td', { class: 'num' }, `TH${m.townHallLevel}`),
       h('td', { class: 'dim hide-sm' }, markedBy(cwlView.signed.get(m.tag)))))));
 
   const help = $('cwl-help');

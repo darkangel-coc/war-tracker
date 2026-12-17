@@ -85,7 +85,7 @@ a.who:hover .pname, a.who:focus-visible .pname { text-decoration: underline; tex
 label.check:has(#lineup-rotate) { font-size: .85rem; }
 .lineup-opts { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem 1rem; margin: 0 0 .85rem; font-size: .85rem; }
 #lineup-rotate { margin-left: 0; }
-#lineup-note { font-size: .85rem; margin: .5rem 0 .35rem; }
+#lineup-note, #cwl-note, #cwl-results-note, #cwl-count { font-size: .85rem; margin: .5rem 0 .35rem; } /* the helper line under each title */
 #players-note, #checkin-note { font-size: .85rem; }
 .size-hint { margin: 0 0 .5rem; padding: .6rem .8rem; border-radius: 10px; background: var(--table-head-bg); font-size: .9rem; line-height: 1.5; }
 .size-hint b { color: var(--gold); }
@@ -309,3 +309,9 @@ input[type=checkbox] { width: 1.15rem; height: 1.15rem; accent-color: var(--gold
 #cwl-table tr.sep td { background: var(--table-head-bg, rgba(0, 0, 0, .35)); color: var(--table-head-ink); font-family: var(--font-display); font-size: .85rem; }
 #cwl-table tr.rest td:not(.next):not(.mark) { opacity: .75; }
 #panel-results .section-head select { width: auto; max-width: 55%; }
+.iconbtn { background: none; border: 0; color: var(--gold, #f4d35e); font-size: 1.1rem; line-height: 1; padding: .25rem .5rem; cursor: pointer; }
+.iconbtn svg { width: 1.25rem; height: 1.25rem; display: block; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.iconbtn:hover { color: #fff; }
+.iconbtn:disabled { opacity: .5; cursor: default; }
+.iconbtn:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+#out-table .rm-col { width: 2.5rem; padding-left: .4rem; padding-right: 0; text-align: center; }
