@@ -1,11 +1,11 @@
-import { CONFIG } from './config.js?v=e08ab7a2';
-import { hashPassphrase } from './hash.js?v=e08ab7a2';
-import { isClanMember, normalizeTag } from './gate.js?v=e08ab7a2';
-import { roundPct, statsFromWars, sortStats, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder } from './stats.js?v=e08ab7a2';
-import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=e08ab7a2';
-import { buildLineup, livePins, ROTATE_AFTER, SIZES, heroRatio } from './lineup.js?v=e08ab7a2';
-import { checkInList, lastActive, lastActiveText } from './checkin.js?v=e08ab7a2';
-import { joinInfo, membershipText, playerWars } from './players.js?v=e08ab7a2';
+import { CONFIG } from './config.js?v=8162fd6a';
+import { hashPassphrase } from './hash.js?v=8162fd6a';
+import { isClanMember, normalizeTag } from './gate.js?v=8162fd6a';
+import { roundPct, statsFromWars, sortStats, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder } from './stats.js?v=8162fd6a';
+import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=8162fd6a';
+import { buildLineup, livePins, ROTATE_AFTER, SIZES, heroRatio } from './lineup.js?v=8162fd6a';
+import { checkInList, lastActive, lastActiveText } from './checkin.js?v=8162fd6a';
+import { joinInfo, membershipText, playerWars } from './players.js?v=8162fd6a';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -816,7 +816,7 @@ function renderCwl() {
       h('th', { class: 'num' }, '#'),
       h('th', { class: 'sticky-col' }, 'Player'),
       h('th', { class: 'num' }, 'In'),
-      h('th', { class: 'num' }, 'TH'), // shown on phones too: there is room, and it helps when picking
+      h('th', { class: 'num hide-sm' }, 'TH'),
       h('th', { class: 'hide-sm' }, 'Marked by'))),
     h('tbody', {}, members.map((m) => h('tr', {},
       h('td', { class: 'num dim' }, cwlView.signed.has(m.tag) ? ++spot : ''), // counts the signed-up players: 1 to 30
@@ -826,7 +826,7 @@ function renderCwl() {
         disabled: !lineupView.canEdit || cwlView.busy,
         on: { change: (e) => changeCwl('/cwl', { target: m.tag, in: e.target.checked }) },
       })),
-      h('td', { class: 'num' }, `TH${m.townHallLevel}`),
+      h('td', { class: 'num hide-sm' }, `TH${m.townHallLevel}`),
       h('td', { class: 'dim hide-sm' }, markedBy(cwlView.signed.get(m.tag)))))));
 
   const help = $('cwl-help');
