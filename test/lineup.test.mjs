@@ -236,3 +236,12 @@ test('war off in game does not leave a player out; it is noted in the Why', () =
   assert.ok(egme, 'still in the lineup');
   assert.match(egme.reason, /^Reliable · 4\/4 attacks .* · war off$/);
 });
+
+test('members on the Inactive list go last when they have little history, even if season activity is ignored', () => {
+  const wars = [war('1', [['#R', 'Reg', 2]])];
+  const members = [member('#R', 'Reg', 15), member('#N', 'Newbie', 14), member('#Z', 'Sleepy', 19)];
+  const r = buildLineup({ members, wars, teamSize: 2, inactive: new Set(['#Z']) });
+  assert.deepEqual(r.lineup.map((p) => p.name).sort(), ['Newbie', 'Reg']);
+  assert.match(r.bench[0].reason, /inactive/);
+  assert.doesNotMatch(r.bench[0].reason, /inactive \(0\)/); // not from attack wins, so no "(0)"
+});

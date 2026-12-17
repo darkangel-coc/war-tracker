@@ -14,6 +14,8 @@
 //       tier 1  active this season (multiplayer attacks > 0), or activity unknown
 //       tier 3  not active this season
 //     Activity is ignored while most of the clan shows 0 (a new season just started).
+//     Members on the Inactive list (checkin.js, passed in as `inactive`) count as not active too, so the lineup and
+//     that list agree. This only applies to players with little history; a proven war record still wins.
 //  3. The roster is filled from tier 0 first, then 1, 2, 3. Inside a tier, better hitters come first (hit score,
 //     in half-star steps), then the stronger player: town hall, hero levels (as % of max), war stars.
 //     Hit score = average NEW stars (stars an earlier attack had already taken on that base don't count, as in
@@ -27,8 +29,8 @@
 //  4. The picked players are listed strongest first, which is the suggested map order.
 //  5. Everyone else is "next in line", in the same order.
 
-import { statsFromWars, isEnded, newStarsByOrder, roundPct } from './stats.js?v=3f953cbd';
-import { joinInfo, fmtDay } from './players.js?v=3f953cbd';
+import { statsFromWars, isEnded, newStarsByOrder, roundPct } from './stats.js?v=bc3d947f';
+import { joinInfo, fmtDay } from './players.js?v=bc3d947f';
 
 export const WINDOW = 8;
 export const RELIABLE_AT = 0.8;
@@ -142,7 +144,7 @@ export function explain(p, windowWars, picked) {
   if (p.rotatedIn) return join('Rotated in', explain({ ...p, rotatedIn: false }, windowWars, true));
   if (LITTLE_HISTORY.has(p.status) || p.status === 'inactive') {
     const head = historyText(p, windowWars);
-    if (p.status === 'inactive') return join(head, 'inactive (0)', strength);
+    if (p.status === 'inactive') return join(head, p.active === false ? 'inactive (0)' : 'inactive', strength);
     return join(head, p.active === true ? `active (${p.attackWins})` : '', strength);
   }
   switch (p.status) {
@@ -152,7 +154,7 @@ export function explain(p, windowWars, picked) {
   }
 }
 
-export function buildLineup({ members, wars, teamSize, window = WINDOW, roster = null, rotateAfter = ROTATE_AFTER }) {
+export function buildLineup({ members, wars, teamSize, window = WINDOW, roster = null, rotateAfter = ROTATE_AFTER, inactive = new Set() }) {
   const ended = wars.filter(isEnded).sort((a, b) => b.id.localeCompare(a.id));
   const recent = ended.slice(0, window);
   const stats = new Map(statsFromWars(recent).map((s) => [s.tag, s]));
@@ -162,7 +164,7 @@ export function buildLineup({ members, wars, teamSize, window = WINDOW, roster =
     const stat = stats.get(m.tag) ?? null;
     let status = classify(stat, recent.length);
     const active = useActivity && typeof m.attackWins === 'number' ? m.attackWins > 0 : null;
-    if (LITTLE_HISTORY.has(status) && active === false) status = 'inactive';
+    if (LITTLE_HISTORY.has(status) && (active === false || inactive.has(m.tag))) status = 'inactive';
     return {
       tag: m.tag,
       name: m.name,

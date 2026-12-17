@@ -1,10 +1,10 @@
-import { CONFIG } from './config.js?v=3f953cbd';
-import { hashPassphrase } from './hash.js?v=3f953cbd';
-import { isClanMember, normalizeTag } from './gate.js?v=3f953cbd';
-import { roundPct, statsFromWars, sortStats, starsText, isEnded, warResult, warRecord, playerForm, newStarsByOrder } from './stats.js?v=3f953cbd';
-import { buildLineup, ROTATE_AFTER, SIZES, heroRatio } from './lineup.js?v=3f953cbd';
-import { checkInList, lastActive, lastActiveText } from './checkin.js?v=3f953cbd';
-import { joinInfo, membershipText, playerWars } from './players.js?v=3f953cbd';
+import { CONFIG } from './config.js?v=bc3d947f';
+import { hashPassphrase } from './hash.js?v=bc3d947f';
+import { isClanMember, normalizeTag } from './gate.js?v=bc3d947f';
+import { roundPct, statsFromWars, sortStats, starsText, isEnded, warResult, warRecord, playerForm, newStarsByOrder } from './stats.js?v=bc3d947f';
+import { buildLineup, ROTATE_AFTER, SIZES, heroRatio } from './lineup.js?v=bc3d947f';
+import { checkInList, lastActive, lastActiveText } from './checkin.js?v=bc3d947f';
+import { joinInfo, membershipText, playerWars } from './players.js?v=bc3d947f';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -402,7 +402,7 @@ function renderPlayer(tag) {
 // Anyone can read it. Leaders and co-leaders (by the tag entered at the gate) can change it; the Worker
 // checks this too. Marks stay until someone ticks the player back in.
 const EDIT_ROLES = new Set(['leader', 'coLeader']);
-const lineupView = { rotate: localStorage.getItem('wt-rotate') !== 'off', wars: [], members: [], roster: null, teamSize: 25, out: new Map(), canEdit: false, myTag: '', busy: false, error: '', offline: false };
+const lineupView = { rotate: localStorage.getItem('wt-rotate') !== 'off', wars: [], members: [], roster: null, teamSize: 25, out: new Map(), canEdit: false, myTag: '', busy: false, error: '', offline: false, inactive: new Set() };
 
 async function availabilityApi(path, body) {
   const res = await fetch(CONFIG.availabilityUrl + path, body
@@ -492,7 +492,7 @@ function renderLineup() {
   const away = lineupView.members.filter(isAway);
 
   const build = () => buildLineup({
-    members: available, wars: lineupView.wars, teamSize: lineupView.teamSize, roster: lineupView.roster,
+    inactive: lineupView.inactive, members: available, wars: lineupView.wars, teamSize: lineupView.teamSize, roster: lineupView.roster,
     rotateAfter: lineupView.rotate ? ROTATE_AFTER : 0,
   });
   let result = build();
@@ -566,10 +566,11 @@ function renderSizeHint(ready, suggested) {
   box.replaceChildren(...parts);
 }
 
-function setupLineup(wars, members, roster) {
+function setupLineup(wars, members, roster, activity) {
   lineupView.wars = wars;
   lineupView.members = members;
   lineupView.roster = roster;
+  lineupView.inactive = new Set(checkInList({ members, wars, roster, activity }).list.map((p) => p.tag));
   lineupView.myTag = CONFIG.gate === 'tag' ? (localStorage.getItem(STORE_KEY) ?? '') : '';
   const me = members.find((m) => m.tag === lineupView.myTag);
   lineupView.canEdit = !!CONFIG.availabilityUrl && !!me
@@ -1016,7 +1017,7 @@ async function main() {
     if (ours) $('our-badge').replaceChildren(badgeImg(ours, 'lg'));
     if (wars[0]?.clan?.name) $('clan-name').textContent = wars[0].clan.name; // the in-game name, as it is now
     setupPast(wars);
-    setupLineup(wars, members, roster);
+    setupLineup(wars, members, roster, activity);
     setupCheckIn(wars, members, roster, activity);
     setupRefresh(members);
     setupSession(members);
