@@ -1,11 +1,11 @@
-import { CONFIG } from './config.js?v=9a4f56c7';
-import { hashPassphrase } from './hash.js?v=9a4f56c7';
-import { isClanMember, normalizeTag } from './gate.js?v=9a4f56c7';
-import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=9a4f56c7';
-import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=9a4f56c7';
-import { buildLineup, livePins, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=9a4f56c7';
-import { checkInList, lastActive, lastActiveText } from './checkin.js?v=9a4f56c7';
-import { joinInfo, membershipText, playerWars } from './players.js?v=9a4f56c7';
+import { CONFIG } from './config.js?v=ff4bf58a';
+import { hashPassphrase } from './hash.js?v=ff4bf58a';
+import { isClanMember, normalizeTag } from './gate.js?v=ff4bf58a';
+import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=ff4bf58a';
+import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=ff4bf58a';
+import { buildLineup, livePins, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=ff4bf58a';
+import { checkInList, lastActive, lastActiveText } from './checkin.js?v=ff4bf58a';
+import { joinInfo, membershipText, playerWars } from './players.js?v=ff4bf58a';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -456,6 +456,7 @@ function renderPlayer(tag) {
       h('tbody', {}, rows)))
     : h('p', { class: 'muted' }, 'Not in any saved war yet.');
 
+  const leagueBox = h('div', { class: 'league' }); // filled in once the league files are loaded
   panel.replaceChildren(
     back,
     h('div', { class: 'player-head' }, thIcon(th), h('div', {}, h('h2', {}, name), h('p', { class: 'muted tag' }, tag))),
@@ -464,7 +465,53 @@ function renderPlayer(tag) {
     heroes,
     h('h3', {}, 'Wars', playerView.rollup?.wars ? h('span', { class: 'muted' }, ` latest ${playerView.rollup.keep}`) : null),
     table,
+    leagueBox,
   );
+  fillLeague(leagueBox, tag);
+}
+
+/** Every saved league season, newest first (made-up ones on localhost when there is no real data, see useSample). */
+let leagueSeasons = null;
+async function loadLeagueSeasons() {
+  if (leagueSeasons) return leagueSeasons;
+  try {
+    let ids, file;
+    if (await useSample()) {
+      ids = ['2027-01', '2026-12'];
+      file = (sid) => (sid === '2027-01' ? 'test/fixtures/cwl-sample.json' : `test/fixtures/cwl-sample-${sid}.json`);
+    } else {
+      ids = (await getJson('data/cwl/index.json')).seasons ?? [];
+      file = (sid) => `data/cwl/${sid}.json`;
+    }
+    leagueSeasons = await Promise.all(ids.map((sid) => getJson(file(sid))));
+  } catch {
+    leagueSeasons = []; // no league data yet
+  }
+  return leagueSeasons;
+}
+
+/** The League section of a profile: one row per saved season the player was in a round of, each round as stars and percent. */
+async function fillLeague(box, tag) {
+  const stars = CONFIG.cwlFullStars;
+  const found = (await loadLeagueSeasons()).map((season) => {
+    const progress = cwlProgress(season, stars);
+    const row = progress.rows.find((r) => r.tag === tag);
+    return row?.rounds ? { season, progress, row } : null;
+  }).filter(Boolean);
+  if (!found.length) return; // nothing to show: no section at all
+  const last = Math.max(...found.flatMap((f) => f.progress.roundList));
+  const rounds = Array.from({ length: last }, (_, i) => i + 1);
+  box.replaceChildren(
+    h('h3', {}, 'League'),
+    h('div', { class: 'table-wrap' }, h('table', {},
+      h('thead', {}, h('tr', {},
+        h('th', { class: 'sticky-col' }, 'Season'),
+        h('th', { class: 'num' }, 'Stars'),
+        ...rounds.map((n) => h('th', {}, `Round ${n}`)))),
+      h('tbody', {}, found.map(({ season, row }) => h('tr', {},
+        h('td', { class: 'sticky-col' }, fmtSeason(season.season)),
+        h('td', { class: 'num' }, row.stars),
+        ...rounds.map((n) => roundCell(row.byRound?.[n]))))))));
 }
 
 // ---------- Lineup view ----------
