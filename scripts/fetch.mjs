@@ -81,7 +81,7 @@ async function saveWar({ fetchJson, clanTag, dataDir, log }) {
 // ---------- Lineup plan snapshots ----------
 // The page works out the suggested lineup every time it loads, so afterwards there is nothing to compare the war
 // against. While a war is in preparation we save the suggestion (just the player tags) next to it, using the same rules and
-// the leaders' In / Out marks (`pinned` = the ones a leader set in), so the page can show whether it was followed. A war's
+// the leaders' In / Out marks (`pinned` = the ones a leader set in, `out` = the clan members they set out), so the page can show whether it was followed. A war's
 // roster is locked once the war is found, so the plan is saved once. A league round's lineup can still change until the round starts, so its plan is refreshed each run during preparation.
 
 /** The leaders' In / Out marks from the Worker. Best effort: without them the plan is just the rules. */
@@ -117,7 +117,7 @@ async function saveWarPlan({ dataDir, currentId, marks, now, log }) {
     // In marks are made before the war is found, so they count for it: only marks older than the war before it are stale
     pinned: new Set(livePins(marks.in, wars.filter((w) => w.id !== war.id)).map((m) => m.tag)),
   });
-  const changed = await writeIfChanged(file, toJson({ ...war, plan: { tags: lineup.map((p) => p.tag), pinned: lineup.filter((p) => p.pinned).map((p) => p.tag) } }));
+  const changed = await writeIfChanged(file, toJson({ ...war, plan: { tags: lineup.map((p) => p.tag), pinned: lineup.filter((p) => p.pinned).map((p) => p.tag), out: members.filter((m) => out.has(m.tag)).map((m) => m.tag) } }));
   log(`War plan ${currentId}: ${lineup.length} suggested, ${changed ? 'saved' : 'unchanged'}.`);
 }
 
@@ -207,7 +207,10 @@ export async function saveCwl({ fetchJson, clanTag, dataDir, log, marks = { out:
       const plan = planRound({ roster, rounds: rounds.filter((x) => x.round < r.round) }, [], {
         fullStars: CONFIG.cwlFullStars, performance, pinned, away: new Set(marks.out.map((o) => o.tag)),
       });
-      if (plan?.round === r.round) r.plan = { tags: plan.lineup.map((p) => p.tag), pinned: plan.lineup.filter((p) => pinned.has(p.tag)).map((p) => p.tag) };
+      if (plan?.round === r.round) {
+        const away = new Set(marks.out.map((o) => o.tag));
+        r.plan = { tags: plan.lineup.map((p) => p.tag), pinned: plan.lineup.filter((p) => pinned.has(p.tag)).map((p) => p.tag), out: roster.filter((m) => away.has(m.tag)).map((m) => m.tag) };
+      }
       else if (saved) r.plan = saved;
     } else if (saved) r.plan = saved;
   }

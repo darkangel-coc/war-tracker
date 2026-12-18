@@ -1,11 +1,11 @@
-import { CONFIG } from './config.js?v=3e27b1d5';
-import { hashPassphrase } from './hash.js?v=3e27b1d5';
-import { isClanMember, normalizeTag } from './gate.js?v=3e27b1d5';
-import { roundPct, statsFromWars, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=3e27b1d5';
-import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=3e27b1d5';
-import { buildLineup, livePins, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=3e27b1d5';
-import { checkInList, lastActive, lastActiveText } from './checkin.js?v=3e27b1d5';
-import { joinInfo, membershipText, playerWars } from './players.js?v=3e27b1d5';
+import { CONFIG } from './config.js?v=ec834bf9';
+import { hashPassphrase } from './hash.js?v=ec834bf9';
+import { isClanMember, normalizeTag } from './gate.js?v=ec834bf9';
+import { roundPct, statsFromWars, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=ec834bf9';
+import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=ec834bf9';
+import { buildLineup, livePins, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=ec834bf9';
+import { checkInList, lastActive, lastActiveText } from './checkin.js?v=ec834bf9';
+import { joinInfo, membershipText, playerWars } from './players.js?v=ec834bf9';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -135,7 +135,7 @@ function addSampleWarPlans(wars, members) {
   if (active) {
     const inWar = new Set(active.clan.members.map((m) => m.tag));
     const spare = members.filter((m) => !inWar.has(m.tag)).slice(0, 2).map((m) => m.tag);
-    active.plan = { tags: [...active.clan.members.slice(2).map((m) => m.tag), ...spare], pinned: active.clan.members.slice(2, 4).map((m) => m.tag) };
+    active.plan = { tags: [...active.clan.members.slice(2).map((m) => m.tag), ...spare], pinned: active.clan.members.slice(2, 4).map((m) => m.tag), out: [active.clan.members[0].tag] };
   }
 }
 
@@ -239,6 +239,7 @@ function renderWar(war, p) {
 
   const planned = war.plan?.tags && p !== 'past' ? new Set(war.plan.tags) : null; // the plan saved during preparation, shown on the active war only
   const setIn = new Set(war.plan?.pinned ?? []); // the ones a leader set in
+  const setOut = new Set(war.plan?.out ?? []); // the ones a leader set out
   const oppPos = new Map(war.opponent.members.map((m) => [m.tag, m.mapPosition]));
   const fresh = newStarsByOrder(war);
   const cols = Array.from({ length: war.attacksPerMember }, (_, i) => `Attack ${i + 1}`);
@@ -252,7 +253,7 @@ function renderWar(war, p) {
     return h('tr', {},
       h('td', { class: 'num dim' }, m.mapPosition),
       nameCell(m.name, m.townhallLevel, m.tag),
-      planned ? (setIn.has(m.tag) ? h('td', { class: 'setin hide-sm' }, 'Set in') : planned.has(m.tag) ? h('td', { class: 'dim hide-sm' }, 'Suggested') : h('td', { class: 'added hide-sm' }, 'Added')) : null,
+      planned ? (setIn.has(m.tag) ? h('td', { class: 'setin hide-sm' }, 'Set in') : planned.has(m.tag) ? h('td', { class: 'dim hide-sm' }, 'Suggested') : h('td', { class: 'added hide-sm', title: setOut.has(m.tag) ? 'A leader set this player out' : '' }, setOut.has(m.tag) ? 'Set out' : 'Added')) : null,
       ...cells);
   });
 

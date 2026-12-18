@@ -23,7 +23,7 @@ const planFor = (lineup, n) => {
   if (n < 3) return undefined;
   const spare = roster.filter((m) => !lineup.includes(m));
   const tags = [...lineup.slice(2).map((m) => m.tag), ...spare.slice(0, 2).map((m) => m.tag)];
-  return { tags, pinned: lineup.slice(2, 4).map((m) => m.tag) };
+  return { tags, pinned: lineup.slice(2, 4).map((m) => m.tag), out: [lineup[0].tag] };
 };
 
 /** One season. `stateOf(n)`: 'warEnded' | 'inWar' | 'preparation' for round n. */

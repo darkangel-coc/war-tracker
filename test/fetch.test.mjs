@@ -353,12 +353,12 @@ test('a war in preparation gets a plan once (marks respected); a later change to
   await run({ fetchJson: fakeApi({ war: rawWar('preparation') }), dataDir, log: quiet, fetchMarks }); // first run: members not saved yet
   assert.equal((await savedWar(dataDir)).plan, undefined);
   await run({ fetchJson: fakeApi({ war: rawWar('preparation') }), dataDir, log: quiet, fetchMarks });
-  assert.deepEqual((await savedWar(dataDir)).plan, { tags: ['#A'], pinned: [] });
+  assert.deepEqual((await savedWar(dataDir)).plan, { tags: ['#A'], pinned: [], out: ['#B'] });
   marks.out = [];
   marks.in = [{ tag: '#B' }]; // the roster is locked now: a later change must not rewrite the plan
   await run({ fetchJson: fakeApi({ war: rawWar('preparation') }), dataDir, log: quiet, fetchMarks });
   await run({ fetchJson: fakeApi({ war: rawWar('inWar') }), dataDir, log: quiet, fetchMarks });
-  assert.deepEqual((await savedWar(dataDir)).plan, { tags: ['#A'], pinned: [] });
+  assert.deepEqual((await savedWar(dataDir)).plan, { tags: ['#A'], pinned: [], out: ['#B'] });
 });
 
 test('a failing marks call does not stop the fetch', async () => {
@@ -382,6 +382,7 @@ test('a league round in preparation gets a plan (with set-in tags), kept after t
   const plan = (await read()).rounds[0].plan;
   assert.deepEqual([...plan.tags].sort(), ['#A', '#B']);
   assert.deepEqual(plan.pinned, ['#B']);
+  assert.deepEqual(plan.out, []);
   await saveCwl({ fetchJson: api('inWar'), clanTag: OURS, dataDir, log: quiet, marks: { out: [{ tag: '#B' }], in: [] } });
   assert.deepEqual((await read()).rounds[0].plan, plan); // not recomputed once the round has started
 });
