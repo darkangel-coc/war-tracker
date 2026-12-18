@@ -344,6 +344,16 @@ input[type=checkbox] { width: 1.15rem; height: 1.15rem; accent-color: var(--gold
 
 /* A player a leader added who was not in the plan: a choice, not a mistake */
 td.added { color: var(--gold); }
+.fl { display: inline-flex; width: 1.15rem; height: 1.15rem; vertical-align: middle; }
+.fl svg { width: 100%; height: 100%; }
+.fl .thumb { width: 100%; height: 100%; vertical-align: 0; }
+.fl-suggested { color: var(--table-muted); }
+.fl-added { color: var(--gold); }
+.fl-suggested svg, .fl-added svg { fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+th.fl-col, td.fl-col { text-align: center; }
+.from-key { margin: 0 0 .5rem; font-size: .85rem; }
+.from-key b { color: var(--text); font-weight: 600; }
+.from-key .fl { width: 1rem; height: 1rem; margin-right: .1rem; }
 td.setin { color: var(--table-good); }
 
 /* CWL: the opponent under a round's name */

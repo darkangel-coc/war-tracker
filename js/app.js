@@ -1,11 +1,11 @@
-import { CONFIG } from './config.js?v=cf6f5c43';
-import { hashPassphrase } from './hash.js?v=cf6f5c43';
-import { isClanMember, normalizeTag } from './gate.js?v=cf6f5c43';
-import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=cf6f5c43';
-import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=cf6f5c43';
-import { buildLineup, livePins, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=cf6f5c43';
-import { checkInList, lastActive, lastActiveText } from './checkin.js?v=cf6f5c43';
-import { joinInfo, membershipText, playerWars } from './players.js?v=cf6f5c43';
+import { CONFIG } from './config.js?v=a3c6818c';
+import { hashPassphrase } from './hash.js?v=a3c6818c';
+import { isClanMember, normalizeTag } from './gate.js?v=a3c6818c';
+import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=a3c6818c';
+import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=a3c6818c';
+import { buildLineup, livePins, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=a3c6818c';
+import { checkInList, lastActive, lastActiveText } from './checkin.js?v=a3c6818c';
+import { joinInfo, membershipText, playerWars } from './players.js?v=a3c6818c';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -253,7 +253,7 @@ function renderWar(war, p) {
     return h('tr', {},
       h('td', { class: 'num dim' }, m.mapPosition),
       nameCell(m.name, m.townhallLevel, m.tag),
-      planned ? (setIn.has(m.tag) ? h('td', { class: 'setin hide-sm' }, 'set in') : planned.has(m.tag) ? h('td', { class: 'dim hide-sm' }, 'suggested') : h('td', { class: 'added hide-sm', title: setOut.has(m.tag) ? 'A leader set this player out' : '' }, setOut.has(m.tag) ? 'set out' : 'added')) : null,
+      planned ? h('td', { class: 'fl-col hide-sm' }, fromIcon(setIn.has(m.tag) ? 'in' : planned.has(m.tag) ? 'suggested' : setOut.has(m.tag) ? 'out' : 'added')) : null,
       ...cells);
   });
 
@@ -265,14 +265,20 @@ function renderWar(war, p) {
     ...left.map((m) => h('tr', { class: 'rest' },
       h('td', { class: 'num dim' }, ''),
       nameCell(m.name, m.townHallLevel, m.tag),
-      h('td', { class: 'dim hide-sm' }, 'suggested'),
+      h('td', { class: 'fl-col hide-sm' }, fromIcon('suggested')),
       ...cols.map(() => h('td', { class: 'dim' }, '—')))),
   ] : [];
+
+  const key = $(`${p}-key`); // the legend for the icons, only while there is a plan to compare with
+  if (key) {
+    key.hidden = !planned;
+    if (planned) key.replaceChildren(h('b', {}, 'From lineup: '), ...['in', 'suggested', 'added', 'out'].flatMap((k, n) => [n ? ' · ' : '', fromIcon(k), ` ${FROM_LINEUP[k].text}`]));
+  }
 
   $(`${p}-table`).replaceChildren(
     h('thead', {}, h('tr', {},
       h('th', { class: 'num' }, '#'), h('th', { class: 'sticky-col' }, 'Player'),
-      planned ? h('th', { class: 'hide-sm', title: 'Set in by a leader, suggested by the rules, or added after the plan' }, 'From lineup') : null,
+      planned ? h('th', { class: 'fl-col hide-sm', title: 'Set in by a leader, suggested by the rules, or added after the plan' }, 'From lineup') : null,
       ...cols.map((c) => h('th', {}, c)))),
     h('tbody', {}, rows, leftRows));
 }
@@ -638,6 +644,25 @@ function thumb(kind) {
   const span = h('span', {});
   span.innerHTML = `<svg class="thumb ${kind}" viewBox="0 0 24 24" aria-hidden="true">${kind === 'down' ? THUMB.replace('<path ', '<path transform="rotate(180 12 12)" ') : THUMB}</svg>`;
   return span;
+}
+
+// Icons for the From lineup column. Drawn (not emoji) so they look the same on every device; each carries its meaning
+// as a hover title and a screen-reader label, and the table has a key line above it.
+const FROM_LINEUP = {
+  in: { text: 'set in', title: 'A leader set this player in' },
+  out: { text: 'set out', title: 'A leader set this player out, but they are in the war' },
+  suggested: { text: 'suggested', title: 'Suggested by the rules' },
+  added: { text: 'added', title: 'Not suggested: added after the plan' },
+};
+function fromIcon(kind) {
+  const info = FROM_LINEUP[kind];
+  const box = h('span', { class: `fl fl-${kind}`, role: 'img', title: info.title, 'aria-label': info.text });
+  if (kind === 'in' || kind === 'out') box.append(thumb(kind === 'in' ? 'up' : 'down'));
+  else {
+    const path = kind === 'added' ? 'M12 5v14M5 12h14' : 'M5 12.5l4.5 4.5L19 7.5'; // a plus, a check
+    box.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`;
+  }
+  return box;
 }
 
 function lineupTable(rows, { withPosition = false } = {}) {
