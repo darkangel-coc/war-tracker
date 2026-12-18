@@ -162,7 +162,7 @@
         },
         {
           "name": "Minion Prince",
-          "level": 86,
+          "level": 87,
           "maxLevel": 100
         },
         {
@@ -610,7 +610,7 @@
       "warStars": 930,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 578,
+      "donations": 655,
       "donationsReceived": 1388,
       "heroes": [
         {
@@ -620,7 +620,7 @@
         },
         {
           "name": "Archer Queen",
-          "level": 85,
+          "level": 86,
           "maxLevel": 115
         },
         {
@@ -950,7 +950,7 @@
       "warPreference": "in",
       "attackWins": 0,
       "donations": 30,
-      "donationsReceived": 526,
+      "donationsReceived": 603,
       "heroes": [
         {
           "name": "Barbarian King",
