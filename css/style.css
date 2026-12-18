@@ -394,3 +394,8 @@ th.spot, td.spot { text-align: center; } /* the pair of thumbs sits under its he
 .mark-btn.on.down { border-color: var(--table-bad); }
 .mark-btn.on .thumb { opacity: 1; filter: none; }
 .mark-btn:disabled { cursor: default; }
+
+/* "Where do I find it?" under the API token box */
+#gate-help { text-align: left; font-size: .9rem; color: var(--table-muted); }
+#gate-help summary { cursor: pointer; text-align: center; }
+#gate-help ol { margin: .5rem 0 0; padding-left: 1.2rem; display: grid; gap: .25rem; }

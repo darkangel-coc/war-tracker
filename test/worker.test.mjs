@@ -34,7 +34,7 @@ const members = [
 
 function setup({ war = 'W1', extraEnv = {} } = {}) {
   const store = new Map();
-  const state = { war };
+  const state = { war, tokenOk: true, apiCalls: [] };
   const env = {
     ...baseEnv,
     ...extraEnv,
@@ -43,9 +43,13 @@ function setup({ war = 'W1', extraEnv = {} } = {}) {
       put: async (k, v) => { store.set(k, v); },
     },
   };
-  const site = async (url) => {
+  const site = async (url, init) => {
     if (url.includes('data/index.json')) return Response.json({ wars: state.war ? [{ id: state.war }] : [] });
     if (url.includes('data/members.json')) return Response.json({ members });
+    if (url.includes('/verifytoken')) {
+      state.apiCalls.push({ url, headers: init?.headers, body: init?.body });
+      return Response.json({ status: state.tokenOk ? 'ok' : 'invalid' });
+    }
     return new Response('nope', { status: 404 });
   };
   const call = async (method, path, body, origin = 'https://darkangel-coc.github.io') => {
@@ -264,4 +268,89 @@ test('refresh: once per 5 minutes for the whole clan', async () => {
   t.setClock('2026-12-16T15:05:00.000Z');
   assert.equal((await t.call('#CL1')).status, 200);
   assert.equal(t.dispatched.length, 2);
+});
+
+// ---------- token sign-in ----------
+const secrets = { COC_API_KEY: 'api-key', SESSION_SECRET: 'session-secret' };
+const verify = (call, tag = '#LEAD', token = 'abc12345') => call('POST', '/auth/verify', { tag, token });
+
+test('a leader verifies with the in-game token and gets a session; the token is not kept', async () => {
+  const { call, state, store } = setup({ extraEnv: secrets });
+  const r = await verify(call);
+  assert.equal(r.status, 200);
+  assert.equal(r.body.tag, '#LEAD');
+  assert.match(r.body.session, /^\d+\.[\w-]+$/);
+  assert.equal(state.apiCalls.length, 1);
+  assert.equal(state.apiCalls[0].url, 'https://cocproxy.royaleapi.dev/v1/players/%23LEAD/verifytoken');
+  assert.equal(state.apiCalls[0].headers.Authorization, 'Bearer api-key');
+  assert.deepEqual(JSON.parse(state.apiCalls[0].body), { token: 'abc12345' });
+  assert.ok(![...store.values()].some((v) => String(v).includes('abc12345')), 'the token is never saved');
+  assert.ok(!JSON.stringify(r.body).includes('abc12345'));
+});
+
+test('a wrong token is refused and nothing changes', async () => {
+  const { call, state } = setup({ extraEnv: secrets });
+  state.tokenOk = false;
+  const r = await verify(call);
+  assert.equal(r.status, 403);
+  assert.equal(r.body.error, 'wrong_token');
+  // still works with the bare tag, the leader never verified
+  assert.equal((await call('POST', '/availability', { actor: '#LEAD', target: '#MEM', out: true })).status, 200);
+});
+
+test('only leaders and co-leaders can verify; members need no token', async () => {
+  const { call } = setup({ extraEnv: secrets });
+  assert.equal((await verify(call, '#MEM')).status, 403);
+  assert.equal((await verify(call, '#NOPE')).status, 403);
+  assert.equal((await call('POST', '/auth/verify', { tag: '#LEAD', token: '!!' })).status, 400);
+});
+
+test('token sign-in says so when it is not set up', async () => {
+  const { call } = setup();
+  assert.equal((await verify(call)).status, 501);
+});
+
+test('once verified, the bare tag no longer edits; the session does', async () => {
+  const { call } = setup({ extraEnv: secrets });
+  const { body: { session } } = await verify(call);
+  const edit = { target: '#MEM', out: true };
+  const bare = await call('POST', '/availability', { actor: '#LEAD', ...edit });
+  assert.equal(bare.status, 403);
+  assert.equal(bare.body.error, 'verify_required');
+  assert.equal((await call('POST', '/availability', { actor: '#LEAD', session, ...edit })).status, 200);
+  // another leader who never verified is not affected
+  assert.equal((await call('POST', '/availability', { actor: '#CL1', target: '#ELD', out: true })).status, 200);
+  // the other lists and refresh follow the same rule
+  assert.equal((await call('POST', '/cwl', { actor: '#LEAD', target: '#MEM', in: true })).status, 403);
+  assert.equal((await call('POST', '/cwl', { actor: '#LEAD', session, target: '#MEM', in: true })).status, 200);
+});
+
+test('a session is only good for its own tag, unaltered and unexpired', async () => {
+  const { call } = setup({ extraEnv: secrets });
+  const { body: { session } } = await verify(call);
+  await verify(call, '#CL1');
+  const edit = { target: '#MEM', out: true };
+  assert.equal((await call('POST', '/availability', { actor: '#CL1', session, ...edit })).status, 403); // someone else's session
+  assert.equal((await call('POST', '/availability', { actor: '#LEAD', session: session.slice(0, -2) + 'xx', ...edit })).status, 403);
+  assert.equal((await call('POST', '/availability', { actor: '#LEAD', session: '1.' + session.split('.')[1], ...edit })).status, 403);
+  assert.equal((await call('POST', '/availability', { actor: '#LEAD', session: undefined, ...edit })).status, 403);
+});
+
+test('a demoted verified leader cannot edit even with a valid session', async () => {
+  const { call } = setup({ extraEnv: secrets });
+  const { body: { session } } = await verify(call, '#CL1');
+  members.find((m) => m.tag === '#CL1').role = 'member';
+  try {
+    assert.equal((await call('POST', '/availability', { actor: '#CL1', session, target: '#MEM', out: true })).status, 403);
+  } finally {
+    members.find((m) => m.tag === '#CL1').role = 'coLeader';
+  }
+});
+
+test('verify tries are limited per tag', async () => {
+  const { call, state } = setup({ extraEnv: secrets });
+  state.tokenOk = false;
+  for (let i = 0; i < 8; i++) assert.equal((await verify(call)).status, 403);
+  assert.equal((await verify(call)).status, 429);
+  assert.equal(state.apiCalls.length, 8, 'the 9th try never reaches the API');
 });

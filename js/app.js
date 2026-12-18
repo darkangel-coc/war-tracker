@@ -1,14 +1,15 @@
-import { CONFIG } from './config.js?v=cc60fb87';
-import { hashPassphrase } from './hash.js?v=cc60fb87';
-import { isClanMember, normalizeTag } from './gate.js?v=cc60fb87';
-import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=cc60fb87';
-import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=cc60fb87';
-import { buildLineup, livePins, activityUsable, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=cc60fb87';
-import { checkInList, lastActive, lastActiveText } from './checkin.js?v=cc60fb87';
-import { joinInfo, membershipText, playerWars } from './players.js?v=cc60fb87';
+import { CONFIG } from './config.js?v=8f98ef77';
+import { hashPassphrase } from './hash.js?v=8f98ef77';
+import { isClanMember, normalizeTag } from './gate.js?v=8f98ef77';
+import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=8f98ef77';
+import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=8f98ef77';
+import { buildLineup, livePins, activityUsable, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=8f98ef77';
+import { checkInList, lastActive, lastActiveText } from './checkin.js?v=8f98ef77';
+import { joinInfo, membershipText, playerWars } from './players.js?v=8f98ef77';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
+const SESSION_KEY = 'wt-session'; // proof from the token check, sent with a verified leader's edits
 
 /** Build an element. Children are added as text, never as HTML, so player names cannot inject markup. */
 function h(tag, props = {}, ...children) {
@@ -41,8 +42,13 @@ async function currentMembers() {
 
 /** Show the gate card and wait. `check(value)` returns what to remember, or null if the value is wrong.
  *  Resolves to that value, or to null if the visitor cancels (only possible when `cancelable`). */
-function askGate({ hint, type, placeholder, check, wrong, cancelable }) {
+function askGate({ hint, type, placeholder, check, wrong, cancelable, help = false, label = 'Player tag' }) {
   $('gate-hint').textContent = hint;
+  $('gate-help').hidden = !help;
+  $('gate-help').open = false;
+  $('gate-input').setAttribute('aria-label', label);
+  $('gate-input').setAttribute('autocapitalize', label === 'API token' ? 'off' : 'characters'); // the token is case sensitive
+  $('gate-input').spellcheck = false;
   $('gate-input').type = type;
   $('gate-input').placeholder = placeholder;
   $('gate-input').value = '';
@@ -106,8 +112,39 @@ async function signIn() {
     cancelable: true,
   });
   if (!stored) return;
+  // Leaders and co-leaders confirm with their in-game API token too: the tag alone is public
+  if (needsToken(stored, await currentMembers()) && !(await verifyToken(stored))) return;
   localStorage.setItem(STORE_KEY, stored);
   location.reload();
+}
+
+const NOT_SET_UP = 'not-set-up';
+const needsToken = (tag, members) => {
+  const m = members.find((x) => x.tag === tag);
+  return !!CONFIG.availabilityUrl && !!m && (EDIT_ROLES.has(m.role) || (CONFIG.extraEditors ?? []).includes(m.tag));
+};
+
+/** Ask for the in-game API token, have the Worker check it with Supercell and keep the session it returns.
+ *  The token itself is never saved. Resolves to true once verified, false if cancelled. */
+async function verifyToken(tag) {
+  const session = await askGate({
+    hint: 'Leaders confirm with the API token from the game. Checked once with Supercell, never saved.',
+    type: 'text', placeholder: 'API token', label: 'API token', help: true, cancelable: true,
+    check: async (v) => {
+      const res = await fetch(`${CONFIG.availabilityUrl}/auth/verify`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tag, token: v.trim() }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.session) return data.session;
+      if (res.status === 501) return NOT_SET_UP; // the Worker has no token sign-in yet: let them in as before
+      if (res.status === 403 || res.status === 400) return null; // wrong token
+      throw new Error(data.message || res.status); // anything else: "could not check right now"
+    },
+    wrong: 'That token does not match this tag. Use the newest one from the game.',
+  });
+  if (!session) return false;
+  if (session !== NOT_SET_UP) localStorage.setItem(SESSION_KEY, session);
+  return true;
 }
 
 // ---------- Data ----------
@@ -533,11 +570,14 @@ const EDIT_ROLES = new Set(['leader', 'coLeader']);
 const ROTATION_ON = false;
 const lineupView = { rotate: ROTATION_ON && localStorage.getItem('wt-rotate') !== 'off', wars: [], members: [], roster: null, teamSize: 25, out: new Map(), pinned: new Map(), cwlOut: new Map(), cwlPinned: new Map(), canEdit: false, myTag: '', busy: false, error: '', offline: false, inactive: new Set() };
 
-async function availabilityApi(path, body) {
+async function availabilityApi(path, body, retried = false) {
+  const session = localStorage.getItem(SESSION_KEY);
   const res = await fetch(CONFIG.availabilityUrl + path, body
-    ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }
+    ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(session ? { session, ...body } : body) }
     : { cache: 'no-store' });
   const data = await res.json().catch(() => ({}));
+  // A verified leader on a browser without the proof (an old sign-in): confirm once, then repeat the change
+  if (body && data.error === 'verify_required' && !retried && (await verifyToken(body.actor))) return availabilityApi(path, body, true);
   if (!res.ok) throw new Error(data.message || `The server answered ${res.status}.`);
   return data;
 }
@@ -1266,7 +1306,7 @@ function setupRefresh(members) {
     try {
       const res = await fetch(`${CONFIG.availabilityUrl}/refresh`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ actor: localStorage.getItem(STORE_KEY) }),
+        body: JSON.stringify({ actor: localStorage.getItem(STORE_KEY), session: localStorage.getItem(SESSION_KEY) ?? undefined }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.message || `Error ${res.status}`);
@@ -1427,6 +1467,7 @@ function setupSession(members) {
   $('sign-out').addEventListener('click', async () => {
     await stopReminders().catch(() => {}); // reminders belong to the signed-in player
     localStorage.removeItem(STORE_KEY);
+    localStorage.removeItem(SESSION_KEY);
     localStorage.removeItem(REMIND_KEY);
     location.replace(location.pathname); // back to the open page, without the tab in the address
   });

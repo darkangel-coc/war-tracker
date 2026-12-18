@@ -31,8 +31,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Lilita+One&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/theme.css?v=cc60fb87">
-  <link rel="stylesheet" href="css/style.css?v=cc60fb87">
+  <link rel="stylesheet" href="css/theme.css?v=8f98ef77">
+  <link rel="stylesheet" href="css/style.css?v=8f98ef77">
 </head>
 <body>
   <div id="gate" hidden>
@@ -40,6 +40,14 @@
       <h1>Dark Angel</h1>
       <p id="gate-hint" class="muted"></p>
       <input id="gate-input" type="text" autocomplete="off" autocapitalize="characters" aria-label="Player tag">
+      <details id="gate-help" hidden>
+        <summary>Where do I find it?</summary>
+        <ol>
+          <li>In the game, open Settings, then More Settings.</li>
+          <li>Find "API Token" and tap Show.</li>
+          <li>Copy it here. It is not the developer-portal key.</li>
+        </ol>
+      </details>
       <button type="submit" class="btn">Enter</button>
       <button type="button" class="linkbtn" id="gate-cancel" hidden>Cancel</button>
       <p id="gate-error" class="error" role="alert" hidden></p>
@@ -247,7 +255,7 @@
   </div>
 
   <noscript><p style="padding:1rem">This page needs JavaScript.</p></noscript>
-  <script type="module" src="js/app.js?v=cc60fb87"></script>
+  <script type="module" src="js/app.js?v=8f98ef77"></script>
   <!-- Cloudflare Web Analytics: anonymous visit counts, no cookies. The token is public by design. -->
   <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "67a08811f0ae4e17a23b162bc6018cb6"}'></script>
 </body>

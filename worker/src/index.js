@@ -8,6 +8,12 @@
 //                                                                                      (leaders, co-leaders)
 //     "In" marks pin a player into the lineup. A player is either out or in, never both. In marks expire after
 //     IN_TTL_DAYS days, so last war's picks do not carry into the next war.
+//  1b. Sign-in proof for leaders (optional, per leader):
+//       POST /auth/verify           { tag, token }   checks the in-game API token with the Clash of Clans verifytoken call, marks
+//                                                    the tag as verified and returns { ok, tag, name, session }
+//     Once a leader is verified, their edits need { actor, session }: the bare tag is no longer enough for that tag. A leader who
+//     never verified still works with the tag alone. The token is never stored or logged. Needs the secrets COC_API_KEY and
+//     SESSION_SECRET (and COC_API_BASE if the key is not meant for the RoyaleAPI proxy).
 //  2a. The same In / Out marks for the Clan War League plan, kept apart from the war marks (their own KV key), so
 //      a 👍 on the Lineup tab does not change the league plan and the other way round:
 //       GET  /cwl/picks             -> { out: [...], in: [...] }                       (anyone)
@@ -85,18 +91,89 @@ async function siteJson(env, file, fetchImpl) {
   return res.json();
 }
 
-/**
- * Who may change the list. LAX for now: the tag the person entered at the site's gate must belong to a
- * leader or co-leader in the saved member list. Tags are public, so this is not proof of identity.
- * To make it strict later, require an in-game API token here and check it with the Clash of Clans
- * POST /players/{tag}/verifytoken endpoint before trusting the tag.
- */
-async function authorize(env, actorTag, members) {
+const editors = (env) => String(env.EXTRA_EDITORS ?? '').split(',').map(normalizeTag).filter(Boolean);
+const canEditList = (env, m) => EDIT_ROLES.has(m.role) || editors(env).includes(m.tag);
+
+/** Who may change a list: a leader or co-leader of the saved member list. A leader who has verified their in-game API token
+ *  (see /auth/verify) must also send their session, so the public tag alone no longer works for them. A leader who never
+ *  verified still works with the tag alone. Returns the member, or null. */
+async function authorize(env, actorTag, members, session, nowMs = Date.now()) {
   const tag = normalizeTag(actorTag);
   const m = members.find((x) => x.tag === tag);
-  if (!m) return null;
-  const extra = String(env.EXTRA_EDITORS ?? '').split(',').map(normalizeTag).filter(Boolean);
-  return EDIT_ROLES.has(m.role) || extra.includes(m.tag) ? m : null;
+  if (!m || !canEditList(env, m)) return null;
+  if (await env.AVAIL.get(VERIFIED_PREFIX + m.tag)) {
+    if (!(await checkSession(env, m.tag, session, nowMs))) return { verifyRequired: true };
+  }
+  return m;
+}
+
+/** authorize + the answer to send when it fails: { actor } or { denied: Response }. */
+async function guard(env, body, members, headers, message, now) {
+  const actor = await authorize(env, body?.actor, members, body?.session, Date.parse(now()));
+  if (actor?.verifyRequired) {
+    return { denied: json({ error: 'verify_required', message: 'Confirm with your API token to do this.' }, 403, headers) };
+  }
+  return actor ? { actor } : { denied: json({ error: 'not_allowed', message }, 403, headers) };
+}
+
+// ---------- Sign-in proof (in-game API token) ----------
+const VERIFIED_PREFIX = 'verified:';
+const TRIES_PREFIX = 'vtry:';
+const SESSION_DAYS = 180;
+const VERIFY_TRIES_PER_HOUR = 8;
+const enc = new TextEncoder();
+const b64url = (bytes) => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const unb64url = (str) => Uint8Array.from(atob(str.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+const hmacKey = (env, usage) => crypto.subtle.importKey('raw', enc.encode(env.SESSION_SECRET), { name: 'HMAC', hash: 'SHA-256' }, false, [usage]);
+
+/** A session proves "this browser verified this tag": `<expiry ms>.<signature of tag + expiry>`. */
+async function makeSession(env, tag, nowMs) {
+  const exp = nowMs + SESSION_DAYS * 86400000;
+  const sig = await crypto.subtle.sign('HMAC', await hmacKey(env, 'sign'), enc.encode(`${tag}.${exp}`));
+  return `${exp}.${b64url(sig)}`;
+}
+async function checkSession(env, tag, session, nowMs) {
+  if (!env.SESSION_SECRET || typeof session !== 'string') return false;
+  const [exp, sig] = session.split('.');
+  if (!/^\d+$/.test(exp ?? '') || Number(exp) < nowMs || !sig) return false;
+  try {
+    return await crypto.subtle.verify('HMAC', await hmacKey(env, 'verify'), unb64url(sig), enc.encode(`${tag}.${exp}`));
+  } catch {
+    return false;
+  }
+}
+
+async function handleVerify(request, env, headers, fetchImpl, now) {
+  if (request.method !== 'POST') return json({ error: 'method_not_allowed' }, 405, headers);
+  const body = await request.json().catch(() => null);
+  const tag = normalizeTag(body?.tag);
+  const token = typeof body?.token === 'string' ? body.token.trim() : '';
+  if (!tag || !/^[A-Za-z0-9]{4,64}$/.test(token)) return json({ error: 'bad_request', message: 'Enter your tag and token.' }, 400, headers);
+  if (!env.COC_API_KEY || !env.SESSION_SECRET) return json({ error: 'not_configured', message: 'Token sign-in is not set up yet.' }, 501, headers);
+  try {
+    const { members = [] } = await siteJson(env, 'data/members.json', fetchImpl);
+    const m = members.find((x) => x.tag === tag);
+    if (!m || !canEditList(env, m)) return json({ error: 'not_allowed', message: 'Only leaders and co-leaders need a token.' }, 403, headers);
+
+    // A few tries an hour per tag, so the page cannot be used to hammer the API
+    const tries = Number((await env.AVAIL.get(TRIES_PREFIX + tag)) ?? 0);
+    if (tries >= VERIFY_TRIES_PER_HOUR) return json({ error: 'too_many', message: 'Too many tries. Wait an hour.' }, 429, headers);
+    await env.AVAIL.put(TRIES_PREFIX + tag, String(tries + 1), { expirationTtl: 3600 });
+
+    const base = env.COC_API_BASE || 'https://cocproxy.royaleapi.dev/v1';
+    const res = await fetchImpl(`${base}/players/${encodeURIComponent(tag)}/verifytoken`, {
+      method: 'POST', headers: { Authorization: `Bearer ${env.COC_API_KEY}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token }),
+    });
+    const result = await res.json().catch(() => ({}));
+    if (!res.ok) return json({ error: 'upstream', message: 'Could not check with Supercell right now.' }, 502, headers);
+    if (result.status !== 'ok') return json({ error: 'wrong_token', message: 'That token does not match this tag.' }, 403, headers);
+
+    await env.AVAIL.put(VERIFIED_PREFIX + tag, now());
+    return json({ ok: true, tag, name: m.name, session: await makeSession(env, tag, Date.parse(now())) }, 200, headers);
+  } catch (e) {
+    return json({ error: 'server_error', message: String(e.message ?? e) }, 500, headers);
+  }
 }
 
 /** The two lists of marks. `ttl` is how many days a mark of each kind lasts (null = until cleared). */
@@ -132,8 +209,8 @@ async function handleRefresh(request, env, headers, fetchImpl, now) {
   const body = await request.json().catch(() => null);
   try {
     const { members = [] } = await siteJson(env, 'data/members.json', fetchImpl);
-    const actor = await authorize(env, body?.actor, members);
-    if (!actor) return json({ error: 'not_allowed', message: 'Only leaders can refresh.' }, 403, headers);
+    const { actor, denied } = await guard(env, body, members, headers, 'Only leaders can refresh.', now);
+    if (denied) return denied;
 
     const last = await env.AVAIL.get(REFRESH_KEY);
     const wait = last ? Date.parse(last) + REFRESH_GAP_MIN * 60000 - Date.parse(now()) : 0;
@@ -156,6 +233,7 @@ export async function handleRequest(request, env, fetchImpl = fetch, now = () =>
 
   if (url.pathname.startsWith('/push/')) return handlePush(request, env, url, headers, fetchImpl, now);
   if (url.pathname === '/refresh') return handleRefresh(request, env, headers, fetchImpl, now);
+  if (url.pathname === '/auth/verify') return handleVerify(request, env, headers, fetchImpl, now);
 
   if (url.pathname === '/cwl' || url.pathname === '/cwl/clear') return handleCwl(request, env, url, headers, fetchImpl, now);
 
@@ -173,8 +251,8 @@ export async function handleRequest(request, env, fetchImpl = fetch, now = () =>
     const body = await request.json().catch(() => null);
     if (!body || typeof body !== 'object') return json({ error: 'bad_request' }, 400, headers);
     const { members = [] } = await siteJson(env, 'data/members.json', fetchImpl);
-    const actor = await authorize(env, body.actor, members);
-    if (!actor) return json({ error: 'not_allowed', message: 'Only leaders and co-leaders can change this list.' }, 403, headers);
+    const { actor, denied } = await guard(env, body, members, headers, 'Only leaders and co-leaders can change this list.', now);
+    if (denied) return denied;
 
     if (isClear) {
       const kind = body.kind === 'in' ? 'in' : 'out';
@@ -220,8 +298,8 @@ async function handleCwl(request, env, url, headers, fetchImpl, now) {
     const body = await request.json().catch(() => null);
     if (!body || typeof body !== 'object') return json({ error: 'bad_request' }, 400, headers);
     const { members = [] } = await siteJson(env, 'data/members.json', fetchImpl);
-    const actor = await authorize(env, body.actor, members);
-    if (!actor) return json({ error: 'not_allowed', message: 'Only leaders and co-leaders can change this list.' }, 403, headers);
+    const { actor, denied } = await guard(env, body, members, headers, 'Only leaders and co-leaders can change this list.', now);
+    if (denied) return denied;
 
     if (isClear) {
       await env.AVAIL.put(CWL_KEY, JSON.stringify({ marks: {} }));
@@ -329,7 +407,7 @@ export async function sendReminders(env, fetchImpl = fetch, now = Date.now()) {
     due = planReminders({ war, sent, out, now });
   } else {
     const { members = [] } = await siteJson(env, 'data/members.json', fetchImpl);
-    const extra = String(env.EXTRA_EDITORS ?? '').split(',').map(normalizeTag).filter(Boolean);
+    const extra = editors(env);
     const leaders = members.filter((m) => EDIT_ROLES.has(m.role) || extra.includes(m.tag)).map((m) => m.tag);
     due = planWarEnded({ war, latestId: latest.id, leaders, sent, now });
   }
