@@ -332,12 +332,12 @@
     },
     "#GCVG0JPLL": {
       "watchingSince": "2026-12-16T21:05:49Z",
-      "lastActive": null,
+      "lastActive": "2026-12-18T04:05:53Z",
       "sig": {
         "d": 0,
         "r": 0,
         "b": 2150,
-        "x": 125,
+        "x": 126,
         "a": 0
       }
     },
