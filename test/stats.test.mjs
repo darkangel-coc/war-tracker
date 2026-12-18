@@ -164,3 +164,16 @@ test('equal average stars: better average destruction first, then town hall', ()
   assert.deepEqual(sortStats(rows, 'avgStars').map((r) => r.name), ['d', 'b', 'a', 'c']);
   assert.deepEqual(sortStats(rows, 'avgStars', 'asc').map((r) => r.name), ['b', 'a', 'c', 'd']); // ties keep the same order
 });
+
+test('filterStats: used all attacks, missed some', async () => {
+  const { filterStats } = await import('../js/stats.js');
+  const rows = [
+    { tag: '#A', available: 4, missed: 0 },
+    { tag: '#B', available: 4, missed: 2 },
+    { tag: '#C', available: 0, missed: 0 }, // no wars yet: not "used all"
+  ];
+  assert.deepEqual(filterStats(rows, 'all').map((r) => r.tag), ['#A', '#B', '#C']);
+  assert.deepEqual(filterStats(rows, 'full').map((r) => r.tag), ['#A']);
+  assert.deepEqual(filterStats(rows, 'missed').map((r) => r.tag), ['#B']);
+  assert.equal(filterStats(rows, 'nope').length, 3);
+});

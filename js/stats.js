@@ -71,6 +71,18 @@ export function buildRollup(wars, keep) {
   return { keep, wars: older.length, players };
 }
 
+/** Quick filters for the Stats table. Friendly labels: who used every attack, and who missed some. */
+export const PLAYER_FILTERS = [
+  { key: 'all', label: 'All', test: () => true },
+  { key: 'full', label: 'Used all attacks', test: (r) => r.available > 0 && r.missed === 0 },
+  { key: 'missed', label: 'Missed some', test: (r) => r.missed > 0 },
+];
+
+export function filterStats(rows, key) {
+  const f = PLAYER_FILTERS.find((x) => x.key === key) ?? PLAYER_FILTERS[0];
+  return rows.filter(f.test);
+}
+
 export function sortStats(rows, key, dir = 'desc') {
   const sign = dir === 'asc' ? 1 : -1;
   return [...rows].sort((a, b) => {

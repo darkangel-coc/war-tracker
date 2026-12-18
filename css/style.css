@@ -299,15 +299,13 @@ input[type=checkbox] { width: 1.15rem; height: 1.15rem; accent-color: var(--gold
 }
 
 /* Heading with a small action button: stay on one row on phones too */
-#out-section .section-head, #panel-cwl .section-head, #panel-results .section-head, #panel-signup .section-head { flex-direction: row; align-items: center; flex-wrap: nowrap; }
+#panel-stats > .section-head, #panel-past > .section-head:not(.details-head), #out-section .section-head, #panel-cwl .section-head, #panel-results .section-head, #panel-signup .section-head { flex-direction: row; align-items: center; flex-wrap: nowrap; }
 /* Clan War League tab */
 #cwl-table td.num.done, #cwl-results-table td.num.done { color: var(--table-good, #7bd88f); font-weight: 700; }
 #cwl-table .chips { display: flex; flex-wrap: wrap; gap: .25rem; margin-top: .15rem; }
 #cwl-table .chip { font-size: .72rem; line-height: 1.3; padding: 0 .45rem; border-radius: 999px; background: rgba(255, 255, 255, .1); color: var(--table-muted); white-space: nowrap; }
-#cwl-table td.next.plays { color: var(--table-good, #7bd88f); font-weight: 700; }
-#cwl-table td.next.rests { color: var(--table-muted); }
 #cwl-table tr.sep td { background: var(--table-head-bg, rgba(0, 0, 0, .35)); color: var(--table-head-ink); font-family: var(--font-display); font-size: .85rem; }
-#cwl-table tr.rest td:not(.next):not(.mark) { opacity: .75; }
+#cwl-table tr.rest td:not(.mark) { opacity: .75; }
 #panel-results .section-head select { width: auto; max-width: 55%; }
 .iconbtn { background: none; border: 0; color: var(--gold, #f4d35e); font-size: 1.1rem; line-height: 1; padding: .25rem .5rem; cursor: pointer; }
 .iconbtn svg { width: 1.25rem; height: 1.25rem; display: block; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
@@ -315,3 +313,20 @@ input[type=checkbox] { width: 1.15rem; height: 1.15rem; accent-color: var(--gold
 .iconbtn:disabled { opacity: .5; cursor: default; }
 .iconbtn:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 #out-table .rm-col { width: 2.5rem; padding-left: .4rem; padding-right: 0; text-align: center; }
+
+/* Quick filters above the Stats table */
+.filters { display: flex; flex-wrap: wrap; gap: .4rem; margin: .5rem 0 .75rem; }
+.filter { font: inherit; font-size: .85rem; cursor: pointer; padding: .2rem .8rem; border-radius: 999px; background: var(--table-head-bg); color: var(--text); border: 1px solid rgba(255,255,255,.08); }
+.filter.active { background: var(--gold); color: var(--gold-ink); border-color: var(--gold-deep); font-weight: 600; }
+.filter:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+
+/* Town hall balance: the dot sits right of the centre when we are higher, left when they are */
+.matchup { margin: 0 0 .75rem; padding: .6rem .8rem; border-radius: 10px; background: var(--table-head-bg); font-size: .9rem; }
+.matchup-head { display: flex; justify-content: space-between; gap: .5rem; flex-wrap: wrap; }
+.matchup-head b { color: var(--gold); }
+.matchup-track { position: relative; height: 8px; margin: .55rem 0 .35rem; border-radius: 99px; background: rgba(255,255,255,.12); }
+.matchup-mid { position: absolute; left: 50%; top: -3px; bottom: -3px; width: 2px; background: rgba(255,255,255,.35); }
+.matchup-dot { position: absolute; top: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: var(--gold); border: 2px solid var(--bg-edge); }
+.matchup-dot.even { background: #7ed957; }
+.matchup-ends { display: flex; justify-content: space-between; color: var(--muted); font-size: .8rem; }
+#panel-past > .section-head:not(.details-head) .badge { align-self: center; flex: none; }

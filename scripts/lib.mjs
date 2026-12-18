@@ -68,7 +68,7 @@ export function normalizeWar(raw) {
 
 /**
  * One Clan War League war, from our side. The API lists the two clans in no fixed order, so swap if we are
- * listed second. Each player has one attack. The opponent is kept small (no member list).
+ * listed second. Each player has one attack. The opponent is kept small: no member list, only their town hall levels.
  * Returns null if our clan is not in the war.
  */
 export function normalizeCwlWar(raw, ourTag) {
@@ -84,7 +84,7 @@ export function normalizeCwlWar(raw, ourTag) {
     startTime: war.startTime,
     endTime: war.endTime,
     clan: war.clan,
-    opponent: { tag, name, badge, stars, destructionPercentage },
+    opponent: { tag, name, badge, stars, destructionPercentage, townhalls: war.opponent.members.map((m) => m.townhallLevel) },
   };
 }
 

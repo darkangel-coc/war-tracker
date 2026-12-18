@@ -134,14 +134,14 @@ test('an attack still due in the running round counts as three stars when planni
   assert.equal(plan.lineup[0].tier, 2); // 6 stars + the 3 still to come reaches 8
 });
 
-test('rows carry short tags for the table: must play, out of reach, missed an attack', () => {
+test('rows carry short tags for the table: must play, out of reach', () => {
   const roster = ['#A', '#B', '#C'].map((tag) => ({ tag, name: tag.slice(1), townHallLevel: 15 }));
   const hit = (s) => [{ stars: s, destructionPercentage: 50, order: 1, defenderTag: '#X' }];
   const rounds = [1, 2, 3, 4, 5, 6].map((n) => round(n, 'warEnded', [['#A', 'A', hit(1)], ['#B', 'B', []], ['#C', 'C', hit(1)]]));
   const plan = planRound({ state: 'inWar', roster, rounds }, []);
   const tags = Object.fromEntries([...plan.lineup, ...plan.bench].map((p) => [p.tag, p.tags]));
   assert.deepEqual(tags['#A'], ['must play']);
-  assert.deepEqual(tags['#B'], ["can't reach 8", 'missed an attack']);
+  assert.deepEqual(tags['#B'], ["can't reach 8"]);
   assert.ok(plan.lineup.every((p) => typeof p.left === 'number'));
 });
 

@@ -300,7 +300,7 @@ test('normalizeCwlWar puts our clan first, one attack each, and keeps the oppone
   const w = normalizeCwlWar(cwlWar('inWar', { weAreFirst: false, stars: 2 }), OURS);
   assert.equal(w.clan.tag, OURS);
   assert.equal(w.clan.members[0].attacks[0].stars, 2);
-  assert.deepEqual(Object.keys(w.opponent).sort(), ['badge', 'destructionPercentage', 'name', 'stars', 'tag']);
+  assert.deepEqual(Object.keys(w.opponent).sort(), ['badge', 'destructionPercentage', 'name', 'stars', 'tag', 'townhalls']);
   assert.equal(normalizeCwlWar({ clan: cwlSide('#P', 'P'), opponent: cwlSide('#Q', 'Q'), state: 'inWar', startTime: '20270102T080000.000Z' }, OURS), null);
 });
 

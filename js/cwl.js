@@ -126,7 +126,6 @@ function tagsFor(p, fullStars) {
   const tags = [];
   if (p.tier === 0) tags.push('must play');
   if (p.tier === 3) tags.push(`can't reach ${fullStars}`);
-  if (p.missed) tags.push('missed an attack');
   return tags;
 }
 

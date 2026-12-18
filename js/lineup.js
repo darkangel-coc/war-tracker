@@ -31,8 +31,8 @@
 //  4. The picked players are listed strongest first, which is the suggested map order.
 //  5. Everyone else is "next in line", in the same order.
 
-import { statsFromWars, isEnded, newStarsByOrder, roundPct } from './stats.js?v=77e41efc';
-import { joinInfo, fmtDay } from './players.js?v=77e41efc';
+import { statsFromWars, isEnded, newStarsByOrder, roundPct } from './stats.js?v=1deae75f';
+import { joinInfo, fmtDay } from './players.js?v=1deae75f';
 
 export const WINDOW = 8;
 export const RELIABLE_AT = 0.8;
@@ -233,4 +233,21 @@ export function buildLineup({ members, wars, teamSize, window = WINDOW, roster =
   const bench = [...rested, ...rest].map((p) => ({ ...p, reason: explain(p, recent.length, false) }));
   const ready = players.filter((p) => p.tier <= 1 || p.pinned).length;
   return { lineup, bench, windowWars: recent.length, teamSize: size, rotated: rested.length, ready, suggestedSize: suggestSize(ready) };
+}
+
+const average = (list) => list.reduce((n, x) => n + x, 0) / list.length;
+
+/**
+ * Town hall balance between our lineup and the enemy roster (same number of players: the strongest of each).
+ * `diff` is our average minus theirs, so positive means we are higher. `band` is for the wording only.
+ */
+export function thMatchup(ours, theirs) {
+  const n = Math.min(ours.length, theirs.length);
+  if (!n) return null;
+  const top = (list) => [...list].sort((a, b) => b - a).slice(0, n);
+  const us = average(top(ours));
+  const them = average(top(theirs));
+  const diff = us - them;
+  const band = Math.abs(diff) < 0.3 ? 'even' : Math.abs(diff) < 1 ? 'slight' : 'clear';
+  return { n, us, them, diff, band };
 }

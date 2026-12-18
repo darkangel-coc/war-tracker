@@ -277,3 +277,15 @@ test('In marks only count if set after the latest war started', () => {
   assert.deepEqual(livePins(marks, []).map((m) => m.tag), ['#OLD', '#NEW']); // no war saved yet: all count
   assert.deepEqual(livePins(undefined, wars), []); // an older Worker has no in list
 });
+
+test('thMatchup compares the strongest of each side', async () => {
+  const { thMatchup } = await import('../js/lineup.js');
+  assert.equal(thMatchup([], [15]), null);
+  const even = thMatchup([15, 15, 15, 14], [15, 15, 15, 15]);
+  assert.equal(even.band, 'even');
+  const slight = thMatchup([15, 15], [16, 15, 14]); // them: top 2 = 16, 15
+  assert.equal(slight.n, 2);
+  assert.equal(slight.band, 'slight');
+  assert.ok(slight.diff < 0);
+  assert.equal(thMatchup([17, 17], [15, 15]).band, 'clear');
+});
