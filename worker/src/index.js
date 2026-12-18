@@ -8,6 +8,12 @@
 //                                                                                      (leaders, co-leaders)
 //     "In" marks pin a player into the lineup. A player is either out or in, never both. In marks expire after
 //     IN_TTL_DAYS days, so last war's picks do not carry into the next war.
+//  2a. The same In / Out marks for the Clan War League plan, kept apart from the war marks (their own KV key), so
+//      a 👍 on the Lineup tab does not change the league plan and the other way round:
+//       GET  /cwl/picks             -> { out: [...], in: [...] }                       (anyone)
+//       POST /cwl/picks             { actor, target, out|in: true|false }              (leaders, co-leaders)
+//       POST /cwl/picks/clear       { actor, kind?: 'out' | 'in' }                     (leaders, co-leaders)
+//     League marks last all season: both kinds expire after CWL_TTL_DAYS days.
 //  2b. Shared Clan War League sign-up list (who wants to be in the league roster), its own key in KV:
 //       GET  /cwl                   -> { cwl: [{ tag, name, by, byName, at }] }         (anyone)
 //       POST /cwl                   { actor, target, in: true|false }                  (leaders, co-leaders)
@@ -38,6 +44,7 @@ const EDIT_ROLES = new Set(['leader', 'coLeader']);
 const KEY = 'out';
 export const IN_TTL_DAYS = 3;
 const CWL_KEY = 'cwl';
+const CWL_PICKS_KEY = 'cwlpicks';
 export const CWL_TTL_DAYS = 30;
 const SUB_PREFIX = 'sub:';
 export const MAX_TAGS = 5;
@@ -92,16 +99,21 @@ async function authorize(env, actorTag, members) {
   return EDIT_ROLES.has(m.role) || extra.includes(m.tag) ? m : null;
 }
 
+/** The two lists of marks. `ttl` is how many days a mark of each kind lasts (null = until cleared). */
+const WAR_MARKS = { key: KEY, ttl: { in: IN_TTL_DAYS, out: null } };
+const CWL_MARKS = { key: CWL_PICKS_KEY, ttl: { in: CWL_TTL_DAYS, out: CWL_TTL_DAYS } };
+
 /** Marks of one kind ('out' or 'in'). Old saved marks have no kind and are out marks. */
-function listMarks(marks, kind, now) {
+function listMarks(marks, kind, now, ttl) {
+  const days = ttl[kind];
   return Object.entries(marks)
     .filter(([, v]) => (v.kind ?? 'out') === kind)
-    .filter(([, v]) => kind !== 'in' || !v.at || Date.parse(now) - Date.parse(v.at) < IN_TTL_DAYS * 86400000)
+    .filter(([, v]) => days == null || !v.at || Date.parse(now) - Date.parse(v.at) < days * 86400000)
     .map(([tag, v]) => ({ tag, name: v.name, by: v.by, byName: v.byName, at: v.at }))
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 
-const lists = (marks, now) => ({ out: listMarks(marks, 'out', now), in: listMarks(marks, 'in', now) });
+const lists = (marks, now, ttl) => ({ out: listMarks(marks, 'out', now, ttl), in: listMarks(marks, 'in', now, ttl) });
 
 function cors(env, request) {
   const origin = request.headers.get('Origin') ?? '';
@@ -147,14 +159,15 @@ export async function handleRequest(request, env, fetchImpl = fetch, now = () =>
 
   if (url.pathname === '/cwl' || url.pathname === '/cwl/clear') return handleCwl(request, env, url, headers, fetchImpl, now);
 
-  const isList = url.pathname === '/availability';
-  const isClear = url.pathname === '/availability/clear';
+  const isList = url.pathname === '/availability' || url.pathname === '/cwl/picks';
+  const isClear = url.pathname === '/availability/clear' || url.pathname === '/cwl/picks/clear';
   if (!isList && !isClear) return json({ error: 'not_found' }, 404, headers);
+  const { key: markKey, ttl } = url.pathname.startsWith('/cwl/') ? CWL_MARKS : WAR_MARKS; // the league plan has its own marks
 
   try {
-    const marks = ((await env.AVAIL.get(KEY, 'json')) ?? { marks: {} }).marks ?? {};
+    const marks = ((await env.AVAIL.get(markKey, 'json')) ?? { marks: {} }).marks ?? {};
 
-    if (request.method === 'GET' && isList) return json(lists(marks, now()), 200, headers);
+    if (request.method === 'GET' && isList) return json(lists(marks, now(), ttl), 200, headers);
     if (request.method !== 'POST') return json({ error: 'method_not_allowed' }, 405, headers);
 
     const body = await request.json().catch(() => null);
@@ -166,8 +179,8 @@ export async function handleRequest(request, env, fetchImpl = fetch, now = () =>
     if (isClear) {
       const kind = body.kind === 'in' ? 'in' : 'out';
       for (const [tag, v] of Object.entries(marks)) if ((v.kind ?? 'out') === kind) delete marks[tag];
-      await env.AVAIL.put(KEY, JSON.stringify({ marks }));
-      return json(lists(marks, now()), 200, headers);
+      await env.AVAIL.put(markKey, JSON.stringify({ marks }));
+      return json(lists(marks, now(), ttl), 200, headers);
     }
 
     const target = members.find((x) => x.tag === normalizeTag(body.target));
@@ -182,8 +195,8 @@ export async function handleRequest(request, env, fetchImpl = fetch, now = () =>
     // Players who left the clan are dropped from the list on every change.
     const current = new Set(members.map((m) => m.tag));
     for (const tag of Object.keys(marks)) if (!current.has(tag)) delete marks[tag];
-    await env.AVAIL.put(KEY, JSON.stringify({ marks }));
-    return json(lists(marks, now()), 200, headers);
+    await env.AVAIL.put(markKey, JSON.stringify({ marks }));
+    return json(lists(marks, now(), ttl), 200, headers);
   } catch (e) {
     return json({ error: 'server_error', message: String(e.message ?? e) }, 500, headers);
   }

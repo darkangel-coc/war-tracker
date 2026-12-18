@@ -378,11 +378,27 @@ test('a league round in preparation gets a plan (with set-in tags), kept after t
     return { state: 'inWar', startTime: '20270102T080000.000Z', clan: cwlSide('#P', 'P'), opponent: cwlSide('#Q', 'Q') };
   };
   const read = async () => JSON.parse(await readFile(path.join(dataDir, 'cwl', '2027-01.json'), 'utf8'));
-  await saveCwl({ fetchJson: api('preparation'), clanTag: OURS, dataDir, log: quiet, marks: { out: [], in: [{ tag: '#B' }] } });
+  await saveCwl({ fetchJson: api('preparation'), clanTag: OURS, dataDir, log: quiet, marks: { out: [], in: [{ tag: '#A' }], cwlOut: [], cwlIn: [{ tag: '#B' }] } }); // a war mark for #A must not count for the league
   const plan = (await read()).rounds[0].plan;
   assert.deepEqual([...plan.tags].sort(), ['#A', '#B']);
   assert.deepEqual(plan.pinned, ['#B']);
   assert.deepEqual(plan.out, []);
-  await saveCwl({ fetchJson: api('inWar'), clanTag: OURS, dataDir, log: quiet, marks: { out: [{ tag: '#B' }], in: [] } });
+  await saveCwl({ fetchJson: api('inWar'), clanTag: OURS, dataDir, log: quiet, marks: { out: [], in: [], cwlOut: [{ tag: '#B' }], cwlIn: [] } });
   assert.deepEqual((await read()).rounds[0].plan, plan); // not recomputed once the round has started
+});
+
+test('makeFetchMarks reads the war marks and the league marks; an older Worker leaves the league list empty', async () => {
+  const { makeFetchMarks } = await import('../scripts/fetch.mjs');
+  const reply = (path) => ({
+    '/availability': { out: [{ tag: '#O' }], in: [{ tag: '#I' }] },
+    '/cwl/picks': { out: [{ tag: '#CO' }], in: [{ tag: '#CI' }] },
+  }[path]);
+  const fetchImpl = async (url) => {
+    const body = reply(new URL(url).pathname);
+    return body ? Response.json(body) : new Response('nope', { status: 404 });
+  };
+  const marks = await makeFetchMarks('https://w.test', fetchImpl)();
+  assert.deepEqual([marks.out, marks.in, marks.cwlOut, marks.cwlIn].map((l) => l.map((m) => m.tag)), [['#O'], ['#I'], ['#CO'], ['#CI']]);
+  const old = await makeFetchMarks('https://w.test', async (url) => (new URL(url).pathname === '/availability' ? Response.json({ out: [], in: [] }) : new Response('nope', { status: 404 })))();
+  assert.deepEqual([old.cwlOut, old.cwlIn], [[], []]);
 });

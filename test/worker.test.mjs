@@ -113,6 +113,36 @@ test('in marks expire after a few days', async () => {
   assert.deepEqual((await call('GET', '/availability')).body.in.map((m) => m.tag), ['#ELD']);
 });
 
+test('CWL picks: own list apart from the war marks, same rules, last all season', async () => {
+  const { call, store } = setup();
+  assert.deepEqual((await call('GET', '/cwl/picks')).body, { out: [], in: [] });
+  // the same player can be out of a war and in for the league
+  await call('POST', '/availability', { actor: '#LEAD', target: '#MEM', out: true });
+  let r = await call('POST', '/cwl/picks', { actor: '#CL1', target: '#MEM', in: true });
+  assert.deepEqual(r.body.in.map((m) => [m.tag, m.byName]), [['#MEM', 'Co']]);
+  assert.deepEqual(r.body.out, []);
+  assert.deepEqual((await call('GET', '/availability')).body.out.map((m) => m.tag), ['#MEM']); // war marks untouched
+  assert.deepEqual((await call('GET', '/availability')).body.in, []);
+  // in and out exclude each other inside the league list
+  r = await call('POST', '/cwl/picks', { actor: '#CL1', target: '#MEM', out: true });
+  assert.deepEqual([r.body.in.length, r.body.out.length], [0, 1]);
+  // only leaders and co-leaders; bad input
+  assert.equal((await call('POST', '/cwl/picks', { actor: '#ELD', target: '#MEM', in: true })).status, 403);
+  assert.equal((await call('POST', '/cwl/picks', { actor: '#LEAD', target: '#GONE', in: true })).status, 400);
+  assert.equal((await call('POST', '/cwl/picks', { actor: '#LEAD', target: '#MEM', in: 'yes' })).status, 400);
+  // clearing the league list leaves the war marks alone
+  r = await call('POST', '/cwl/picks/clear', { actor: '#LEAD', kind: 'out' });
+  assert.deepEqual(r.body.out, []);
+  assert.equal((await call('GET', '/availability')).body.out.length, 1);
+  // both kinds expire after the season length, not after 3 days
+  store.set('cwlpicks', JSON.stringify({ marks: {
+    '#MEM': { name: 'Member', by: '#LEAD', byName: 'Leader', at: '2026-12-10T00:00:00.000Z', kind: 'in' }, // 6 days old: still live
+    '#ELD': { name: 'Elder', by: '#LEAD', byName: 'Leader', at: '2026-11-01T00:00:00.000Z', kind: 'out' }, // 45 days old: gone
+  } }));
+  r = await call('GET', '/cwl/picks');
+  assert.deepEqual([r.body.in.map((m) => m.tag), r.body.out.map((m) => m.tag)], [['#MEM'], []]);
+});
+
 test('CWL sign-ups: anyone reads, leaders change, own list, expire, clear', async () => {
   const { call, store } = setup();
   assert.deepEqual((await call('GET', '/cwl')).body, { cwl: [] });

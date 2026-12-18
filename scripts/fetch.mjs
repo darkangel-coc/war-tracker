@@ -84,13 +84,21 @@ async function saveWar({ fetchJson, clanTag, dataDir, log }) {
 // the leaders' In / Out marks (`pinned` = the ones a leader set in, `out` = the clan members they set out), so the page can show whether it was followed. A war's
 // roster is locked once the war is found, so the plan is saved once. A league round's lineup can still change until the round starts, so its plan is refreshed each run during preparation.
 
-/** The leaders' In / Out marks from the Worker. Best effort: without them the plan is just the rules. */
+/**
+ * The leaders' In / Out marks from the Worker: `out` and `in` for wars, `cwlOut` and `cwlIn` for the league plan (its
+ * own list). Best effort: without them the plan is just the rules. An older Worker has no league list: that stays empty.
+ */
 export function makeFetchMarks(url, fetchImpl = fetch) {
   return async function fetchMarks() {
     const res = await fetchImpl(`${url}/availability`);
     if (!res.ok) throw new Error(`marks: ${res.status}`);
     const { out = [], in: pinned = [] } = await res.json();
-    return { out, in: pinned };
+    let cwlOut = [], cwlIn = [];
+    try {
+      const league = await fetchImpl(`${url}/cwl/picks`);
+      if (league.ok) ({ out: cwlOut = [], in: cwlIn = [] } = await league.json());
+    } catch {}
+    return { out, in: pinned, cwlOut, cwlIn };
   };
 }
 
@@ -200,15 +208,15 @@ export async function saveCwl({ fetchJson, clanTag, dataDir, log, marks = { out:
   // for it, refreshed each run; once the round starts the plan stays as it was
   const wars = await readAllWars(dataDir);
   const performance = new Map(statsFromWars(wars).filter((r) => r.used).map((r) => [r.tag, 0.5 * (r.avgStars / 3) + 0.5 * (r.avgDestruction / 100)]));
-  const pinned = new Set(livePins(marks.in, wars).map((m) => m.tag));
+  const pinned = new Set((marks.cwlIn ?? []).map((m) => m.tag)); // the league plan has its own marks (they last the season)
+  const away = new Set((marks.cwlOut ?? []).map((o) => o.tag));
   for (const r of rounds) {
     const saved = before?.rounds?.find((x) => x.round === r.round)?.plan;
     if (r.state === 'preparation') {
       const plan = planRound({ roster, rounds: rounds.filter((x) => x.round < r.round) }, [], {
-        fullStars: CONFIG.cwlFullStars, performance, pinned, away: new Set(marks.out.map((o) => o.tag)),
+        fullStars: CONFIG.cwlFullStars, performance, pinned, away,
       });
       if (plan?.round === r.round) {
-        const away = new Set(marks.out.map((o) => o.tag));
         r.plan = { tags: plan.lineup.map((p) => p.tag), pinned: plan.lineup.filter((p) => pinned.has(p.tag)).map((p) => p.tag), out: roster.filter((m) => away.has(m.tag)).map((m) => m.tag) };
       }
       else if (saved) r.plan = saved;
