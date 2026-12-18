@@ -1,11 +1,11 @@
-import { CONFIG } from './config.js?v=a3c6818c';
-import { hashPassphrase } from './hash.js?v=a3c6818c';
-import { isClanMember, normalizeTag } from './gate.js?v=a3c6818c';
-import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=a3c6818c';
-import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=a3c6818c';
-import { buildLineup, livePins, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=a3c6818c';
-import { checkInList, lastActive, lastActiveText } from './checkin.js?v=a3c6818c';
-import { joinInfo, membershipText, playerWars } from './players.js?v=a3c6818c';
+import { CONFIG } from './config.js?v=cc60fb87';
+import { hashPassphrase } from './hash.js?v=cc60fb87';
+import { isClanMember, normalizeTag } from './gate.js?v=cc60fb87';
+import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=cc60fb87';
+import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=cc60fb87';
+import { buildLineup, livePins, activityUsable, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=cc60fb87';
+import { checkInList, lastActive, lastActiveText } from './checkin.js?v=cc60fb87';
+import { joinInfo, membershipText, playerWars } from './players.js?v=cc60fb87';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -427,9 +427,12 @@ function renderPlayer(tag) {
     out ? h('span', { class: 'chip warn' }, `Marked out by ${out.byName ?? '?'}`) : null,
   ];
 
-  const season = member && typeof member.attackWins === 'number'
+  // Attack wins leaves out ranked battles, so it reads 0 for most of the clan: only show it when it means something, else just the donations
+  const season = member && typeof member.attackWins === 'number' && activityUsable(playerView.members)
     ? stat('Attack wins', String(member.attackWins), typeof member.donations === 'number' ? `${member.donations} donated · ${member.donationsReceived ?? 0} received` : '')
-    : null;
+    : member && typeof member.donations === 'number'
+      ? stat('Donated', member.donations.toLocaleString(), `${(member.donationsReceived ?? 0).toLocaleString()} received`)
+      : null;
   const cards = [
     stat('Attacks used', ps ? `${ps.used}/${ps.available}` : '—', ps ? `${pct(ps.reliability * 100, 1)} in ${ps.wars} finished war${ps.wars === 1 ? '' : 's'}` : 'no finished wars here yet'),
     stat('Avg stars', ps?.used ? ps.avgStars.toFixed(2) : '—', ps?.used ? `${pct(ps.avgDestruction, 1)} avg destruction` : ''),
