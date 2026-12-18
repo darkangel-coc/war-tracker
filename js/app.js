@@ -1,11 +1,11 @@
-import { CONFIG } from './config.js?v=a24a6872';
-import { hashPassphrase } from './hash.js?v=a24a6872';
-import { isClanMember, normalizeTag } from './gate.js?v=a24a6872';
-import { roundPct, statsFromWars, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=a24a6872';
-import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=a24a6872';
-import { buildLineup, livePins, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=a24a6872';
-import { checkInList, lastActive, lastActiveText } from './checkin.js?v=a24a6872';
-import { joinInfo, membershipText, playerWars } from './players.js?v=a24a6872';
+import { CONFIG } from './config.js?v=9f932466';
+import { hashPassphrase } from './hash.js?v=9f932466';
+import { isClanMember, normalizeTag } from './gate.js?v=9f932466';
+import { roundPct, statsFromWars, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=9f932466';
+import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=9f932466';
+import { buildLineup, livePins, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=9f932466';
+import { checkInList, lastActive, lastActiveText } from './checkin.js?v=9f932466';
+import { joinInfo, membershipText, playerWars } from './players.js?v=9f932466';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -139,6 +139,19 @@ function addSampleWarPlans(wars, members) {
   }
 }
 
+// Local trying only: ?war=prep|battle|end (or none) shows the newest war in preparation, on battle day, or finished,
+// to see every page in each state. In memory only. Never active on the live site.
+function forceWarState(wars, summaries) {
+  const want = new URLSearchParams(location.search).get('war');
+  const state = { none: 'warEnded', end: 'warEnded', prep: 'preparation', battle: 'inWar' }[want];
+  if (!state || !['localhost', '127.0.0.1'].includes(location.hostname)) return;
+  const newest = [...wars].sort((a, b) => b.id.localeCompare(a.id))[0];
+  if (!newest) return;
+  newest.state = state;
+  const row = summaries.find((x) => x.id === newest.id);
+  if (row) row.state = state;
+}
+
 // Only the newest `rollup.keep` finished wars (and any war still running) are loaded one by one. Older wars are
 // opened on demand from the Past wars tab; their totals are in the rollup. `summaries` has every war, newest first.
 async function loadAll() {
@@ -153,6 +166,7 @@ async function loadAll() {
   const toLoad = index.wars.filter((w) => !isEnded(w) || room-- > 0);
   const wars = await Promise.all(toLoad.map((w) => getJson(`data/wars/${w.id}.json`)));
   addSampleWarPlans(wars, membersFile.members);
+  forceWarState(wars, index.wars);
   return { wars: wars.sort((a, b) => b.id.localeCompare(a.id)), summaries: index.wars, rollup, members: membersFile.members, roster, activity };
 }
 
