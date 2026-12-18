@@ -369,7 +369,7 @@ test('a failing marks call does not stop the fetch', async () => {
   assert.ok((await savedWar(dataDir)).id);
 });
 
-test('a league round in preparation gets a plan, kept after it starts', async () => {
+test('a league round in preparation gets a plan (with set-in tags), kept after the round starts', async () => {
   const dataDir = await tmp();
   const api = (state) => async (p) => {
     if (p.endsWith('/leaguegroup')) return group([{ warTags: ['#R1A', '#R1B', '#R1C', '#R1D'] }]);
@@ -378,20 +378,10 @@ test('a league round in preparation gets a plan, kept after it starts', async ()
     return { state: 'inWar', startTime: '20270102T080000.000Z', clan: cwlSide('#P', 'P'), opponent: cwlSide('#Q', 'Q') };
   };
   const read = async () => JSON.parse(await readFile(path.join(dataDir, 'cwl', '2027-01.json'), 'utf8'));
-  await saveCwl({ fetchJson: api('preparation'), clanTag: OURS, dataDir, log: quiet });
-  assert.deepEqual((await read()).rounds[0].plan.tags.sort(), ['#A', '#B']);
+  await saveCwl({ fetchJson: api('preparation'), clanTag: OURS, dataDir, log: quiet, marks: { out: [], in: [{ tag: '#B' }] } });
+  const plan = (await read()).rounds[0].plan;
+  assert.deepEqual([...plan.tags].sort(), ['#A', '#B']);
+  assert.deepEqual(plan.pinned, ['#B']);
   await saveCwl({ fetchJson: api('inWar'), clanTag: OURS, dataDir, log: quiet, marks: { out: [{ tag: '#B' }], in: [] } });
-  assert.deepEqual((await read()).rounds[0].plan.tags.sort(), ['#A', '#B']); // not recomputed once battle day starts
-});
-
-test('In marks set before the war was found still count for its plan', async () => {
-  const dataDir = await tmp();
-  // an older finished war started on the 10th; Bob was set in on the 14th, before the 16th war's preparation began
-  await mkdir(path.join(dataDir, 'wars'), { recursive: true });
-  const old = normalizeWar(rawWar('warEnded', { preparationStartTime: '20261209T120000.000Z', startTime: '20261210T120000.000Z', endTime: '20261211T120000.000Z' }));
-  await writeFile(path.join(dataDir, 'wars', `${old.id}.json`), JSON.stringify(old));
-  const fetchMarks = async () => ({ out: [], in: [{ tag: '#B', at: '2026-12-14T09:00:00Z' }] });
-  await run({ fetchJson: fakeApi({ war: rawWar('preparation') }), dataDir, log: quiet, fetchMarks });
-  await run({ fetchJson: fakeApi({ war: rawWar('preparation') }), dataDir, log: quiet, fetchMarks });
-  assert.deepEqual((await savedWar(dataDir)).plan.pinned, ['#B']);
+  assert.deepEqual((await read()).rounds[0].plan, plan); // not recomputed once the round has started
 });

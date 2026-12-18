@@ -1,11 +1,11 @@
-import { CONFIG } from './config.js?v=1470d31b';
-import { hashPassphrase } from './hash.js?v=1470d31b';
-import { isClanMember, normalizeTag } from './gate.js?v=1470d31b';
-import { roundPct, statsFromWars, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=1470d31b';
-import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=1470d31b';
-import { buildLineup, livePins, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=1470d31b';
-import { checkInList, lastActive, lastActiveText } from './checkin.js?v=1470d31b';
-import { joinInfo, membershipText, playerWars } from './players.js?v=1470d31b';
+import { CONFIG } from './config.js?v=687362d2';
+import { hashPassphrase } from './hash.js?v=687362d2';
+import { isClanMember, normalizeTag } from './gate.js?v=687362d2';
+import { roundPct, statsFromWars, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=687362d2';
+import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=687362d2';
+import { buildLineup, livePins, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=687362d2';
+import { checkInList, lastActive, lastActiveText } from './checkin.js?v=687362d2';
+import { joinInfo, membershipText, playerWars } from './players.js?v=687362d2';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -212,7 +212,7 @@ function renderWar(war, p) {
   const avail = war.clan.members.length * war.attacksPerMember;
   const live = war.state === 'inWar';
 
-  $(`${p}-title`).replaceChildren('vs ', badgeImg(war.opponent.badge, 'md'), `${war.opponent.name} `, h('span', { class: `badge ${live ? 'live' : ''}` }, STATE_LABEL[war.state] ?? war.state));
+  $(`${p}-title`).replaceChildren(...['vs ', badgeImg(war.opponent.badge, 'md'), `${war.opponent.name} `, h('span', { class: `badge ${live ? 'live' : ''}` }, STATE_LABEL[war.state] ?? war.state)].filter(Boolean));
 
   $(`${p}-summary`).replaceChildren(
     stat(h('span', {}, badgeImg(war.clan.badge), 'Us'), `${war.clan.stars} ★`, `${pct(war.clan.destructionPercentage, 2)} destruction`),
@@ -246,7 +246,7 @@ function renderWar(war, p) {
   const byTag = new Map(playerView.members.map((m) => [m.tag, m]));
   const left = (planCheck(war.plan, war.clan.members)?.left ?? []).map((t) => byTag.get(t) ?? { tag: t, name: t });
   const leftRows = left.length ? [
-    h('tr', { class: 'sep' }, h('td', { colspan: 3 + cols.length }, 'Suggested, not in the war')),
+    h('tr', { class: 'sep' }, h('td', { colspan: 3 + cols.length }, `Suggested, not in the ${p === 'cwlactive' ? 'round' : 'war'}`)),
     ...left.map((m) => h('tr', { class: 'rest' },
       h('td', { class: 'num dim' }, ''),
       nameCell(m.name, m.townHallLevel, m.tag),
@@ -733,9 +733,12 @@ async function useSample() {
 async function loadCwlSeason(id) {
   try {
     if (await useSample()) {
-      cwlView.seasons = ['2027-01'];
-      cwlView.picked = '2027-01';
-      cwlView.latest = cwlView.season = await getJson('test/fixtures/cwl-sample.json');
+      // the season in progress, and a finished one for the season picker
+      cwlView.seasons = ['2027-01', '2026-12'];
+      const file = (sid) => (sid === '2027-01' ? 'test/fixtures/cwl-sample.json' : `test/fixtures/cwl-sample-${sid}.json`);
+      cwlView.picked = cwlView.seasons.includes(id) ? id : '2027-01';
+      cwlView.latest = await getJson(file('2027-01'));
+      cwlView.season = cwlView.picked === '2027-01' ? cwlView.latest : await getJson(file(cwlView.picked));
       renderCwl();
       return;
     }
@@ -811,17 +814,25 @@ function warStatCells(st) {
 }
 
 // One round's attack in the same form as the war table: stars and percent, or why there is none
+// One round's attack in the same form as the war table: stars and percent, or why there is none
 function roundCell(r) {
   if (!r) return h('td', { class: 'dim' }, '—'); // not in that round's lineup
   if (!r.attack) return h('td', { class: r.ended ? 'missed' : 'dim' }, r.ended ? 'not used' : 'waiting');
   return h('td', {}, ...attackBody(r.attack.stars, r.attack.stars, r.attack.destructionPercentage));
 }
 
-/** "Plan followed: R1 13/15, R2 15/15" for the rounds that had a saved plan and have started. */
-function cwlPlanText(season) {
-  const parts = (season?.rounds ?? []).filter((r) => r.state !== 'preparation').map((r) => [r.round, planCheck(r.plan, r.clan.members)]).filter(([, c]) => c)
-    .map(([n, c]) => `R${n} ${c.followed}/${c.total}`);
-  return parts.length ? `Plan followed: ${parts.join(', ')}` : '';
+/** The Active tab in CWL mode: the round being fought, laid out like a regular war (one attack each). */
+function renderCwlActive(now) {
+  $('cwlactive-empty').hidden = !!now;
+  $('cwlactive-wrap').hidden = !now;
+  if (!now) {
+    $('cwlactive-title').textContent = 'No round running';
+    $('cwlactive-summary').replaceChildren();
+    $('cwlactive-empty').replaceChildren(h('a', { href: '#cwl' }, 'See the round plan'));
+    return;
+  }
+  renderWar({ ...now, clan: { ...now.clan, members: now.clan.members.map((m, i) => ({ ...m, mapPosition: m.mapPosition ?? i + 1 })) }, teamSize: now.teamSize ?? now.clan.members.length, attacksPerMember: 1, opponent: { ...now.opponent, members: [] } }, 'cwlactive');
+  $('cwlactive-title').prepend(`Round ${now.round} `);
 }
 
 function renderCwl() {
@@ -838,9 +849,15 @@ function renderCwl() {
     fullStars: CONFIG.cwlFullStars, pinned: new Set(lineupView.pinned.keys()), away: new Set(lineupView.out.keys()), performance: cwlView.performance,
   });
   $('cwl-heading').textContent = plan ? `Round ${plan.round} plan` : 'Round plan';
+  // The round being fought right now (the next round's preparation runs during its battle day)
+  const now = cwlView.latest?.rounds?.find((r) => r.state === 'inWar') ?? null;
+  renderCwlActive(now);
   $('cwl-table-wrap').hidden = !plan;
   // Town halls of the planned lineup against this round's opponent (known once the round is scheduled)
   const roundWar = plan && cwlView.latest?.rounds?.find((r) => r.round === plan.round);
+  // Who we face, like "vs ..." on a regular war (known once the round is scheduled)
+  $('cwl-opponent').hidden = !roundWar?.opponent?.name;
+  $('cwl-opponent').replaceChildren(...(roundWar?.opponent?.name ? ['vs ', badgeImg(roundWar.opponent.badge, 'md'), roundWar.opponent.name].filter(Boolean) : []));
   renderMatchup($('cwl-matchup'), (plan?.lineup ?? []).map((p) => p.townHallLevel), roundWar?.opponent?.townhalls ?? []);
   $('cwl-how').hidden = !plan;
   if (plan) {
@@ -856,11 +873,14 @@ function renderCwl() {
         const st = !r ? 'out' : r.attack ? 'full' : 'none';
         return h('span', { class: `dot ${st}`, title: `Round ${n}: ${{ full: 'attacked', none: 'did not attack', out: 'not in the lineup' }[st]}` });
       })));
+    // Two cards, like the Active tab: when the round starts (the deadline to change the lineup) and how full the lineup is
+    const startsAt = now ? now.endTime : roundWar?.startTime;
+    $('cwl-cards').replaceChildren(
+      ...(startsAt ? [stat('Starts', fmtShort(startsAt), now ? `when Round ${now.round} ends` : 'battle day')] : []),
+      stat('Lineup', `${plan.lineup.length} / ${CWL_ROUND_SIZE}`, plan.lineup.length < CWL_ROUND_SIZE ? 'spots filled' : `${plan.bench.length} rest`));
     $('cwl-note').textContent = [
-      plan.source === 'roster' ? 'From the league roster' : 'From the sign-ups',
-      plan.lineup.length < CWL_ROUND_SIZE ? `${plan.lineup.length} of ${CWL_ROUND_SIZE} spots filled` : `${plan.lineup.length} play${plan.bench.length ? `, ${plan.bench.length} rest` : ''}`,
+      plan.source === 'signup' ? 'From the sign-ups' : '', // the league roster is the normal case, so only the exception is said
       plan.outOfReach ? `${plan.outOfReach} can't reach ${stars} stars any more` : '',
-      `${stars} stars for the full share`,
     ].filter(Boolean).join(' · ');
     const row = (p, next, number) => {
       const name = nameCell(p.name, p.townHallLevel, p.tag);
@@ -892,6 +912,7 @@ function renderCwl() {
         plan.bench.length ? h('tr', { class: 'sep' }, h('td', { colspan: cols }, 'Resting this round')) : null,
         plan.bench.map((p) => row(p, 'Rests'))));
   } else {
+    $('cwl-cards').replaceChildren();
     $('cwl-note').textContent = cwlView.latest ? 'Season finished. See Results.' : 'No league yet. Tick players in Sign-up.';
   }
 
@@ -906,8 +927,8 @@ function renderCwl() {
     $('cwl-results-note').textContent = [
       progress.finished ? 'Season finished' : progress.current ? `Round ${progress.current.round} of ${progress.roundsTotal}` : `${progress.roundsDone} of ${progress.roundsTotal} rounds done`,
       `${progress.rows.filter((r) => r.done).length} of ${progress.rows.length} reached ${stars} stars`,
-      cwlPlanText(cwlView.season),
     ].filter(Boolean).join(' · ');
+    const oppOf = (n) => (cwlView.season?.rounds ?? []).find((r) => r.round === n)?.opponent ?? null;
     const rs = cwlView.resultsSort;
     const resultValue = { name: (p) => p.name, th: (p) => p.townHallLevel, stars: (p) => p.stars, avg: (p) => p.avgDestruction, left: (p) => p.left }[rs.key];
     const resultRows = sortByValue(progress.rows, resultValue, rs.dir);
@@ -919,7 +940,7 @@ function renderCwl() {
         sortHead('Stars', 'stars', rs, { cls: 'num' }),
         sortHead('Avg %', 'avg', rs, { cls: 'num hide-sm' }),
         sortHead(`To ${stars}`, 'left', rs, { cls: 'num', dir: 'asc' }),
-        ...progress.roundList.map((n) => h('th', {}, `Round ${n}`)))),
+        ...progress.roundList.map((n) => h('th', {}, `Round ${n}`, h('div', { class: 'th-sub', title: oppOf(n)?.name ?? '' }, badgeImg(oppOf(n)?.badge, 'sm'), oppOf(n)?.name ?? ''))))),
       h('tbody', {}, resultRows.map((p, i) => h('tr', {},
         h('td', { class: 'num dim' }, i + 1), // the place in the current sort
         nameCell(p.name, p.townHallLevel, p.tag),
@@ -996,7 +1017,7 @@ function setupCwl() {
   });
   $('cwl-season-select').addEventListener('change', (e) => loadCwlSeason(e.target.value));
   // Pick up other leaders' changes whenever the CWL tab is opened
-  addEventListener('hashchange', () => { if (['#cwl', '#results', '#signup'].includes(location.hash)) { loadCwlSignups(); loadCwlSeason(cwlView.picked); loadSharedOut(); } });
+  addEventListener('hashchange', () => { if (['#cwlactive', '#cwl', '#results', '#signup'].includes(location.hash)) { loadCwlSignups(); loadCwlSeason(cwlView.picked); loadSharedOut(); } });
   cwlReady = true;
   renderCwl();
   loadCwlSignups();
@@ -1004,9 +1025,9 @@ function setupCwl() {
 }
 
 // ---------- Tabs ----------
-const TABS = ['current', 'past', 'lineup', 'stats', 'cwl', 'results', 'signup'];
+const TABS = ['current', 'past', 'lineup', 'stats', 'cwlactive', 'cwl', 'results', 'signup'];
 // Two modes keep the tab row short: War (the regular war pages) and CWL (the league pages).
-const CWL_TABS = new Set(['cwl', 'results', 'signup']);
+const CWL_TABS = new Set(['cwlactive', 'cwl', 'results', 'signup']);
 const modeOf = (tab) => (CWL_TABS.has(tab) ? 'cwl' : 'war');
 const lastTabIn = { war: 'current', cwl: 'cwl' };
 

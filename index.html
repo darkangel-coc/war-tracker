@@ -31,8 +31,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Lilita+One&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/theme.css?v=1470d31b">
-  <link rel="stylesheet" href="css/style.css?v=1470d31b">
+  <link rel="stylesheet" href="css/theme.css?v=687362d2">
+  <link rel="stylesheet" href="css/style.css?v=687362d2">
 </head>
 <body>
   <div id="gate" hidden>
@@ -65,6 +65,7 @@
         <button class="tab" role="tab" id="tab-past" aria-controls="panel-past" data-tab="past">Past</button>
         <button class="tab" role="tab" id="tab-lineup" aria-controls="panel-lineup" data-tab="lineup">Lineup</button>
         <button class="tab" role="tab" id="tab-stats" aria-controls="panel-stats" data-tab="stats">Stats</button>
+        <button class="tab" role="tab" id="tab-cwlactive" aria-controls="panel-cwlactive" data-tab="cwlactive" hidden>Active</button>
         <button class="tab" role="tab" id="tab-cwl" aria-controls="panel-cwl" data-tab="cwl" hidden>Plan</button>
         <button class="tab" role="tab" id="tab-results" aria-controls="panel-results" data-tab="results" hidden>Results</button>
         <button class="tab" role="tab" id="tab-signup" aria-controls="panel-signup" data-tab="signup" hidden>Sign-up</button>
@@ -137,10 +138,19 @@
 
       <section id="panel-player" class="player" hidden></section>
 
+      <section id="panel-cwlactive" role="tabpanel" aria-labelledby="tab-cwlactive" hidden>
+        <div class="section-head"><h2 id="cwlactive-title">Active round</h2></div>
+        <p class="muted" id="cwlactive-empty" hidden></p>
+        <div id="cwlactive-summary" class="summary"></div>
+        <div class="table-wrap" id="cwlactive-wrap"><table id="cwlactive-table"></table></div>
+      </section>
+
       <section id="panel-cwl" role="tabpanel" aria-labelledby="tab-cwl" hidden>
         <div class="section-head">
           <h2 id="cwl-heading">Round plan</h2>
         </div>
+        <h3 class="cwl-opponent" id="cwl-opponent" hidden></h3>
+        <div class="summary" id="cwl-cards"></div>
         <p class="muted" id="cwl-note"></p>
         <div class="matchup" id="cwl-matchup" hidden></div>
         <div class="table-wrap" id="cwl-table-wrap" hidden><table id="cwl-table"></table></div>
@@ -229,7 +239,7 @@
   </div>
 
   <noscript><p style="padding:1rem">This page needs JavaScript.</p></noscript>
-  <script type="module" src="js/app.js?v=1470d31b"></script>
+  <script type="module" src="js/app.js?v=687362d2"></script>
   <!-- Cloudflare Web Analytics: anonymous visit counts, no cookies. The token is public by design. -->
   <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "67a08811f0ae4e17a23b162bc6018cb6"}'></script>
 </body>

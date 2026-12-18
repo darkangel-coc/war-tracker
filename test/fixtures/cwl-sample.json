@@ -96,29 +96,16 @@
   "rounds": [
     {
       "round": 1,
-      "plan": {
-        "tags": [
-          "#2UYY8JYPP",
-          "#2LQ9CVCY9",
-          "#2Y9CVVLU0",
-          "#GJPJUPGJU",
-          "#QCYJJYLUJ",
-          "#LYG88990",
-          "#CQP0G0CJ",
-          "#GULL8GRVV",
-          "#22VVY228V",
-          "#Y9LRU2C9",
-          "#G0VJQJ2VQ",
-          "#2J822Q20Q",
-          "#2YYJ2QGYY",
-          "#2YVLP0QJC",
-          "#QUJV9UGYP"
-        ]
-      },
       "state": "warEnded",
+      "teamSize": 15,
+      "startTime": "2027-01-02T08:00:00Z",
+      "endTime": "2027-01-03T08:00:00Z",
       "opponent": {
-        "name": "Sample Rivals",
+        "name": "Moonlit Raiders",
+        "badge": "https://api-assets.clashofclans.com/badges/200/5Avr9Bja7u_8PL-9CaVGovasIIq-EO6lWMgon2Olb9Y.png",
         "townhalls": [
+          14,
+          15,
           17,
           16,
           15,
@@ -131,22 +118,26 @@
           14,
           16,
           16,
-          17,
-          15,
-          15
-        ]
+          17
+        ],
+        "stars": 28,
+        "destructionPercentage": 63
       },
       "clan": {
+        "badge": "https://api-assets.clashofclans.com/badges/200/9gu7ZfUljm0fX4EftXljEz2w3cvSqH68XTvkKSjjtqk.png",
+        "stars": 31,
+        "destructionPercentage": 70,
         "members": [
           {
             "tag": "#PCYCVCCUU",
             "name": "Robb",
             "townhallLevel": 19,
+            "mapPosition": 1,
             "attacks": [
               {
                 "defenderTag": "#E0",
-                "stars": 2,
-                "destructionPercentage": 67,
+                "stars": 3,
+                "destructionPercentage": 100,
                 "order": 1
               }
             ]
@@ -155,11 +146,12 @@
             "tag": "#RJVYJYGY",
             "name": "wayne",
             "townhallLevel": 19,
+            "mapPosition": 2,
             "attacks": [
               {
                 "defenderTag": "#E1",
                 "stars": 2,
-                "destructionPercentage": 73,
+                "destructionPercentage": 71,
                 "order": 2
               }
             ]
@@ -168,6 +160,7 @@
             "tag": "#2UYY8JYPP",
             "name": "Ecyor <3",
             "townhallLevel": 19,
+            "mapPosition": 3,
             "attacks": [
               {
                 "defenderTag": "#E2",
@@ -181,6 +174,7 @@
             "tag": "#2LQ9CVCY9",
             "name": "hasby cland",
             "townhallLevel": 19,
+            "mapPosition": 4,
             "attacks": [
               {
                 "defenderTag": "#E3",
@@ -194,11 +188,12 @@
             "tag": "#2Y9CVVLU0",
             "name": "--ampatuan--",
             "townhallLevel": 18,
+            "mapPosition": 5,
             "attacks": [
               {
                 "defenderTag": "#E4",
-                "stars": 1,
-                "destructionPercentage": 37,
+                "stars": 3,
+                "destructionPercentage": 100,
                 "order": 5
               }
             ]
@@ -207,11 +202,12 @@
             "tag": "#GJPJUPGJU",
             "name": "JogoLawang",
             "townhallLevel": 18,
+            "mapPosition": 6,
             "attacks": [
               {
                 "defenderTag": "#E5",
-                "stars": 3,
-                "destructionPercentage": 100,
+                "stars": 1,
+                "destructionPercentage": 37,
                 "order": 6
               }
             ]
@@ -220,6 +216,7 @@
             "tag": "#QCYJJYLUJ",
             "name": "danlaps23",
             "townhallLevel": 18,
+            "mapPosition": 7,
             "attacks": [
               {
                 "defenderTag": "#E6",
@@ -233,11 +230,12 @@
             "tag": "#LYG88990",
             "name": "AKAGAMI_SHANKS",
             "townhallLevel": 18,
+            "mapPosition": 8,
             "attacks": [
               {
                 "defenderTag": "#E7",
-                "stars": 1,
-                "destructionPercentage": 34,
+                "stars": 3,
+                "destructionPercentage": 100,
                 "order": 8
               }
             ]
@@ -246,11 +244,12 @@
             "tag": "#CQP0G0CJ",
             "name": "kidflash⚡️",
             "townhallLevel": 17,
+            "mapPosition": 9,
             "attacks": [
               {
                 "defenderTag": "#E8",
-                "stars": 3,
-                "destructionPercentage": 100,
+                "stars": 1,
+                "destructionPercentage": 34,
                 "order": 9
               }
             ]
@@ -259,11 +258,12 @@
             "tag": "#GULL8GRVV",
             "name": "パウロ",
             "townhallLevel": 17,
+            "mapPosition": 10,
             "attacks": [
               {
                 "defenderTag": "#E9",
-                "stars": 0,
-                "destructionPercentage": 11,
+                "stars": 3,
+                "destructionPercentage": 100,
                 "order": 10
               }
             ]
@@ -272,11 +272,12 @@
             "tag": "#22VVY228V",
             "name": "ClarkDevil14",
             "townhallLevel": 17,
+            "mapPosition": 11,
             "attacks": [
               {
                 "defenderTag": "#E10",
-                "stars": 2,
-                "destructionPercentage": 61,
+                "stars": 0,
+                "destructionPercentage": 11,
                 "order": 11
               }
             ]
@@ -285,11 +286,12 @@
             "tag": "#Y9LRU2C9",
             "name": "Flash⚡️",
             "townhallLevel": 17,
+            "mapPosition": 12,
             "attacks": [
               {
                 "defenderTag": "#E11",
                 "stars": 2,
-                "destructionPercentage": 72,
+                "destructionPercentage": 61,
                 "order": 12
               }
             ]
@@ -298,30 +300,33 @@
             "tag": "#G0VJQJ2VQ",
             "name": "jhelbeth",
             "townhallLevel": 16,
-            "attacks": []
+            "mapPosition": 13,
+            "attacks": [
+              {
+                "defenderTag": "#E12",
+                "stars": 2,
+                "destructionPercentage": 72,
+                "order": 13
+              }
+            ]
           },
           {
             "tag": "#2J822Q20Q",
             "name": "LISTER#26",
             "townhallLevel": 16,
-            "attacks": [
-              {
-                "defenderTag": "#E13",
-                "stars": 2,
-                "destructionPercentage": 64,
-                "order": 14
-              }
-            ]
+            "mapPosition": 14,
+            "attacks": []
           },
           {
             "tag": "#2YYJ2QGYY",
             "name": "kim",
             "townhallLevel": 16,
+            "mapPosition": 15,
             "attacks": [
               {
                 "defenderTag": "#E14",
-                "stars": 0,
-                "destructionPercentage": 0,
+                "stars": 2,
+                "destructionPercentage": 64,
                 "order": 15
               }
             ]
@@ -331,52 +336,43 @@
     },
     {
       "round": 2,
-      "plan": {
-        "tags": [
-          "#RJVYJYGY",
-          "#2UYY8JYPP",
-          "#PCYCVCCUU",
-          "#2YVLP0QJC",
-          "#QUJV9UGYP",
-          "#GRQLL9G0Y",
-          "#LYG88990",
-          "#2Y9CVVLU0",
-          "#GJPJUPGJU",
-          "#Y9LRU2C9",
-          "#GULL8GRVV",
-          "#22VVY228V",
-          "#CQP0G0CJ",
-          "#G0VJQJ2VQ",
-          "#2YYJ2QGYY"
-        ]
-      },
       "state": "warEnded",
+      "teamSize": 15,
+      "startTime": "2027-01-03T08:00:00Z",
+      "endTime": "2027-01-04T08:00:00Z",
       "opponent": {
-        "name": "Sample Rivals",
+        "name": "Iron Phoenix",
+        "badge": "https://api-assets.clashofclans.com/badges/200/Z8NigXzoxdvA8ppFLa0Mu5kvYEdU46AcEkrgbq4CBNQ.png",
         "townhalls": [
+          16,
+          16,
+          17,
+          16,
+          15,
+          14,
+          17,
+          17,
+          14,
           15,
           16,
           14,
           16,
           17,
-          15,
-          17,
-          14,
-          17,
-          14,
-          15,
-          17,
-          14,
-          14,
-          17
-        ]
+          15
+        ],
+        "stars": 30,
+        "destructionPercentage": 64.86
       },
       "clan": {
+        "badge": "https://api-assets.clashofclans.com/badges/200/9gu7ZfUljm0fX4EftXljEz2w3cvSqH68XTvkKSjjtqk.png",
+        "stars": 32,
+        "destructionPercentage": 72.07,
         "members": [
           {
             "tag": "#RJVYJYGY",
             "name": "wayne",
             "townhallLevel": 19,
+            "mapPosition": 1,
             "attacks": [
               {
                 "defenderTag": "#E0",
@@ -387,9 +383,10 @@
             ]
           },
           {
-            "tag": "#2UYY8JYPP",
-            "name": "Ecyor <3",
+            "tag": "#PCYCVCCUU",
+            "name": "Robb",
             "townhallLevel": 19,
+            "mapPosition": 2,
             "attacks": [
               {
                 "defenderTag": "#E1",
@@ -400,9 +397,10 @@
             ]
           },
           {
-            "tag": "#PCYCVCCUU",
-            "name": "Robb",
+            "tag": "#2YVLP0QJC",
+            "name": "kiyan :)",
             "townhallLevel": 19,
+            "mapPosition": 3,
             "attacks": [
               {
                 "defenderTag": "#E2",
@@ -413,22 +411,24 @@
             ]
           },
           {
-            "tag": "#2YVLP0QJC",
-            "name": "kiyan :)",
+            "tag": "#2UYY8JYPP",
+            "name": "Ecyor <3",
             "townhallLevel": 19,
+            "mapPosition": 4,
             "attacks": [
               {
                 "defenderTag": "#E3",
-                "stars": 2,
-                "destructionPercentage": 67,
+                "stars": 3,
+                "destructionPercentage": 100,
                 "order": 4
               }
             ]
           },
           {
-            "tag": "#QUJV9UGYP",
-            "name": "ChLoBeNa",
+            "tag": "#GRQLL9G0Y",
+            "name": "Breezy",
             "townhallLevel": 18,
+            "mapPosition": 5,
             "attacks": [
               {
                 "defenderTag": "#E4",
@@ -439,41 +439,280 @@
             ]
           },
           {
-            "tag": "#GRQLL9G0Y",
-            "name": "Breezy",
+            "tag": "#QUJV9UGYP",
+            "name": "ChLoBeNa",
             "townhallLevel": 18,
+            "mapPosition": 6,
             "attacks": [
               {
                 "defenderTag": "#E5",
-                "stars": 1,
-                "destructionPercentage": 31,
+                "stars": 3,
+                "destructionPercentage": 100,
                 "order": 6
               }
             ]
           },
           {
-            "tag": "#LYG88990",
-            "name": "AKAGAMI_SHANKS",
+            "tag": "#QCYJJYLUJ",
+            "name": "danlaps23",
             "townhallLevel": 18,
+            "mapPosition": 7,
+            "attacks": [
+              {
+                "defenderTag": "#E6",
+                "stars": 2,
+                "destructionPercentage": 67,
+                "order": 7
+              }
+            ]
+          },
+          {
+            "tag": "#2Y9CVVLU0",
+            "name": "--ampatuan--",
+            "townhallLevel": 18,
+            "mapPosition": 8,
+            "attacks": [
+              {
+                "defenderTag": "#E7",
+                "stars": 3,
+                "destructionPercentage": 100,
+                "order": 8
+              }
+            ]
+          },
+          {
+            "tag": "#GULL8GRVV",
+            "name": "パウロ",
+            "townhallLevel": 17,
+            "mapPosition": 9,
+            "attacks": [
+              {
+                "defenderTag": "#E8",
+                "stars": 1,
+                "destructionPercentage": 31,
+                "order": 9
+              }
+            ]
+          },
+          {
+            "tag": "#CQP0G0CJ",
+            "name": "kidflash⚡️",
+            "townhallLevel": 17,
+            "mapPosition": 10,
+            "attacks": []
+          },
+          {
+            "tag": "#22VVY228V",
+            "name": "ClarkDevil14",
+            "townhallLevel": 17,
+            "mapPosition": 11,
+            "attacks": [
+              {
+                "defenderTag": "#E10",
+                "stars": 1,
+                "destructionPercentage": 40,
+                "order": 11
+              }
+            ]
+          },
+          {
+            "tag": "#Y9LRU2C9",
+            "name": "Flash⚡️",
+            "townhallLevel": 17,
+            "mapPosition": 12,
+            "attacks": [
+              {
+                "defenderTag": "#E11",
+                "stars": 2,
+                "destructionPercentage": 60,
+                "order": 12
+              }
+            ]
+          },
+          {
+            "tag": "#2J822Q20Q",
+            "name": "LISTER#26",
+            "townhallLevel": 16,
+            "mapPosition": 13,
+            "attacks": [
+              {
+                "defenderTag": "#E12",
+                "stars": 2,
+                "destructionPercentage": 73,
+                "order": 13
+              }
+            ]
+          },
+          {
+            "tag": "#2YYJ2QGYY",
+            "name": "kim",
+            "townhallLevel": 16,
+            "mapPosition": 14,
+            "attacks": [
+              {
+                "defenderTag": "#E13",
+                "stars": 2,
+                "destructionPercentage": 66,
+                "order": 14
+              }
+            ]
+          },
+          {
+            "tag": "#G0VJQJ2VQ",
+            "name": "jhelbeth",
+            "townhallLevel": 16,
+            "mapPosition": 15,
+            "attacks": [
+              {
+                "defenderTag": "#E14",
+                "stars": 1,
+                "destructionPercentage": 44,
+                "order": 15
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "round": 3,
+      "state": "inWar",
+      "teamSize": 15,
+      "startTime": "2027-01-04T08:00:00Z",
+      "endTime": "2027-01-05T08:00:00Z",
+      "plan": {
+        "tags": [
+          "#2UYY8JYPP",
+          "#RJVYJYGY",
+          "#QUJV9UGYP",
+          "#GRQLL9G0Y",
+          "#2Y9CVVLU0",
+          "#LYG88990",
+          "#QCYJJYLUJ",
+          "#Y9LRU2C9",
+          "#CQP0G0CJ",
+          "#GULL8GRVV",
+          "#2YYJ2QGYY",
+          "#G0VJQJ2VQ",
+          "#2J822Q20Q",
+          "#2LQ9CVCY9",
+          "#GJPJUPGJU"
+        ],
+        "pinned": [
+          "#2UYY8JYPP",
+          "#RJVYJYGY"
+        ]
+      },
+      "opponent": {
+        "name": "Night Owls",
+        "badge": "https://api-assets.clashofclans.com/badges/200/5Avr9Bja7u_8PL-9CaVGovasIIq-EO6lWMgon2Olb9Y.png",
+        "townhalls": [
+          16,
+          14,
+          16,
+          15,
+          16,
+          14,
+          14,
+          15,
+          17,
+          17,
+          15,
+          15,
+          14,
+          14,
+          16
+        ],
+        "stars": 16,
+        "destructionPercentage": 23.52
+      },
+      "clan": {
+        "badge": "https://api-assets.clashofclans.com/badges/200/9gu7ZfUljm0fX4EftXljEz2w3cvSqH68XTvkKSjjtqk.png",
+        "stars": 12,
+        "destructionPercentage": 26.13,
+        "members": [
+          {
+            "tag": "#PCYCVCCUU",
+            "name": "Robb",
+            "townhallLevel": 19,
+            "mapPosition": 1,
+            "attacks": [
+              {
+                "defenderTag": "#E0",
+                "stars": 0,
+                "destructionPercentage": 2,
+                "order": 1
+              }
+            ]
+          },
+          {
+            "tag": "#2YVLP0QJC",
+            "name": "kiyan :)",
+            "townhallLevel": 19,
+            "mapPosition": 2,
+            "attacks": [
+              {
+                "defenderTag": "#E1",
+                "stars": 2,
+                "destructionPercentage": 63,
+                "order": 2
+              }
+            ]
+          },
+          {
+            "tag": "#2UYY8JYPP",
+            "name": "Ecyor <3",
+            "townhallLevel": 19,
+            "mapPosition": 3,
+            "attacks": [
+              {
+                "defenderTag": "#E2",
+                "stars": 2,
+                "destructionPercentage": 67,
+                "order": 3
+              }
+            ]
+          },
+          {
+            "tag": "#RJVYJYGY",
+            "name": "wayne",
+            "townhallLevel": 19,
+            "mapPosition": 4,
+            "attacks": []
+          },
+          {
+            "tag": "#QUJV9UGYP",
+            "name": "ChLoBeNa",
+            "townhallLevel": 18,
+            "mapPosition": 5,
+            "attacks": []
+          },
+          {
+            "tag": "#GRQLL9G0Y",
+            "name": "Breezy",
+            "townhallLevel": 18,
+            "mapPosition": 6,
             "attacks": []
           },
           {
             "tag": "#2Y9CVVLU0",
             "name": "--ampatuan--",
             "townhallLevel": 18,
-            "attacks": [
-              {
-                "defenderTag": "#E7",
-                "stars": 1,
-                "destructionPercentage": 40,
-                "order": 8
-              }
-            ]
+            "mapPosition": 7,
+            "attacks": []
           },
           {
-            "tag": "#GJPJUPGJU",
-            "name": "JogoLawang",
+            "tag": "#LYG88990",
+            "name": "AKAGAMI_SHANKS",
             "townhallLevel": 18,
+            "mapPosition": 8,
+            "attacks": []
+          },
+          {
+            "tag": "#QCYJJYLUJ",
+            "name": "danlaps23",
+            "townhallLevel": 18,
+            "mapPosition": 9,
             "attacks": [
               {
                 "defenderTag": "#E8",
@@ -487,12 +726,20 @@
             "tag": "#Y9LRU2C9",
             "name": "Flash⚡️",
             "townhallLevel": 17,
+            "mapPosition": 10,
+            "attacks": []
+          },
+          {
+            "tag": "#CQP0G0CJ",
+            "name": "kidflash⚡️",
+            "townhallLevel": 17,
+            "mapPosition": 11,
             "attacks": [
               {
-                "defenderTag": "#E9",
-                "stars": 2,
-                "destructionPercentage": 73,
-                "order": 10
+                "defenderTag": "#E10",
+                "stars": 3,
+                "destructionPercentage": 100,
+                "order": 11
               }
             ]
           },
@@ -500,247 +747,7 @@
             "tag": "#GULL8GRVV",
             "name": "パウロ",
             "townhallLevel": 17,
-            "attacks": [
-              {
-                "defenderTag": "#E10",
-                "stars": 2,
-                "destructionPercentage": 66,
-                "order": 11
-              }
-            ]
-          },
-          {
-            "tag": "#22VVY228V",
-            "name": "ClarkDevil14",
-            "townhallLevel": 17,
-            "attacks": [
-              {
-                "defenderTag": "#E11",
-                "stars": 1,
-                "destructionPercentage": 44,
-                "order": 12
-              }
-            ]
-          },
-          {
-            "tag": "#CQP0G0CJ",
-            "name": "kidflash⚡️",
-            "townhallLevel": 17,
-            "attacks": []
-          },
-          {
-            "tag": "#G0VJQJ2VQ",
-            "name": "jhelbeth",
-            "townhallLevel": 16,
-            "attacks": [
-              {
-                "defenderTag": "#E13",
-                "stars": 2,
-                "destructionPercentage": 69,
-                "order": 14
-              }
-            ]
-          },
-          {
-            "tag": "#2YYJ2QGYY",
-            "name": "kim",
-            "townhallLevel": 16,
-            "attacks": [
-              {
-                "defenderTag": "#E14",
-                "stars": 2,
-                "destructionPercentage": 63,
-                "order": 15
-              }
-            ]
-          }
-        ]
-      }
-    },
-    {
-      "round": 3,
-      "plan": {
-        "tags": [
-          "#2UYY8JYPP",
-          "#2YVLP0QJC",
-          "#GRQLL9G0Y",
-          "#QCYJJYLUJ",
-          "#2Y9CVVLU0",
-          "#GJPJUPGJU",
-          "#LYG88990",
-          "#QUJV9UGYP",
-          "#GULL8GRVV",
-          "#22VVY228V",
-          "#Y9LRU2C9",
-          "#CQP0G0CJ",
-          "#2YYJ2QGYY",
-          "#G0VJQJ2VQ",
-          "#2J822Q20Q"
-        ]
-      },
-      "state": "warEnded",
-      "opponent": {
-        "name": "Sample Rivals",
-        "townhalls": [
-          15,
-          14,
-          14,
-          16,
-          17,
-          17,
-          17,
-          17,
-          14,
-          16,
-          16,
-          15,
-          14,
-          16,
-          17
-        ]
-      },
-      "clan": {
-        "members": [
-          {
-            "tag": "#2UYY8JYPP",
-            "name": "Ecyor <3",
-            "townhallLevel": 19,
-            "attacks": [
-              {
-                "defenderTag": "#E0",
-                "stars": 2,
-                "destructionPercentage": 66,
-                "order": 1
-              }
-            ]
-          },
-          {
-            "tag": "#2YVLP0QJC",
-            "name": "kiyan :)",
-            "townhallLevel": 19,
-            "attacks": []
-          },
-          {
-            "tag": "#GRQLL9G0Y",
-            "name": "Breezy",
-            "townhallLevel": 18,
-            "attacks": [
-              {
-                "defenderTag": "#E2",
-                "stars": 2,
-                "destructionPercentage": 64,
-                "order": 3
-              }
-            ]
-          },
-          {
-            "tag": "#QCYJJYLUJ",
-            "name": "danlaps23",
-            "townhallLevel": 18,
-            "attacks": [
-              {
-                "defenderTag": "#E3",
-                "stars": 2,
-                "destructionPercentage": 68,
-                "order": 4
-              }
-            ]
-          },
-          {
-            "tag": "#2Y9CVVLU0",
-            "name": "--ampatuan--",
-            "townhallLevel": 18,
-            "attacks": [
-              {
-                "defenderTag": "#E4",
-                "stars": 3,
-                "destructionPercentage": 100,
-                "order": 5
-              }
-            ]
-          },
-          {
-            "tag": "#GJPJUPGJU",
-            "name": "JogoLawang",
-            "townhallLevel": 18,
-            "attacks": [
-              {
-                "defenderTag": "#E5",
-                "stars": 2,
-                "destructionPercentage": 61,
-                "order": 6
-              }
-            ]
-          },
-          {
-            "tag": "#LYG88990",
-            "name": "AKAGAMI_SHANKS",
-            "townhallLevel": 18,
-            "attacks": [
-              {
-                "defenderTag": "#E6",
-                "stars": 2,
-                "destructionPercentage": 66,
-                "order": 7
-              }
-            ]
-          },
-          {
-            "tag": "#QUJV9UGYP",
-            "name": "ChLoBeNa",
-            "townhallLevel": 18,
-            "attacks": [
-              {
-                "defenderTag": "#E7",
-                "stars": 1,
-                "destructionPercentage": 33,
-                "order": 8
-              }
-            ]
-          },
-          {
-            "tag": "#GULL8GRVV",
-            "name": "パウロ",
-            "townhallLevel": 17,
-            "attacks": [
-              {
-                "defenderTag": "#E8",
-                "stars": 2,
-                "destructionPercentage": 64,
-                "order": 9
-              }
-            ]
-          },
-          {
-            "tag": "#22VVY228V",
-            "name": "ClarkDevil14",
-            "townhallLevel": 17,
-            "attacks": [
-              {
-                "defenderTag": "#E9",
-                "stars": 3,
-                "destructionPercentage": 100,
-                "order": 10
-              }
-            ]
-          },
-          {
-            "tag": "#Y9LRU2C9",
-            "name": "Flash⚡️",
-            "townhallLevel": 17,
-            "attacks": [
-              {
-                "defenderTag": "#E10",
-                "stars": 1,
-                "destructionPercentage": 32,
-                "order": 11
-              }
-            ]
-          },
-          {
-            "tag": "#CQP0G0CJ",
-            "name": "kidflash⚡️",
-            "townhallLevel": 17,
+            "mapPosition": 12,
             "attacks": [
               {
                 "defenderTag": "#E11",
@@ -754,176 +761,186 @@
             "tag": "#2YYJ2QGYY",
             "name": "kim",
             "townhallLevel": 16,
-            "attacks": [
-              {
-                "defenderTag": "#E12",
-                "stars": 2,
-                "destructionPercentage": 62,
-                "order": 13
-              }
-            ]
+            "mapPosition": 13,
+            "attacks": []
           },
           {
             "tag": "#G0VJQJ2VQ",
             "name": "jhelbeth",
             "townhallLevel": 16,
-            "attacks": [
-              {
-                "defenderTag": "#E13",
-                "stars": 2,
-                "destructionPercentage": 67,
-                "order": 14
-              }
-            ]
+            "mapPosition": 14,
+            "attacks": []
           },
           {
             "tag": "#2J822Q20Q",
             "name": "LISTER#26",
             "townhallLevel": 16,
-            "attacks": [
-              {
-                "defenderTag": "#E14",
-                "stars": 3,
-                "destructionPercentage": 100,
-                "order": 15
-              }
-            ]
+            "mapPosition": 15,
+            "attacks": []
           }
         ]
       }
     },
     {
       "round": 4,
+      "state": "preparation",
+      "teamSize": 15,
+      "startTime": "2027-01-05T08:00:00Z",
+      "endTime": "2027-01-06T08:00:00Z",
       "plan": {
         "tags": [
+          "#RJVYJYGY",
           "#2LQ9CVCY9",
-          "#2YVLP0QJC",
-          "#QUJV9UGYP",
-          "#GJPJUPGJU",
+          "#2Y9CVVLU0",
           "#QCYJJYLUJ",
-          "#GRQLL9G0Y",
           "#LYG88990",
-          "#GULL8GRVV",
-          "#Y9LRU2C9",
+          "#QUJV9UGYP",
           "#CQP0G0CJ",
+          "#Y9LRU2C9",
+          "#GULL8GRVV",
           "#22VVY228V",
+          "#2J822Q20Q",
           "#2YYJ2QGYY",
           "#G0VJQJ2VQ",
-          "#2UYY8JYPP",
-          "#2Y9CVVLU0"
+          "#PCYCVCCUU",
+          "#GRQLL9G0Y"
+        ],
+        "pinned": [
+          "#RJVYJYGY",
+          "#2LQ9CVCY9"
         ]
       },
-      "state": "preparation",
       "opponent": {
-        "name": "Sample Rivals",
+        "name": "Oms Avengers",
+        "badge": "https://api-assets.clashofclans.com/badges/200/Z8NigXzoxdvA8ppFLa0Mu5kvYEdU46AcEkrgbq4CBNQ.png",
         "townhalls": [
-          17,
           16,
           15,
           16,
-          17,
-          14,
-          14,
+          15,
+          15,
+          15,
+          15,
+          16,
           16,
           14,
-          14,
           17,
-          16,
           14,
-          17,
-          15
-        ]
+          14,
+          15,
+          14
+        ],
+        "stars": 4,
+        "destructionPercentage": 0
       },
       "clan": {
+        "badge": "https://api-assets.clashofclans.com/badges/200/9gu7ZfUljm0fX4EftXljEz2w3cvSqH68XTvkKSjjtqk.png",
+        "stars": 0,
+        "destructionPercentage": 0,
         "members": [
+          {
+            "tag": "#2YVLP0QJC",
+            "name": "kiyan :)",
+            "townhallLevel": 19,
+            "mapPosition": 1,
+            "attacks": []
+          },
+          {
+            "tag": "#2UYY8JYPP",
+            "name": "Ecyor <3",
+            "townhallLevel": 19,
+            "mapPosition": 2,
+            "attacks": []
+          },
           {
             "tag": "#RJVYJYGY",
             "name": "wayne",
             "townhallLevel": 19,
-            "attacks": []
-          },
-          {
-            "tag": "#PCYCVCCUU",
-            "name": "Robb",
-            "townhallLevel": 19,
+            "mapPosition": 3,
             "attacks": []
           },
           {
             "tag": "#2LQ9CVCY9",
             "name": "hasby cland",
             "townhallLevel": 19,
+            "mapPosition": 4,
             "attacks": []
           },
           {
-            "tag": "#2YVLP0QJC",
-            "name": "kiyan :)",
-            "townhallLevel": 19,
-            "attacks": []
-          },
-          {
-            "tag": "#QUJV9UGYP",
-            "name": "ChLoBeNa",
+            "tag": "#2Y9CVVLU0",
+            "name": "--ampatuan--",
             "townhallLevel": 18,
-            "attacks": []
-          },
-          {
-            "tag": "#GJPJUPGJU",
-            "name": "JogoLawang",
-            "townhallLevel": 18,
+            "mapPosition": 5,
             "attacks": []
           },
           {
             "tag": "#QCYJJYLUJ",
             "name": "danlaps23",
             "townhallLevel": 18,
-            "attacks": []
-          },
-          {
-            "tag": "#GRQLL9G0Y",
-            "name": "Breezy",
-            "townhallLevel": 18,
+            "mapPosition": 6,
             "attacks": []
           },
           {
             "tag": "#LYG88990",
             "name": "AKAGAMI_SHANKS",
             "townhallLevel": 18,
+            "mapPosition": 7,
             "attacks": []
           },
           {
-            "tag": "#GULL8GRVV",
-            "name": "パウロ",
-            "townhallLevel": 17,
-            "attacks": []
-          },
-          {
-            "tag": "#Y9LRU2C9",
-            "name": "Flash⚡️",
-            "townhallLevel": 17,
+            "tag": "#QUJV9UGYP",
+            "name": "ChLoBeNa",
+            "townhallLevel": 18,
+            "mapPosition": 8,
             "attacks": []
           },
           {
             "tag": "#CQP0G0CJ",
             "name": "kidflash⚡️",
             "townhallLevel": 17,
+            "mapPosition": 9,
+            "attacks": []
+          },
+          {
+            "tag": "#Y9LRU2C9",
+            "name": "Flash⚡️",
+            "townhallLevel": 17,
+            "mapPosition": 10,
+            "attacks": []
+          },
+          {
+            "tag": "#GULL8GRVV",
+            "name": "パウロ",
+            "townhallLevel": 17,
+            "mapPosition": 11,
             "attacks": []
           },
           {
             "tag": "#22VVY228V",
             "name": "ClarkDevil14",
             "townhallLevel": 17,
+            "mapPosition": 12,
+            "attacks": []
+          },
+          {
+            "tag": "#2J822Q20Q",
+            "name": "LISTER#26",
+            "townhallLevel": 16,
+            "mapPosition": 13,
             "attacks": []
           },
           {
             "tag": "#2YYJ2QGYY",
             "name": "kim",
             "townhallLevel": 16,
+            "mapPosition": 14,
             "attacks": []
           },
           {
             "tag": "#G0VJQJ2VQ",
             "name": "jhelbeth",
             "townhallLevel": 16,
+            "mapPosition": 15,
             "attacks": []
           }
         ]

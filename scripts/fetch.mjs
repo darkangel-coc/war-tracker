@@ -80,10 +80,9 @@ async function saveWar({ fetchJson, clanTag, dataDir, log }) {
 
 // ---------- Lineup plan snapshots ----------
 // The page works out the suggested lineup every time it loads, so afterwards there is nothing to compare the war
-// against. While a war or league round is in preparation we save the suggestion (just the player tags) next to it, using
-// the same rules and the leaders' In / Out marks (`pinned` = the ones a leader set in), so the page can show whether it was followed.
-// A regular war's roster is locked once the war is found, so its plan is saved once. A league round's lineup can still change until
-// the round starts, so its plan is refreshed each run during preparation.
+// against. While a war is in preparation we save the suggestion (just the player tags) next to it, using the same rules and
+// the leaders' In / Out marks (`pinned` = the ones a leader set in), so the page can show whether it was followed. A war's
+// roster is locked once the war is found, so the plan is saved once. A league round's lineup can still change until the round starts, so its plan is refreshed each run during preparation.
 
 /** The leaders' In / Out marks from the Worker. Best effort: without them the plan is just the rules. */
 export function makeFetchMarks(url, fetchImpl = fetch) {
@@ -196,18 +195,19 @@ export async function saveCwl({ fetchJson, clanTag, dataDir, log, marks = { out:
     }
     if (found || known) rounds.push(found ?? known);
   }
-  // A round in preparation gets the plan the page would show for it; later rounds keep the plan saved before
+  const roster = (ours?.members ?? []).map((m) => ({ tag: m.tag, name: m.name, townHallLevel: m.townHallLevel }));
+  // A league round's lineup can change until the round starts, so a round in preparation gets the plan the page would show
+  // for it, refreshed each run; once the round starts the plan stays as it was
   const wars = await readAllWars(dataDir);
   const performance = new Map(statsFromWars(wars).filter((r) => r.used).map((r) => [r.tag, 0.5 * (r.avgStars / 3) + 0.5 * (r.avgDestruction / 100)]));
-  const roster = (ours?.members ?? []).map((m) => ({ tag: m.tag, name: m.name, townHallLevel: m.townHallLevel }));
+  const pinned = new Set(livePins(marks.in, wars).map((m) => m.tag));
   for (const r of rounds) {
     const saved = before?.rounds?.find((x) => x.round === r.round)?.plan;
     if (r.state === 'preparation') {
       const plan = planRound({ roster, rounds: rounds.filter((x) => x.round < r.round) }, [], {
-        fullStars: CONFIG.cwlFullStars, performance,
-        pinned: new Set(livePins(marks.in, wars).map((m) => m.tag)), away: new Set(marks.out.map((o) => o.tag)),
+        fullStars: CONFIG.cwlFullStars, performance, pinned, away: new Set(marks.out.map((o) => o.tag)),
       });
-      if (plan?.round === r.round) r.plan = { tags: plan.lineup.map((p) => p.tag) };
+      if (plan?.round === r.round) r.plan = { tags: plan.lineup.map((p) => p.tag), pinned: plan.lineup.filter((p) => pinned.has(p.tag)).map((p) => p.tag) };
       else if (saved) r.plan = saved;
     } else if (saved) r.plan = saved;
   }
