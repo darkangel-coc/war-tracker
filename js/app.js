@@ -1,11 +1,11 @@
-import { CONFIG } from './config.js?v=6fe96c0f';
-import { hashPassphrase } from './hash.js?v=6fe96c0f';
-import { isClanMember, normalizeTag } from './gate.js?v=6fe96c0f';
-import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=6fe96c0f';
-import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=6fe96c0f';
-import { buildLineup, livePins, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=6fe96c0f';
-import { checkInList, lastActive, lastActiveText } from './checkin.js?v=6fe96c0f';
-import { joinInfo, membershipText, playerWars } from './players.js?v=6fe96c0f';
+import { CONFIG } from './config.js?v=da6b65f2';
+import { hashPassphrase } from './hash.js?v=da6b65f2';
+import { isClanMember, normalizeTag } from './gate.js?v=da6b65f2';
+import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=da6b65f2';
+import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=da6b65f2';
+import { buildLineup, livePins, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=da6b65f2';
+import { checkInList, lastActive, lastActiveText } from './checkin.js?v=da6b65f2';
+import { joinInfo, membershipText, playerWars } from './players.js?v=da6b65f2';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -589,7 +589,7 @@ function lineupTable(rows, { withPosition = false } = {}) {
     h('th', { class: 'hide-sm' }, `Last ${FORM_WARS}`),
     h('th', { class: 'num spot', title: 'Gets a spot or no spot. Blank: as suggested.' }, 'Spot'),
     h('th', { class: 'why-col' }, 'Why'),
-    h('th', { class: 'hide-sm' }, 'Marked by'));
+    lineupView.canEdit ? h('th', { class: 'hide-sm' }, 'Marked by') : null); // who marked is for leaders only
   const body = rows.map((p) => h('tr', {},
     withPosition ? h('td', { class: 'num dim' }, p.position) : null,
     nameCell(p.name, p.townHallLevel, p.tag),
@@ -598,7 +598,7 @@ function lineupTable(rows, { withPosition = false } = {}) {
     h('td', { class: 'hide-sm' }, formDots(p.tag)),
     h('td', { class: 'num spot' }, surveyButtons(p)),
     h('td', { class: 'why' }, p.reason),
-    h('td', { class: 'dim hide-sm' }, markedBy(lineupView.pinned.get(p.tag) ?? lineupView.out.get(p.tag)))));
+    lineupView.canEdit ? h('td', { class: 'dim hide-sm' }, markedBy(lineupView.pinned.get(p.tag) ?? lineupView.out.get(p.tag))) : null));
   return [h('thead', {}, head), h('tbody', {}, body)];
 }
 
@@ -649,7 +649,7 @@ function renderLineup() {
     h('thead', {}, h('tr', {},
       canRemove ? h('th', { class: 'num rm-col' }, h('span', { class: 'sr-only' }, 'Remove')) : null,
       h('th', { class: 'sticky-col' }, 'Player'),
-      h('th', {}, 'Marked by'))),
+      canRemove ? h('th', {}, 'Marked by') : null)),
     h('tbody', {}, away.map((m) => {
       const o = lineupView.out.get(m.tag);
       return h('tr', {},
@@ -659,7 +659,7 @@ function renderLineup() {
           on: { click: () => setOut(m.tag, false) },
         }, undoIcon())) : null,
         nameCell(m.name, m.townHallLevel, m.tag),
-        h('td', { class: 'dim' }, o ? (o.byName ?? '?') : '', o?.at ? h('span', { class: 'hide-sm' }, `, ${fmtShort(o.at)}`) : null));
+        canRemove ? h('td', { class: 'dim' }, o ? (o.byName ?? '?') : '', o?.at ? h('span', { class: 'hide-sm' }, `, ${fmtShort(o.at)}`) : null) : null);
     })));
 
   const help = $('out-help');
