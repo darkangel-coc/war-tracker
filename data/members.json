@@ -1249,14 +1249,14 @@
           "maxLevel": 90
         },
         {
+          "name": "Royal Champion",
+          "level": 2,
+          "maxLevel": 60
+        },
+        {
           "name": "Minion Prince",
           "level": 40,
           "maxLevel": 100
-        },
-        {
-          "name": "Royal Champion",
-          "level": 1,
-          "maxLevel": 60
         }
       ]
     },
