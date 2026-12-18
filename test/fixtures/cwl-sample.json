@@ -96,12 +96,29 @@
   "rounds": [
     {
       "round": 1,
+      "plan": {
+        "tags": [
+          "#2UYY8JYPP",
+          "#2LQ9CVCY9",
+          "#2Y9CVVLU0",
+          "#GJPJUPGJU",
+          "#QCYJJYLUJ",
+          "#LYG88990",
+          "#CQP0G0CJ",
+          "#GULL8GRVV",
+          "#22VVY228V",
+          "#Y9LRU2C9",
+          "#G0VJQJ2VQ",
+          "#2J822Q20Q",
+          "#2YYJ2QGYY",
+          "#2YVLP0QJC",
+          "#QUJV9UGYP"
+        ]
+      },
       "state": "warEnded",
       "opponent": {
         "name": "Sample Rivals",
         "townhalls": [
-          14,
-          15,
           17,
           16,
           15,
@@ -114,7 +131,9 @@
           14,
           16,
           16,
-          17
+          17,
+          15,
+          15
         ]
       },
       "clan": {
@@ -126,8 +145,8 @@
             "attacks": [
               {
                 "defenderTag": "#E0",
-                "stars": 3,
-                "destructionPercentage": 100,
+                "stars": 2,
+                "destructionPercentage": 67,
                 "order": 1
               }
             ]
@@ -140,7 +159,7 @@
               {
                 "defenderTag": "#E1",
                 "stars": 2,
-                "destructionPercentage": 71,
+                "destructionPercentage": 73,
                 "order": 2
               }
             ]
@@ -178,6 +197,462 @@
             "attacks": [
               {
                 "defenderTag": "#E4",
+                "stars": 1,
+                "destructionPercentage": 37,
+                "order": 5
+              }
+            ]
+          },
+          {
+            "tag": "#GJPJUPGJU",
+            "name": "JogoLawang",
+            "townhallLevel": 18,
+            "attacks": [
+              {
+                "defenderTag": "#E5",
+                "stars": 3,
+                "destructionPercentage": 100,
+                "order": 6
+              }
+            ]
+          },
+          {
+            "tag": "#QCYJJYLUJ",
+            "name": "danlaps23",
+            "townhallLevel": 18,
+            "attacks": [
+              {
+                "defenderTag": "#E6",
+                "stars": 3,
+                "destructionPercentage": 100,
+                "order": 7
+              }
+            ]
+          },
+          {
+            "tag": "#LYG88990",
+            "name": "AKAGAMI_SHANKS",
+            "townhallLevel": 18,
+            "attacks": [
+              {
+                "defenderTag": "#E7",
+                "stars": 1,
+                "destructionPercentage": 34,
+                "order": 8
+              }
+            ]
+          },
+          {
+            "tag": "#CQP0G0CJ",
+            "name": "kidflash⚡️",
+            "townhallLevel": 17,
+            "attacks": [
+              {
+                "defenderTag": "#E8",
+                "stars": 3,
+                "destructionPercentage": 100,
+                "order": 9
+              }
+            ]
+          },
+          {
+            "tag": "#GULL8GRVV",
+            "name": "パウロ",
+            "townhallLevel": 17,
+            "attacks": [
+              {
+                "defenderTag": "#E9",
+                "stars": 0,
+                "destructionPercentage": 11,
+                "order": 10
+              }
+            ]
+          },
+          {
+            "tag": "#22VVY228V",
+            "name": "ClarkDevil14",
+            "townhallLevel": 17,
+            "attacks": [
+              {
+                "defenderTag": "#E10",
+                "stars": 2,
+                "destructionPercentage": 61,
+                "order": 11
+              }
+            ]
+          },
+          {
+            "tag": "#Y9LRU2C9",
+            "name": "Flash⚡️",
+            "townhallLevel": 17,
+            "attacks": [
+              {
+                "defenderTag": "#E11",
+                "stars": 2,
+                "destructionPercentage": 72,
+                "order": 12
+              }
+            ]
+          },
+          {
+            "tag": "#G0VJQJ2VQ",
+            "name": "jhelbeth",
+            "townhallLevel": 16,
+            "attacks": []
+          },
+          {
+            "tag": "#2J822Q20Q",
+            "name": "LISTER#26",
+            "townhallLevel": 16,
+            "attacks": [
+              {
+                "defenderTag": "#E13",
+                "stars": 2,
+                "destructionPercentage": 64,
+                "order": 14
+              }
+            ]
+          },
+          {
+            "tag": "#2YYJ2QGYY",
+            "name": "kim",
+            "townhallLevel": 16,
+            "attacks": [
+              {
+                "defenderTag": "#E14",
+                "stars": 0,
+                "destructionPercentage": 0,
+                "order": 15
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "round": 2,
+      "plan": {
+        "tags": [
+          "#RJVYJYGY",
+          "#2UYY8JYPP",
+          "#PCYCVCCUU",
+          "#2YVLP0QJC",
+          "#QUJV9UGYP",
+          "#GRQLL9G0Y",
+          "#LYG88990",
+          "#2Y9CVVLU0",
+          "#GJPJUPGJU",
+          "#Y9LRU2C9",
+          "#GULL8GRVV",
+          "#22VVY228V",
+          "#CQP0G0CJ",
+          "#G0VJQJ2VQ",
+          "#2YYJ2QGYY"
+        ]
+      },
+      "state": "warEnded",
+      "opponent": {
+        "name": "Sample Rivals",
+        "townhalls": [
+          15,
+          16,
+          14,
+          16,
+          17,
+          15,
+          17,
+          14,
+          17,
+          14,
+          15,
+          17,
+          14,
+          14,
+          17
+        ]
+      },
+      "clan": {
+        "members": [
+          {
+            "tag": "#RJVYJYGY",
+            "name": "wayne",
+            "townhallLevel": 19,
+            "attacks": [
+              {
+                "defenderTag": "#E0",
+                "stars": 3,
+                "destructionPercentage": 100,
+                "order": 1
+              }
+            ]
+          },
+          {
+            "tag": "#2UYY8JYPP",
+            "name": "Ecyor <3",
+            "townhallLevel": 19,
+            "attacks": [
+              {
+                "defenderTag": "#E1",
+                "stars": 3,
+                "destructionPercentage": 100,
+                "order": 2
+              }
+            ]
+          },
+          {
+            "tag": "#PCYCVCCUU",
+            "name": "Robb",
+            "townhallLevel": 19,
+            "attacks": [
+              {
+                "defenderTag": "#E2",
+                "stars": 3,
+                "destructionPercentage": 100,
+                "order": 3
+              }
+            ]
+          },
+          {
+            "tag": "#2YVLP0QJC",
+            "name": "kiyan :)",
+            "townhallLevel": 19,
+            "attacks": [
+              {
+                "defenderTag": "#E3",
+                "stars": 2,
+                "destructionPercentage": 67,
+                "order": 4
+              }
+            ]
+          },
+          {
+            "tag": "#QUJV9UGYP",
+            "name": "ChLoBeNa",
+            "townhallLevel": 18,
+            "attacks": [
+              {
+                "defenderTag": "#E4",
+                "stars": 3,
+                "destructionPercentage": 100,
+                "order": 5
+              }
+            ]
+          },
+          {
+            "tag": "#GRQLL9G0Y",
+            "name": "Breezy",
+            "townhallLevel": 18,
+            "attacks": [
+              {
+                "defenderTag": "#E5",
+                "stars": 1,
+                "destructionPercentage": 31,
+                "order": 6
+              }
+            ]
+          },
+          {
+            "tag": "#LYG88990",
+            "name": "AKAGAMI_SHANKS",
+            "townhallLevel": 18,
+            "attacks": []
+          },
+          {
+            "tag": "#2Y9CVVLU0",
+            "name": "--ampatuan--",
+            "townhallLevel": 18,
+            "attacks": [
+              {
+                "defenderTag": "#E7",
+                "stars": 1,
+                "destructionPercentage": 40,
+                "order": 8
+              }
+            ]
+          },
+          {
+            "tag": "#GJPJUPGJU",
+            "name": "JogoLawang",
+            "townhallLevel": 18,
+            "attacks": [
+              {
+                "defenderTag": "#E8",
+                "stars": 2,
+                "destructionPercentage": 60,
+                "order": 9
+              }
+            ]
+          },
+          {
+            "tag": "#Y9LRU2C9",
+            "name": "Flash⚡️",
+            "townhallLevel": 17,
+            "attacks": [
+              {
+                "defenderTag": "#E9",
+                "stars": 2,
+                "destructionPercentage": 73,
+                "order": 10
+              }
+            ]
+          },
+          {
+            "tag": "#GULL8GRVV",
+            "name": "パウロ",
+            "townhallLevel": 17,
+            "attacks": [
+              {
+                "defenderTag": "#E10",
+                "stars": 2,
+                "destructionPercentage": 66,
+                "order": 11
+              }
+            ]
+          },
+          {
+            "tag": "#22VVY228V",
+            "name": "ClarkDevil14",
+            "townhallLevel": 17,
+            "attacks": [
+              {
+                "defenderTag": "#E11",
+                "stars": 1,
+                "destructionPercentage": 44,
+                "order": 12
+              }
+            ]
+          },
+          {
+            "tag": "#CQP0G0CJ",
+            "name": "kidflash⚡️",
+            "townhallLevel": 17,
+            "attacks": []
+          },
+          {
+            "tag": "#G0VJQJ2VQ",
+            "name": "jhelbeth",
+            "townhallLevel": 16,
+            "attacks": [
+              {
+                "defenderTag": "#E13",
+                "stars": 2,
+                "destructionPercentage": 69,
+                "order": 14
+              }
+            ]
+          },
+          {
+            "tag": "#2YYJ2QGYY",
+            "name": "kim",
+            "townhallLevel": 16,
+            "attacks": [
+              {
+                "defenderTag": "#E14",
+                "stars": 2,
+                "destructionPercentage": 63,
+                "order": 15
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "round": 3,
+      "plan": {
+        "tags": [
+          "#2UYY8JYPP",
+          "#2YVLP0QJC",
+          "#GRQLL9G0Y",
+          "#QCYJJYLUJ",
+          "#2Y9CVVLU0",
+          "#GJPJUPGJU",
+          "#LYG88990",
+          "#QUJV9UGYP",
+          "#GULL8GRVV",
+          "#22VVY228V",
+          "#Y9LRU2C9",
+          "#CQP0G0CJ",
+          "#2YYJ2QGYY",
+          "#G0VJQJ2VQ",
+          "#2J822Q20Q"
+        ]
+      },
+      "state": "warEnded",
+      "opponent": {
+        "name": "Sample Rivals",
+        "townhalls": [
+          15,
+          14,
+          14,
+          16,
+          17,
+          17,
+          17,
+          17,
+          14,
+          16,
+          16,
+          15,
+          14,
+          16,
+          17
+        ]
+      },
+      "clan": {
+        "members": [
+          {
+            "tag": "#2UYY8JYPP",
+            "name": "Ecyor <3",
+            "townhallLevel": 19,
+            "attacks": [
+              {
+                "defenderTag": "#E0",
+                "stars": 2,
+                "destructionPercentage": 66,
+                "order": 1
+              }
+            ]
+          },
+          {
+            "tag": "#2YVLP0QJC",
+            "name": "kiyan :)",
+            "townhallLevel": 19,
+            "attacks": []
+          },
+          {
+            "tag": "#GRQLL9G0Y",
+            "name": "Breezy",
+            "townhallLevel": 18,
+            "attacks": [
+              {
+                "defenderTag": "#E2",
+                "stars": 2,
+                "destructionPercentage": 64,
+                "order": 3
+              }
+            ]
+          },
+          {
+            "tag": "#QCYJJYLUJ",
+            "name": "danlaps23",
+            "townhallLevel": 18,
+            "attacks": [
+              {
+                "defenderTag": "#E3",
+                "stars": 2,
+                "destructionPercentage": 68,
+                "order": 4
+              }
+            ]
+          },
+          {
+            "tag": "#2Y9CVVLU0",
+            "name": "--ampatuan--",
+            "townhallLevel": 18,
+            "attacks": [
+              {
+                "defenderTag": "#E4",
                 "stars": 3,
                 "destructionPercentage": 100,
                 "order": 5
@@ -191,22 +666,9 @@
             "attacks": [
               {
                 "defenderTag": "#E5",
-                "stars": 1,
-                "destructionPercentage": 37,
+                "stars": 2,
+                "destructionPercentage": 61,
                 "order": 6
-              }
-            ]
-          },
-          {
-            "tag": "#QCYJJYLUJ",
-            "name": "danlaps23",
-            "townhallLevel": 18,
-            "attacks": [
-              {
-                "defenderTag": "#E6",
-                "stars": 3,
-                "destructionPercentage": 100,
-                "order": 7
               }
             ]
           },
@@ -216,187 +678,10 @@
             "townhallLevel": 18,
             "attacks": [
               {
-                "defenderTag": "#E7",
-                "stars": 3,
-                "destructionPercentage": 100,
-                "order": 8
-              }
-            ]
-          },
-          {
-            "tag": "#CQP0G0CJ",
-            "name": "kidflash⚡️",
-            "townhallLevel": 17,
-            "attacks": [
-              {
-                "defenderTag": "#E8",
-                "stars": 1,
-                "destructionPercentage": 34,
-                "order": 9
-              }
-            ]
-          },
-          {
-            "tag": "#GULL8GRVV",
-            "name": "パウロ",
-            "townhallLevel": 17,
-            "attacks": [
-              {
-                "defenderTag": "#E9",
-                "stars": 3,
-                "destructionPercentage": 100,
-                "order": 10
-              }
-            ]
-          },
-          {
-            "tag": "#22VVY228V",
-            "name": "ClarkDevil14",
-            "townhallLevel": 17,
-            "attacks": [
-              {
-                "defenderTag": "#E10",
-                "stars": 0,
-                "destructionPercentage": 11,
-                "order": 11
-              }
-            ]
-          },
-          {
-            "tag": "#Y9LRU2C9",
-            "name": "Flash⚡️",
-            "townhallLevel": 17,
-            "attacks": [
-              {
-                "defenderTag": "#E11",
+                "defenderTag": "#E6",
                 "stars": 2,
-                "destructionPercentage": 61,
-                "order": 12
-              }
-            ]
-          },
-          {
-            "tag": "#G0VJQJ2VQ",
-            "name": "jhelbeth",
-            "townhallLevel": 16,
-            "attacks": [
-              {
-                "defenderTag": "#E12",
-                "stars": 2,
-                "destructionPercentage": 72,
-                "order": 13
-              }
-            ]
-          },
-          {
-            "tag": "#2J822Q20Q",
-            "name": "LISTER#26",
-            "townhallLevel": 16,
-            "attacks": []
-          },
-          {
-            "tag": "#2YYJ2QGYY",
-            "name": "kim",
-            "townhallLevel": 16,
-            "attacks": [
-              {
-                "defenderTag": "#E14",
-                "stars": 2,
-                "destructionPercentage": 64,
-                "order": 15
-              }
-            ]
-          }
-        ]
-      }
-    },
-    {
-      "round": 2,
-      "state": "warEnded",
-      "opponent": {
-        "name": "Sample Rivals",
-        "townhalls": [
-          16,
-          16,
-          17,
-          16,
-          15,
-          14,
-          17,
-          17,
-          14,
-          15,
-          16,
-          14,
-          16,
-          17,
-          15
-        ]
-      },
-      "clan": {
-        "members": [
-          {
-            "tag": "#RJVYJYGY",
-            "name": "wayne",
-            "townhallLevel": 19,
-            "attacks": [
-              {
-                "defenderTag": "#E0",
-                "stars": 3,
-                "destructionPercentage": 100,
-                "order": 1
-              }
-            ]
-          },
-          {
-            "tag": "#PCYCVCCUU",
-            "name": "Robb",
-            "townhallLevel": 19,
-            "attacks": [
-              {
-                "defenderTag": "#E1",
-                "stars": 3,
-                "destructionPercentage": 100,
-                "order": 2
-              }
-            ]
-          },
-          {
-            "tag": "#2YVLP0QJC",
-            "name": "kiyan :)",
-            "townhallLevel": 19,
-            "attacks": [
-              {
-                "defenderTag": "#E2",
-                "stars": 3,
-                "destructionPercentage": 100,
-                "order": 3
-              }
-            ]
-          },
-          {
-            "tag": "#2UYY8JYPP",
-            "name": "Ecyor <3",
-            "townhallLevel": 19,
-            "attacks": [
-              {
-                "defenderTag": "#E3",
-                "stars": 3,
-                "destructionPercentage": 100,
-                "order": 4
-              }
-            ]
-          },
-          {
-            "tag": "#GRQLL9G0Y",
-            "name": "Breezy",
-            "townhallLevel": 18,
-            "attacks": [
-              {
-                "defenderTag": "#E4",
-                "stars": 3,
-                "destructionPercentage": 100,
-                "order": 5
+                "destructionPercentage": 66,
+                "order": 7
               }
             ]
           },
@@ -406,284 +691,10 @@
             "townhallLevel": 18,
             "attacks": [
               {
-                "defenderTag": "#E5",
-                "stars": 3,
-                "destructionPercentage": 100,
-                "order": 6
-              }
-            ]
-          },
-          {
-            "tag": "#QCYJJYLUJ",
-            "name": "danlaps23",
-            "townhallLevel": 18,
-            "attacks": [
-              {
-                "defenderTag": "#E6",
-                "stars": 2,
-                "destructionPercentage": 67,
-                "order": 7
-              }
-            ]
-          },
-          {
-            "tag": "#2Y9CVVLU0",
-            "name": "--ampatuan--",
-            "townhallLevel": 18,
-            "attacks": [
-              {
                 "defenderTag": "#E7",
-                "stars": 3,
-                "destructionPercentage": 100,
-                "order": 8
-              }
-            ]
-          },
-          {
-            "tag": "#GULL8GRVV",
-            "name": "パウロ",
-            "townhallLevel": 17,
-            "attacks": [
-              {
-                "defenderTag": "#E8",
-                "stars": 1,
-                "destructionPercentage": 31,
-                "order": 9
-              }
-            ]
-          },
-          {
-            "tag": "#CQP0G0CJ",
-            "name": "kidflash⚡️",
-            "townhallLevel": 17,
-            "attacks": []
-          },
-          {
-            "tag": "#22VVY228V",
-            "name": "ClarkDevil14",
-            "townhallLevel": 17,
-            "attacks": [
-              {
-                "defenderTag": "#E10",
-                "stars": 1,
-                "destructionPercentage": 40,
-                "order": 11
-              }
-            ]
-          },
-          {
-            "tag": "#Y9LRU2C9",
-            "name": "Flash⚡️",
-            "townhallLevel": 17,
-            "attacks": [
-              {
-                "defenderTag": "#E11",
-                "stars": 2,
-                "destructionPercentage": 60,
-                "order": 12
-              }
-            ]
-          },
-          {
-            "tag": "#2J822Q20Q",
-            "name": "LISTER#26",
-            "townhallLevel": 16,
-            "attacks": [
-              {
-                "defenderTag": "#E12",
-                "stars": 2,
-                "destructionPercentage": 73,
-                "order": 13
-              }
-            ]
-          },
-          {
-            "tag": "#2YYJ2QGYY",
-            "name": "kim",
-            "townhallLevel": 16,
-            "attacks": [
-              {
-                "defenderTag": "#E13",
-                "stars": 2,
-                "destructionPercentage": 66,
-                "order": 14
-              }
-            ]
-          },
-          {
-            "tag": "#G0VJQJ2VQ",
-            "name": "jhelbeth",
-            "townhallLevel": 16,
-            "attacks": [
-              {
-                "defenderTag": "#E14",
-                "stars": 1,
-                "destructionPercentage": 44,
-                "order": 15
-              }
-            ]
-          }
-        ]
-      }
-    },
-    {
-      "round": 3,
-      "state": "warEnded",
-      "opponent": {
-        "name": "Sample Rivals",
-        "townhalls": [
-          16,
-          14,
-          16,
-          15,
-          16,
-          14,
-          14,
-          15,
-          17,
-          17,
-          15,
-          15,
-          14,
-          14,
-          16
-        ]
-      },
-      "clan": {
-        "members": [
-          {
-            "tag": "#PCYCVCCUU",
-            "name": "Robb",
-            "townhallLevel": 19,
-            "attacks": [
-              {
-                "defenderTag": "#E0",
-                "stars": 0,
-                "destructionPercentage": 2,
-                "order": 1
-              }
-            ]
-          },
-          {
-            "tag": "#2YVLP0QJC",
-            "name": "kiyan :)",
-            "townhallLevel": 19,
-            "attacks": [
-              {
-                "defenderTag": "#E1",
-                "stars": 2,
-                "destructionPercentage": 63,
-                "order": 2
-              }
-            ]
-          },
-          {
-            "tag": "#2UYY8JYPP",
-            "name": "Ecyor <3",
-            "townhallLevel": 19,
-            "attacks": [
-              {
-                "defenderTag": "#E2",
-                "stars": 2,
-                "destructionPercentage": 67,
-                "order": 3
-              }
-            ]
-          },
-          {
-            "tag": "#RJVYJYGY",
-            "name": "wayne",
-            "townhallLevel": 19,
-            "attacks": [
-              {
-                "defenderTag": "#E3",
-                "stars": 3,
-                "destructionPercentage": 100,
-                "order": 4
-              }
-            ]
-          },
-          {
-            "tag": "#QUJV9UGYP",
-            "name": "ChLoBeNa",
-            "townhallLevel": 18,
-            "attacks": [
-              {
-                "defenderTag": "#E4",
-                "stars": 3,
-                "destructionPercentage": 100,
-                "order": 5
-              }
-            ]
-          },
-          {
-            "tag": "#GRQLL9G0Y",
-            "name": "Breezy",
-            "townhallLevel": 18,
-            "attacks": []
-          },
-          {
-            "tag": "#2Y9CVVLU0",
-            "name": "--ampatuan--",
-            "townhallLevel": 18,
-            "attacks": [
-              {
-                "defenderTag": "#E6",
-                "stars": 2,
-                "destructionPercentage": 68,
-                "order": 7
-              }
-            ]
-          },
-          {
-            "tag": "#LYG88990",
-            "name": "AKAGAMI_SHANKS",
-            "townhallLevel": 18,
-            "attacks": [
-              {
-                "defenderTag": "#E7",
-                "stars": 3,
-                "destructionPercentage": 100,
-                "order": 8
-              }
-            ]
-          },
-          {
-            "tag": "#QCYJJYLUJ",
-            "name": "danlaps23",
-            "townhallLevel": 18,
-            "attacks": [
-              {
-                "defenderTag": "#E8",
-                "stars": 2,
-                "destructionPercentage": 61,
-                "order": 9
-              }
-            ]
-          },
-          {
-            "tag": "#Y9LRU2C9",
-            "name": "Flash⚡️",
-            "townhallLevel": 17,
-            "attacks": [
-              {
-                "defenderTag": "#E9",
-                "stars": 2,
-                "destructionPercentage": 66,
-                "order": 10
-              }
-            ]
-          },
-          {
-            "tag": "#CQP0G0CJ",
-            "name": "kidflash⚡️",
-            "townhallLevel": 17,
-            "attacks": [
-              {
-                "defenderTag": "#E10",
                 "stars": 1,
                 "destructionPercentage": 33,
-                "order": 11
+                "order": 8
               }
             ]
           },
@@ -693,9 +704,48 @@
             "townhallLevel": 17,
             "attacks": [
               {
-                "defenderTag": "#E11",
+                "defenderTag": "#E8",
                 "stars": 2,
                 "destructionPercentage": 64,
+                "order": 9
+              }
+            ]
+          },
+          {
+            "tag": "#22VVY228V",
+            "name": "ClarkDevil14",
+            "townhallLevel": 17,
+            "attacks": [
+              {
+                "defenderTag": "#E9",
+                "stars": 3,
+                "destructionPercentage": 100,
+                "order": 10
+              }
+            ]
+          },
+          {
+            "tag": "#Y9LRU2C9",
+            "name": "Flash⚡️",
+            "townhallLevel": 17,
+            "attacks": [
+              {
+                "defenderTag": "#E10",
+                "stars": 1,
+                "destructionPercentage": 32,
+                "order": 11
+              }
+            ]
+          },
+          {
+            "tag": "#CQP0G0CJ",
+            "name": "kidflash⚡️",
+            "townhallLevel": 17,
+            "attacks": [
+              {
+                "defenderTag": "#E11",
+                "stars": 3,
+                "destructionPercentage": 100,
                 "order": 12
               }
             ]
@@ -707,8 +757,8 @@
             "attacks": [
               {
                 "defenderTag": "#E12",
-                "stars": 3,
-                "destructionPercentage": 100,
+                "stars": 2,
+                "destructionPercentage": 62,
                 "order": 13
               }
             ]
@@ -720,8 +770,8 @@
             "attacks": [
               {
                 "defenderTag": "#E13",
-                "stars": 1,
-                "destructionPercentage": 32,
+                "stars": 2,
+                "destructionPercentage": 67,
                 "order": 14
               }
             ]
@@ -744,41 +794,48 @@
     },
     {
       "round": 4,
+      "plan": {
+        "tags": [
+          "#2LQ9CVCY9",
+          "#2YVLP0QJC",
+          "#QUJV9UGYP",
+          "#GJPJUPGJU",
+          "#QCYJJYLUJ",
+          "#GRQLL9G0Y",
+          "#LYG88990",
+          "#GULL8GRVV",
+          "#Y9LRU2C9",
+          "#CQP0G0CJ",
+          "#22VVY228V",
+          "#2YYJ2QGYY",
+          "#G0VJQJ2VQ",
+          "#2UYY8JYPP",
+          "#2Y9CVVLU0"
+        ]
+      },
       "state": "preparation",
       "opponent": {
         "name": "Sample Rivals",
         "townhalls": [
-          16,
-          16,
-          14,
-          17,
-          14,
-          14,
-          15,
-          14,
-          14,
-          14,
-          14,
           17,
           16,
           15,
-          16
+          16,
+          17,
+          14,
+          14,
+          16,
+          14,
+          14,
+          17,
+          16,
+          14,
+          17,
+          15
         ]
       },
       "clan": {
         "members": [
-          {
-            "tag": "#2YVLP0QJC",
-            "name": "kiyan :)",
-            "townhallLevel": 19,
-            "attacks": []
-          },
-          {
-            "tag": "#2LQ9CVCY9",
-            "name": "hasby cland",
-            "townhallLevel": 19,
-            "attacks": []
-          },
           {
             "tag": "#RJVYJYGY",
             "name": "wayne",
@@ -789,6 +846,24 @@
             "tag": "#PCYCVCCUU",
             "name": "Robb",
             "townhallLevel": 19,
+            "attacks": []
+          },
+          {
+            "tag": "#2LQ9CVCY9",
+            "name": "hasby cland",
+            "townhallLevel": 19,
+            "attacks": []
+          },
+          {
+            "tag": "#2YVLP0QJC",
+            "name": "kiyan :)",
+            "townhallLevel": 19,
+            "attacks": []
+          },
+          {
+            "tag": "#QUJV9UGYP",
+            "name": "ChLoBeNa",
+            "townhallLevel": 18,
             "attacks": []
           },
           {
@@ -804,26 +879,20 @@
             "attacks": []
           },
           {
-            "tag": "#LYG88990",
-            "name": "AKAGAMI_SHANKS",
-            "townhallLevel": 18,
-            "attacks": []
-          },
-          {
-            "tag": "#2Y9CVVLU0",
-            "name": "--ampatuan--",
-            "townhallLevel": 18,
-            "attacks": []
-          },
-          {
             "tag": "#GRQLL9G0Y",
             "name": "Breezy",
             "townhallLevel": 18,
             "attacks": []
           },
           {
-            "tag": "#22VVY228V",
-            "name": "ClarkDevil14",
+            "tag": "#LYG88990",
+            "name": "AKAGAMI_SHANKS",
+            "townhallLevel": 18,
+            "attacks": []
+          },
+          {
+            "tag": "#GULL8GRVV",
+            "name": "パウロ",
             "townhallLevel": 17,
             "attacks": []
           },
@@ -840,20 +909,20 @@
             "attacks": []
           },
           {
-            "tag": "#2J822Q20Q",
-            "name": "LISTER#26",
+            "tag": "#22VVY228V",
+            "name": "ClarkDevil14",
+            "townhallLevel": 17,
+            "attacks": []
+          },
+          {
+            "tag": "#2YYJ2QGYY",
+            "name": "kim",
             "townhallLevel": 16,
             "attacks": []
           },
           {
             "tag": "#G0VJQJ2VQ",
             "name": "jhelbeth",
-            "townhallLevel": 16,
-            "attacks": []
-          },
-          {
-            "tag": "#2YYJ2QGYY",
-            "name": "kim",
             "townhallLevel": 16,
             "attacks": []
           }

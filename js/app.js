@@ -1,11 +1,11 @@
-import { CONFIG } from './config.js?v=1deae75f';
-import { hashPassphrase } from './hash.js?v=1deae75f';
-import { isClanMember, normalizeTag } from './gate.js?v=1deae75f';
-import { roundPct, statsFromWars, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder } from './stats.js?v=1deae75f';
-import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=1deae75f';
-import { buildLineup, livePins, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=1deae75f';
-import { checkInList, lastActive, lastActiveText } from './checkin.js?v=1deae75f';
-import { joinInfo, membershipText, playerWars } from './players.js?v=1deae75f';
+import { CONFIG } from './config.js?v=a16dd22e';
+import { hashPassphrase } from './hash.js?v=a16dd22e';
+import { isClanMember, normalizeTag } from './gate.js?v=a16dd22e';
+import { roundPct, statsFromWars, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=a16dd22e';
+import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=a16dd22e';
+import { buildLineup, livePins, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=a16dd22e';
+import { checkInList, lastActive, lastActiveText } from './checkin.js?v=a16dd22e';
+import { joinInfo, membershipText, playerWars } from './players.js?v=a16dd22e';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -119,6 +119,26 @@ async function getJson(path) {
   return res.json();
 }
 
+// Local trying only (see useSample below): until a real war has a saved plan, give the newest finished wars made-up ones
+// so the "plan followed" column and tile can be seen. Kept in memory, nothing is written. ?sample=off turns it off.
+function addSampleWarPlans(wars, members) {
+  const local = ['localhost', '127.0.0.1'].includes(location.hostname) && new URLSearchParams(location.search).get('sample') !== 'off';
+  if (!local || wars.some((w) => w.plan)) return;
+  const ended = wars.filter(isEnded).sort((a, b) => b.id.localeCompare(a.id)).slice(0, 3);
+  ended.forEach((war, i) => {
+    const tags = war.clan.members.map((m) => m.tag);
+    const spare = members.filter((m) => !tags.includes(m.tag)).slice(0, i + 1).map((m) => m.tag);
+    war.plan = { tags: [...tags.slice(i + 1), ...spare] }; // i + 1 played without being suggested, and as many suggested ones are not in the war
+  });
+  // the war running now: two players swapped for two clan members who are not in the war
+  const active = wars.find((w) => !isEnded(w));
+  if (active) {
+    const inWar = new Set(active.clan.members.map((m) => m.tag));
+    const spare = members.filter((m) => !inWar.has(m.tag)).slice(0, 2).map((m) => m.tag);
+    active.plan = { tags: [...active.clan.members.slice(2).map((m) => m.tag), ...spare], pinned: active.clan.members.slice(2, 4).map((m) => m.tag) };
+  }
+}
+
 // Only the newest `rollup.keep` finished wars (and any war still running) are loaded one by one. Older wars are
 // opened on demand from the Past wars tab; their totals are in the rollup. `summaries` has every war, newest first.
 async function loadAll() {
@@ -132,6 +152,7 @@ async function loadAll() {
   let room = rollup?.keep ?? Infinity;
   const toLoad = index.wars.filter((w) => !isEnded(w) || room-- > 0);
   const wars = await Promise.all(toLoad.map((w) => getJson(`data/wars/${w.id}.json`)));
+  addSampleWarPlans(wars, membersFile.members);
   return { wars: wars.sort((a, b) => b.id.localeCompare(a.id)), summaries: index.wars, rollup, members: membersFile.members, roster, activity };
 }
 
@@ -202,6 +223,8 @@ function renderWar(war, p) {
     stat(ended ? 'Ended' : 'Ends', fmtShort(war.endTime), `${war.teamSize} vs ${war.teamSize}`),
   );
 
+  const planned = war.plan?.tags ? new Set(war.plan.tags) : null; // the plan saved during preparation, if any
+  const setIn = new Set(war.plan?.pinned ?? []); // the ones a leader set in
   const oppPos = new Map(war.opponent.members.map((m) => [m.tag, m.mapPosition]));
   const fresh = newStarsByOrder(war);
   const cols = Array.from({ length: war.attacksPerMember }, (_, i) => `Attack ${i + 1}`);
@@ -215,14 +238,28 @@ function renderWar(war, p) {
     return h('tr', {},
       h('td', { class: 'num dim' }, m.mapPosition),
       nameCell(m.name, m.townhallLevel, m.tag),
+      planned ? (setIn.has(m.tag) ? h('td', {}, 'Set in') : planned.has(m.tag) ? h('td', { class: 'dim' }, 'Suggested') : h('td', { class: 'missed' }, 'Added')) : null,
       ...cells);
   });
+
+  // Players the plan suggested who are not in the war, below the roster like "Resting this round" in the CWL plan
+  const byTag = new Map(playerView.members.map((m) => [m.tag, m]));
+  const left = (planCheck(war.plan, war.clan.members)?.left ?? []).map((t) => byTag.get(t) ?? { tag: t, name: t });
+  const leftRows = left.length ? [
+    h('tr', { class: `sep ${war.state === 'preparation' ? 'nudge' : ''}` }, h('td', { colspan: 3 + cols.length }, 'Suggested, not in the war')),
+    ...left.map((m) => h('tr', { class: 'rest' },
+      h('td', { class: 'num dim' }, ''),
+      nameCell(m.name, m.townHallLevel, m.tag),
+      h('td', { class: 'dim' }, 'Suggested'),
+      ...cols.map(() => h('td', { class: 'dim' }, '—')))),
+  ] : [];
 
   $(`${p}-table`).replaceChildren(
     h('thead', {}, h('tr', {},
       h('th', { class: 'num' }, '#'), h('th', { class: 'sticky-col' }, 'Player'),
+      planned ? h('th', { title: 'Set in by a leader, suggested by the rules, or added after the plan' }, 'From lineup') : null,
       ...cols.map((c) => h('th', {}, c)))),
-    h('tbody', {}, rows));
+    h('tbody', {}, rows, leftRows));
 }
 
 // ---------- Players view ----------
@@ -780,6 +817,13 @@ function roundCell(r) {
   return h('td', {}, ...attackBody(r.attack.stars, r.attack.stars, r.attack.destructionPercentage));
 }
 
+/** "Plan followed: R1 13/15, R2 15/15" for the rounds that had a saved plan and have started. */
+function cwlPlanText(season) {
+  const parts = (season?.rounds ?? []).filter((r) => r.state !== 'preparation').map((r) => [r.round, planCheck(r.plan, r.clan.members)]).filter(([, c]) => c)
+    .map(([n, c]) => `R${n} ${c.followed}/${c.total}`);
+  return parts.length ? `Plan followed: ${parts.join(', ')}` : '';
+}
+
 function renderCwl() {
   // Strongest first: town hall, then how far the heroes are levelled (the same order the war Lineup uses), then name
   const members = [...playerView.members].sort((a, b) => (b.townHallLevel ?? 0) - (a.townHallLevel ?? 0)
@@ -862,7 +906,8 @@ function renderCwl() {
     $('cwl-results-note').textContent = [
       progress.finished ? 'Season finished' : progress.current ? `Round ${progress.current.round} of ${progress.roundsTotal}` : `${progress.roundsDone} of ${progress.roundsTotal} rounds done`,
       `${progress.rows.filter((r) => r.done).length} of ${progress.rows.length} reached ${stars} stars`,
-    ].join(' · ');
+      cwlPlanText(cwlView.season),
+    ].filter(Boolean).join(' · ');
     const rs = cwlView.resultsSort;
     const resultValue = { name: (p) => p.name, th: (p) => p.townHallLevel, stars: (p) => p.stars, avg: (p) => p.avgDestruction, left: (p) => p.left }[rs.key];
     const resultRows = sortByValue(progress.rows, resultValue, rs.dir);

@@ -177,3 +177,14 @@ test('filterStats: used all attacks, missed some', async () => {
   assert.deepEqual(filterStats(rows, 'missed').map((r) => r.tag), ['#B']);
   assert.equal(filterStats(rows, 'nope').length, 3);
 });
+
+test('planCheck counts suggested players who played and lists who was added', async () => {
+  const { planCheck } = await import('../js/stats.js');
+  assert.equal(planCheck(null, []), null);
+  assert.equal(planCheck({ tags: [] }, []), null);
+  const members = [{ tag: '#A', name: 'Al' }, { tag: '#C', name: 'Cy' }];
+  const c = planCheck({ tags: ['#A', '#B'] }, members);
+  assert.deepEqual([c.followed, c.total], [1, 2]);
+  assert.deepEqual(c.added, [{ tag: '#C', name: 'Cy' }]);
+  assert.deepEqual(c.left, ['#B']);
+});

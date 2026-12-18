@@ -145,3 +145,20 @@ export function playerForm(endedWarsOldestFirst, tag) {
     return n >= w.attacksPerMember ? 'full' : n > 0 ? 'part' : 'none';
   });
 }
+
+/**
+ * Was the saved plan followed? `plan` is { tags } saved while the war (or league round) was in preparation, `members`
+ * the war roster that played. followed = suggested players who are in the roster; added = roster players who were not
+ * suggested; left = suggested players who are not in it. Null when there is no plan.
+ */
+export function planCheck(plan, members) {
+  if (!plan?.tags?.length) return null;
+  const played = new Set(members.map((m) => m.tag));
+  const planned = new Set(plan.tags);
+  return {
+    followed: plan.tags.filter((t) => played.has(t)).length,
+    left: plan.tags.filter((t) => !played.has(t)), // suggested but not in the roster
+    total: plan.tags.length,
+    added: members.filter((m) => !planned.has(m.tag)).map((m) => ({ tag: m.tag, name: m.name })),
+  };
+}

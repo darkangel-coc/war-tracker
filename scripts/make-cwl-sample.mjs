@@ -13,8 +13,12 @@ const rounds = [];
 for (let n = 1; n <= 4; n++) {
   const lineup = [...roster].sort(() => rand() - 0.5).slice(0, 15).sort((a, b) => b.townHallLevel - a.townHallLevel);
   const ended = n < 4;
+  // a plan that was mostly followed: swap a couple of players out of it
+  const spare = roster.filter((m) => !lineup.includes(m));
+  const plan = { tags: [...lineup.slice(rand() < 0.5 ? 2 : 0).map((m) => m.tag), ...spare.slice(0, rand() < 0.5 ? 2 : 0).map((m) => m.tag)].slice(0, 15) };
   rounds.push({
     round: n,
+    plan,
     state: ended ? 'warEnded' : 'preparation',
     opponent: { name: 'Sample Rivals', townhalls: Array.from({ length: 15 }, () => 14 + Math.floor(rand() * 4)) },
     clan: { members: lineup.map((m, i) => {
