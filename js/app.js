@@ -1,11 +1,11 @@
-import { CONFIG } from './config.js?v=9f932466';
-import { hashPassphrase } from './hash.js?v=9f932466';
-import { isClanMember, normalizeTag } from './gate.js?v=9f932466';
-import { roundPct, statsFromWars, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=9f932466';
-import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=9f932466';
-import { buildLineup, livePins, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=9f932466';
-import { checkInList, lastActive, lastActiveText } from './checkin.js?v=9f932466';
-import { joinInfo, membershipText, playerWars } from './players.js?v=9f932466';
+import { CONFIG } from './config.js?v=6448421c';
+import { hashPassphrase } from './hash.js?v=6448421c';
+import { isClanMember, normalizeTag } from './gate.js?v=6448421c';
+import { roundPct, statsFromWars, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=6448421c';
+import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=6448421c';
+import { buildLineup, livePins, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=6448421c';
+import { checkInList, lastActive, lastActiveText } from './checkin.js?v=6448421c';
+import { joinInfo, membershipText, playerWars } from './players.js?v=6448421c';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -573,7 +573,7 @@ function lineupTable(rows, { withPosition = false, outLabel = 'Out', outHead = '
     withPosition ? h('th', { class: 'num' }, '#') : null,
     h('th', { class: 'sticky-col' }, 'Player'),
     h('th', { class: 'num', title: 'Attacks used in the last wars' }, 'Attacks'),
-    h('th', { class: 'num', title: 'Average stars per attack in the last wars' }, 'Avg ★'),
+    h('th', { class: 'num hide-sm', title: 'Average stars per attack in the last wars' }, 'Avg ★'),
     h('th', { class: 'hide-sm' }, `Last ${FORM_WARS}`),
     h('th', { class: 'num' }, 'In'),
     h('th', { class: 'num' }, outHead),
@@ -583,7 +583,7 @@ function lineupTable(rows, { withPosition = false, outLabel = 'Out', outHead = '
     withPosition ? h('td', { class: 'num dim' }, p.position) : null,
     nameCell(p.name, p.townHallLevel, p.tag),
     h('td', { class: 'num' }, p.stat?.available ? `${p.stat.used}/${p.stat.available}` : '—'),
-    h('td', { class: 'num' }, p.stat?.used ? p.stat.avgStars.toFixed(1) : '—'),
+    h('td', { class: 'num hide-sm' }, p.stat?.used ? p.stat.avgStars.toFixed(1) : '—'),
     h('td', { class: 'hide-sm' }, formDots(p.tag)),
     h('td', { class: 'num' }, inBox(p)),
     h('td', { class: 'num' }, outBox(p, outLabel)),
