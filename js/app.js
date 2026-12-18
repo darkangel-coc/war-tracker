@@ -1,11 +1,11 @@
-import { CONFIG } from './config.js?v=6448421c';
-import { hashPassphrase } from './hash.js?v=6448421c';
-import { isClanMember, normalizeTag } from './gate.js?v=6448421c';
-import { roundPct, statsFromWars, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=6448421c';
-import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=6448421c';
-import { buildLineup, livePins, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=6448421c';
-import { checkInList, lastActive, lastActiveText } from './checkin.js?v=6448421c';
-import { joinInfo, membershipText, playerWars } from './players.js?v=6448421c';
+import { CONFIG } from './config.js?v=90237bb9';
+import { hashPassphrase } from './hash.js?v=90237bb9';
+import { isClanMember, normalizeTag } from './gate.js?v=90237bb9';
+import { roundPct, statsFromWars, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=90237bb9';
+import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=90237bb9';
+import { buildLineup, livePins, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=90237bb9';
+import { checkInList, lastActive, lastActiveText } from './checkin.js?v=90237bb9';
+import { joinInfo, membershipText, playerWars } from './players.js?v=90237bb9';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -237,7 +237,7 @@ function renderWar(war, p) {
     stat(ended ? 'Ended' : 'Ends', fmtShort(war.endTime), `${war.teamSize} vs ${war.teamSize}`),
   );
 
-  const planned = war.plan?.tags ? new Set(war.plan.tags) : null; // the plan saved during preparation, if any
+  const planned = war.plan?.tags && p !== 'past' ? new Set(war.plan.tags) : null; // the plan saved during preparation, shown on the active war only
   const setIn = new Set(war.plan?.pinned ?? []); // the ones a leader set in
   const oppPos = new Map(war.opponent.members.map((m) => [m.tag, m.mapPosition]));
   const fresh = newStarsByOrder(war);
@@ -252,26 +252,26 @@ function renderWar(war, p) {
     return h('tr', {},
       h('td', { class: 'num dim' }, m.mapPosition),
       nameCell(m.name, m.townhallLevel, m.tag),
-      planned ? (setIn.has(m.tag) ? h('td', { class: 'setin' }, 'Set in') : planned.has(m.tag) ? h('td', { class: 'dim' }, 'Suggested') : h('td', { class: 'added' }, 'Added')) : null,
+      planned ? (setIn.has(m.tag) ? h('td', { class: 'setin hide-sm' }, 'Set in') : planned.has(m.tag) ? h('td', { class: 'dim hide-sm' }, 'Suggested') : h('td', { class: 'added hide-sm' }, 'Added')) : null,
       ...cells);
   });
 
   // Players the plan suggested who are not in the war, below the roster like "Resting this round" in the CWL plan
   const byTag = new Map(playerView.members.map((m) => [m.tag, m]));
-  const left = (planCheck(war.plan, war.clan.members)?.left ?? []).map((t) => byTag.get(t) ?? { tag: t, name: t });
+  const left = (planned ? planCheck(war.plan, war.clan.members)?.left ?? [] : []).map((t) => byTag.get(t) ?? { tag: t, name: t });
   const leftRows = left.length ? [
     h('tr', { class: 'sep' }, h('td', { colspan: 3 + cols.length }, `Suggested, not in the ${p === 'cwlactive' ? 'round' : 'war'}`)),
     ...left.map((m) => h('tr', { class: 'rest' },
       h('td', { class: 'num dim' }, ''),
       nameCell(m.name, m.townHallLevel, m.tag),
-      h('td', { class: 'dim' }, 'Suggested'),
+      h('td', { class: 'dim hide-sm' }, 'Suggested'),
       ...cols.map(() => h('td', { class: 'dim' }, '—')))),
   ] : [];
 
   $(`${p}-table`).replaceChildren(
     h('thead', {}, h('tr', {},
       h('th', { class: 'num' }, '#'), h('th', { class: 'sticky-col' }, 'Player'),
-      planned ? h('th', { title: 'Set in by a leader, suggested by the rules, or added after the plan' }, 'From lineup') : null,
+      planned ? h('th', { class: 'hide-sm', title: 'Set in by a leader, suggested by the rules, or added after the plan' }, 'From lineup') : null,
       ...cols.map((c) => h('th', {}, c)))),
     h('tbody', {}, rows, leftRows));
 }
