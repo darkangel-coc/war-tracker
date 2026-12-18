@@ -338,3 +338,4 @@ input[type=checkbox] { width: 1.15rem; height: 1.15rem; accent-color: var(--gold
 
 /* A player a leader added who was not in the plan: a choice, not a mistake */
 td.added { color: var(--gold); font-weight: 600; }
+td.setin { color: var(--table-good); font-weight: 600; }
