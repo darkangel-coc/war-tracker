@@ -2,7 +2,7 @@
   "wars": [
     {
       "id": "20261218T150604",
-      "state": "preparation",
+      "state": "inWar",
       "startTime": "2026-12-18T15:06:04Z",
       "endTime": "2026-12-19T15:06:04Z",
       "teamSize": 20,
