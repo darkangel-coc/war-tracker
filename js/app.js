@@ -1,11 +1,11 @@
-import { CONFIG } from './config.js?v=da6b65f2';
-import { hashPassphrase } from './hash.js?v=da6b65f2';
-import { isClanMember, normalizeTag } from './gate.js?v=da6b65f2';
-import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=da6b65f2';
-import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=da6b65f2';
-import { buildLineup, livePins, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=da6b65f2';
-import { checkInList, lastActive, lastActiveText } from './checkin.js?v=da6b65f2';
-import { joinInfo, membershipText, playerWars } from './players.js?v=da6b65f2';
+import { CONFIG } from './config.js?v=711d1dc1';
+import { hashPassphrase } from './hash.js?v=711d1dc1';
+import { isClanMember, normalizeTag } from './gate.js?v=711d1dc1';
+import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=711d1dc1';
+import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=711d1dc1';
+import { buildLineup, livePins, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=711d1dc1';
+import { checkInList, lastActive, lastActiveText } from './checkin.js?v=711d1dc1';
+import { joinInfo, membershipText, playerWars } from './players.js?v=711d1dc1';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -734,10 +734,10 @@ function setupLineup(wars, members, roster, activity) {
   }
   select.addEventListener('change', () => { lineupView.teamSize = Number(select.value); lineupView.sizeManual = true; renderLineup(); });
   $('out-clear').addEventListener('click', () => {
-    if (confirm('Clear the whole out list for everyone?')) changeOut('/availability/clear', {});
+    if (confirm('Clear all opt-outs for everyone?')) changeOut('/availability/clear', {});
   });
   $('in-clear').addEventListener('click', () => {
-    if (confirm('Clear everyone set in, for everyone?')) changeOut('/availability/clear', { kind: 'in' });
+    if (confirm('Clear all opt-ins for everyone?')) changeOut('/availability/clear', { kind: 'in' });
   });
   // Pick up other leaders' changes whenever the Lineup tab is opened
   addEventListener('hashchange', () => { if (location.hash === '#lineup') loadSharedOut(); });
