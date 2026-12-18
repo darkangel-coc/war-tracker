@@ -5,11 +5,11 @@
       "name": "wayne",
       "role": "coLeader",
       "townHallLevel": 19,
-      "warStars": 2523,
+      "warStars": 2526,
       "warPreference": "in",
       "attackWins": 30,
       "donations": 3927,
-      "donationsReceived": 1663,
+      "donationsReceived": 1727,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -306,10 +306,10 @@
       "name": "ChLoBeNa",
       "role": "admin",
       "townHallLevel": 18,
-      "warStars": 1042,
+      "warStars": 1045,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 2147,
+      "donations": 2209,
       "donationsReceived": 3343,
       "heroes": [
         {
@@ -607,7 +607,7 @@
       "name": "Chariray13",
       "role": "member",
       "townHallLevel": 15,
-      "warStars": 930,
+      "warStars": 934,
       "warPreference": "in",
       "attackWins": 0,
       "donations": 655,
@@ -777,7 +777,7 @@
       "warStars": 2633,
       "warPreference": "out",
       "attackWins": 0,
-      "donations": 90,
+      "donations": 92,
       "donationsReceived": 0,
       "heroes": [
         {
@@ -1265,7 +1265,7 @@
       "name": "Justine",
       "role": "member",
       "townHallLevel": 13,
-      "warStars": 287,
+      "warStars": 293,
       "warPreference": "in",
       "attackWins": 0,
       "donations": 0,
