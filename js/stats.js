@@ -71,6 +71,21 @@ export function buildRollup(wars, keep) {
   return { keep, wars: older.length, players };
 }
 
+/**
+ * A current member who has not been in a finished war yet has no row in the totals. Add an empty one, so a new
+ * player is listed (with nothing to show yet) instead of missing from the table.
+ */
+export function withNewMembers(stats, members) {
+  const seen = new Set(stats.map((r) => r.tag));
+  const totalWars = stats[0]?.totalWars ?? 0;
+  const fresh = members.filter((m) => !seen.has(m.tag)).map((m) => ({
+    tag: m.tag, name: m.name, townhallLevel: m.townHallLevel,
+    wars: 0, available: 0, used: 0, stars: 0, destruction: 0, threeStars: 0,
+    totalWars, missed: 0, reliability: 0, avgStars: 0, avgDestruction: 0, threeStarRate: 0,
+  }));
+  return [...stats, ...fresh];
+}
+
 /** Quick filters for the Stats table. Friendly labels: who used every attack, and who missed some. */
 export const PLAYER_FILTERS = [
   { key: 'all', label: 'All', test: () => true },

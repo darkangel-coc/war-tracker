@@ -188,3 +188,13 @@ test('planCheck counts suggested players who played and lists who was added', as
   assert.deepEqual(c.added, [{ tag: '#C', name: 'Cy' }]);
   assert.deepEqual(c.left, ['#B']);
 });
+
+test('withNewMembers lists a member with no finished war yet, with empty totals', async () => {
+  const { withNewMembers } = await import('../js/stats.js');
+  const base = [{ tag: '#A', name: 'Ann', totalWars: 3, used: 4 }];
+  const rows = withNewMembers(base, [{ tag: '#A', name: 'Ann', townHallLevel: 15 }, { tag: '#N', name: 'New', townHallLevel: 16 }]);
+  assert.equal(rows.length, 2);
+  const n = rows.find((r) => r.tag === '#N');
+  assert.deepEqual([n.name, n.townhallLevel, n.wars, n.totalWars, n.available, n.missed], ['New', 16, 0, 3, 0, 0]);
+  assert.equal(rows.find((r) => r.tag === '#A').used, 4); // existing rows are untouched
+});

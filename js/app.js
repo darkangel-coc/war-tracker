@@ -1,11 +1,11 @@
-import { CONFIG } from './config.js?v=7968e626';
-import { hashPassphrase } from './hash.js?v=7968e626';
-import { isClanMember, normalizeTag } from './gate.js?v=7968e626';
-import { roundPct, statsFromWars, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=7968e626';
-import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=7968e626';
-import { buildLineup, livePins, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=7968e626';
-import { checkInList, lastActive, lastActiveText } from './checkin.js?v=7968e626';
-import { joinInfo, membershipText, playerWars } from './players.js?v=7968e626';
+import { CONFIG } from './config.js?v=c3e60730';
+import { hashPassphrase } from './hash.js?v=c3e60730';
+import { isClanMember, normalizeTag } from './gate.js?v=c3e60730';
+import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=c3e60730';
+import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=c3e60730';
+import { buildLineup, livePins, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=c3e60730';
+import { checkInList, lastActive, lastActiveText } from './checkin.js?v=c3e60730';
+import { joinInfo, membershipText, playerWars } from './players.js?v=c3e60730';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -1506,7 +1506,7 @@ async function main() {
     setupReminders(members);
 
     const heroPcts = new Map(members.map((m) => [m.tag, heroRatio(m.heroes)]));
-    view.stats = statsFromWars(wars, rollup).map((r) => ({ ...r, heroPct: heroPcts.get(r.tag) ?? 0 })); // heroPct breaks town hall ties when sorting
+    view.stats = withNewMembers(statsFromWars(wars, rollup), members).map((r) => ({ ...r, heroPct: heroPcts.get(r.tag) ?? 0 })); // heroPct breaks town hall ties when sorting
     // Regular-war performance (0..1) backs the CWL plan until a player has CWL attacks of their own
     cwlView.performance = new Map(view.stats.filter((r) => r.used).map((r) => [r.tag, 0.5 * (r.avgStars / 3) + 0.5 * (r.avgDestruction / 100)]));
     cwlView.warStats = new Map(view.stats.map((r) => [r.tag, r])); // shown beside each player on the Sign-up tab
