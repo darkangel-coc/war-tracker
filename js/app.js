@@ -1,11 +1,11 @@
-import { CONFIG } from './config.js?v=78c6cf73';
-import { hashPassphrase } from './hash.js?v=78c6cf73';
-import { isClanMember, normalizeTag } from './gate.js?v=78c6cf73';
-import { roundPct, statsFromWars, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=78c6cf73';
-import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=78c6cf73';
-import { buildLineup, livePins, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=78c6cf73';
-import { checkInList, lastActive, lastActiveText } from './checkin.js?v=78c6cf73';
-import { joinInfo, membershipText, playerWars } from './players.js?v=78c6cf73';
+import { CONFIG } from './config.js?v=7968e626';
+import { hashPassphrase } from './hash.js?v=7968e626';
+import { isClanMember, normalizeTag } from './gate.js?v=7968e626';
+import { roundPct, statsFromWars, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=7968e626';
+import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=7968e626';
+import { buildLineup, livePins, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=7968e626';
+import { checkInList, lastActive, lastActiveText } from './checkin.js?v=7968e626';
+import { joinInfo, membershipText, playerWars } from './players.js?v=7968e626';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -696,9 +696,9 @@ function renderSizeHint(ready, suggested) {
   if (!lineupView.members.length) { box.replaceChildren(); return; }
   // "20 vs 20 · 20 ready"; "Suggested" only when the size picked is not the suggested one
   const differs = lineupView.teamSize !== suggested;
-  const parts = [h('b', {}, differs ? `Suggested: ${suggested} vs ${suggested}` : `${suggested} vs ${suggested}`), ` · ${ready} ready`];
+  const parts = [h('span', {}, h('b', {}, differs ? `Suggested: ${suggested} vs ${suggested}` : `${suggested} vs ${suggested}`), ` · ${ready} ready`)];
   if (differs) {
-    parts.push(' ', h('button', { class: 'btn small', type: 'button', on: { click: () => {
+    parts.push(h('button', { class: 'btn small', type: 'button', on: { click: () => {
       lineupView.sizeManual = false;
       renderLineup();
     } } }, `Use ${suggested}`));
