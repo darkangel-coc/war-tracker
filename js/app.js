@@ -1,11 +1,11 @@
-import { CONFIG } from './config.js?v=3994e7fe';
-import { hashPassphrase } from './hash.js?v=3994e7fe';
-import { isClanMember, normalizeTag } from './gate.js?v=3994e7fe';
-import { roundPct, statsFromWars, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=3994e7fe';
-import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=3994e7fe';
-import { buildLineup, livePins, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=3994e7fe';
-import { checkInList, lastActive, lastActiveText } from './checkin.js?v=3994e7fe';
-import { joinInfo, membershipText, playerWars } from './players.js?v=3994e7fe';
+import { CONFIG } from './config.js?v=a1ae1e48';
+import { hashPassphrase } from './hash.js?v=a1ae1e48';
+import { isClanMember, normalizeTag } from './gate.js?v=a1ae1e48';
+import { roundPct, statsFromWars, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=a1ae1e48';
+import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=a1ae1e48';
+import { buildLineup, livePins, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=a1ae1e48';
+import { checkInList, lastActive, lastActiveText } from './checkin.js?v=a1ae1e48';
+import { joinInfo, membershipText, playerWars } from './players.js?v=a1ae1e48';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -633,7 +633,7 @@ function renderLineup() {
   $('lineup-table').replaceChildren(...lineupTable(lineup, { withPosition: true }));
   $('bench-title').hidden = !bench.length;
   $('bench-table').parentElement.hidden = !bench.length;
-  $('bench-table').replaceChildren(...lineupTable(bench));
+  $('bench-table').replaceChildren(...lineupTable(bench.map((p, i) => ({ ...p, position: lineup.length + i + 1 })), { withPosition: true })); // numbered on from the lineup
 
   // Marked out: their own list, with who marked them and a Remove link (leaders only) that takes them off it
   $('out-section').hidden = !away.length;
