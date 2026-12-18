@@ -1,11 +1,11 @@
-import { CONFIG } from './config.js?v=8f98ef77';
-import { hashPassphrase } from './hash.js?v=8f98ef77';
-import { isClanMember, normalizeTag } from './gate.js?v=8f98ef77';
-import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=8f98ef77';
-import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=8f98ef77';
-import { buildLineup, livePins, activityUsable, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=8f98ef77';
-import { checkInList, lastActive, lastActiveText } from './checkin.js?v=8f98ef77';
-import { joinInfo, membershipText, playerWars } from './players.js?v=8f98ef77';
+import { CONFIG } from './config.js?v=27992d8f';
+import { hashPassphrase } from './hash.js?v=27992d8f';
+import { isClanMember, normalizeTag } from './gate.js?v=27992d8f';
+import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=27992d8f';
+import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=27992d8f';
+import { buildLineup, livePins, activityUsable, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=27992d8f';
+import { checkInList, lastActive, lastActiveText } from './checkin.js?v=27992d8f';
+import { joinInfo, membershipText, playerWars } from './players.js?v=27992d8f';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -128,7 +128,7 @@ const needsToken = (tag, members) => {
  *  The token itself is never saved. Resolves to true once verified, false if cancelled. */
 async function verifyToken(tag) {
   const session = await askGate({
-    hint: 'Leaders confirm with the API token from the game. Checked once with Supercell, never saved.',
+    hint: 'Leaders confirm with the API token from the game.',
     type: 'text', placeholder: 'API token', label: 'API token', help: true, cancelable: true,
     check: async (v) => {
       const res = await fetch(`${CONFIG.availabilityUrl}/auth/verify`, {
