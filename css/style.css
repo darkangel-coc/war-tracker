@@ -289,11 +289,6 @@ input[type=checkbox] { width: 1.15rem; height: 1.15rem; accent-color: var(--gold
   .player th, .player td { padding-left: .4rem; padding-right: .4rem; }
   .hide-sm { display: none; }
   td.why, th.why-col { min-width: 0; }
-  :is(#lineup-table, #bench-table) :is(th, td):nth-child(1) { width: 2.5rem; }
-  :is(#lineup-table, #bench-table) :is(th, td):nth-child(2) { width: 8rem; }
-  :is(#lineup-table, #bench-table) :is(th, td):nth-child(3) { width: 4.5rem; }
-  :is(#lineup-table, #bench-table) :is(th, td):nth-child(6) { width: 5.5rem; }
-  :is(#lineup-table, #bench-table) :is(th, td):nth-child(7) { width: auto; }
   td.why { font-size: .85rem; }
   .atk-pct { display: block; font-size: .82rem; white-space: nowrap; }
   .atk-pct .target { margin-left: .25rem; }
@@ -363,6 +358,16 @@ td.setin { color: var(--table-good); font-weight: 600; }
 :is(#lineup-table, #bench-table) :is(th, td):nth-child(5) { width: 6rem; }
 :is(#lineup-table, #bench-table) :is(th, td):nth-child(6) { width: 6rem; }
 :is(#lineup-table, #bench-table) :is(th, td):nth-child(7) { width: 11rem; }
+@media (max-width: 640px) { /* after the rules above, so they win */
+  :is(#lineup-table, #bench-table) :is(th, td):nth-child(1) { width: 2.5rem; }
+  :is(#lineup-table, #bench-table) :is(th, td):nth-child(2) { width: 9.5rem; }
+  :is(#lineup-table, #bench-table) :is(th, td) { box-sizing: border-box; } /* so the widths below include the padding and Spot stays on screen */
+  :is(#lineup-table, #bench-table) .pname { max-width: none; } /* the column sets the limit, not the 6.5rem cap */
+  :is(#lineup-table, #bench-table) :is(th, td):nth-child(3) { width: 4rem; }
+  :is(#lineup-table, #bench-table) :is(th, td):nth-child(6) { width: 5.5rem; }
+  :is(#lineup-table, #bench-table) :is(th, td):nth-child(7) { width: 11rem; } /* off to the right: scroll sideways to read it */
+  :is(#lineup-table, #bench-table) td.why { white-space: nowrap; }
+}
 .survey { display: inline-flex; gap: .15rem; }
 th.spot, td.spot { text-align: center; } /* the pair of thumbs sits under its heading */
 .mark-btn { display: inline-flex; align-items: center; justify-content: center; width: 1.9rem; height: 1.9rem; padding: 0; border: 1px solid transparent; border-radius: .4rem; background: transparent; cursor: pointer; }
