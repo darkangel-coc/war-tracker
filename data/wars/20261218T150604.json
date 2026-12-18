@@ -413,5 +413,39 @@
         "mapPosition": 12
       }
     ]
+  },
+  "plan": {
+    "tags": [
+      "#2UYY8JYPP",
+      "#YY9U2P90P",
+      "#2Q0LVCYV0",
+      "#QCYJJYLUJ",
+      "#88QP9G9J8",
+      "#2JP2QRLUY",
+      "#Y9LRU2C9",
+      "#GPJQ80RQV",
+      "#22VVY228V",
+      "#QUJV9UGYP",
+      "#R0JQQ9UUJ",
+      "#2LQ9CVCY9",
+      "#G0VJQJ2VQ",
+      "#CQP0G0CJ",
+      "#80YU9R89C",
+      "#RJVYJYGY",
+      "#YVRRVVU9J",
+      "#2J822Q20Q",
+      "#2Y9CVVLU0",
+      "#UCL2J2Y9"
+    ],
+    "pinned": [
+      "#Y9LRU2C9",
+      "#CQP0G0CJ",
+      "#QUJV9UGYP",
+      "#RJVYJYGY",
+      "#80YU9R89C",
+      "#88QP9G9J8",
+      "#2J822Q20Q"
+    ],
+    "out": []
   }
 }
