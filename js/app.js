@@ -1,11 +1,11 @@
-import { CONFIG } from './config.js?v=26004b93';
-import { hashPassphrase } from './hash.js?v=26004b93';
-import { isClanMember, normalizeTag } from './gate.js?v=26004b93';
-import { roundPct, statsFromWars, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=26004b93';
-import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=26004b93';
-import { buildLineup, livePins, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=26004b93';
-import { checkInList, lastActive, lastActiveText } from './checkin.js?v=26004b93';
-import { joinInfo, membershipText, playerWars } from './players.js?v=26004b93';
+import { CONFIG } from './config.js?v=3e27b1d5';
+import { hashPassphrase } from './hash.js?v=3e27b1d5';
+import { isClanMember, normalizeTag } from './gate.js?v=3e27b1d5';
+import { roundPct, statsFromWars, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=3e27b1d5';
+import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=3e27b1d5';
+import { buildLineup, livePins, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=3e27b1d5';
+import { checkInList, lastActive, lastActiveText } from './checkin.js?v=3e27b1d5';
+import { joinInfo, membershipText, playerWars } from './players.js?v=3e27b1d5';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -551,7 +551,7 @@ const setIn = (tag, isIn) => changeOut('/availability', { target: tag, in: isIn 
 
 function inBox(p) {
   return h('input', {
-    type: 'checkbox', checked: lineupView.pinned.has(p.tag), 'aria-label': `Set in ${p.name}`,
+    type: 'checkbox', checked: lineupView.pinned.has(p.tag), 'aria-label': `Set in ${p.name}`, title: 'Said yes in the survey: guaranteed a spot',
     disabled: !lineupView.canEdit || lineupView.busy,
     on: { change: (e) => setIn(p.tag, e.target.checked) },
   });
@@ -568,6 +568,14 @@ function outBox(p, label) {
 // Who set a mark and when, for the wide layout only ("Name, Dec 18"); a leader sees who to ask about a change.
 const markedBy = (o) => (o ? `${o.byName ?? '?'}${o.at ? `, ${fmtShort(o.at)}` : ''}` : '');
 
+// A thumb for the In / Out headers: green up, red down (drawn, so the colour is the same on every device)
+const THUMB = '<path d="M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z"/>';
+function thumb(kind) {
+  const span = h('span', {});
+  span.innerHTML = `<svg class="thumb ${kind}" viewBox="0 0 24 24" aria-hidden="true">${kind === 'down' ? THUMB.replace('<path ', '<path transform="rotate(180 12 12)" ') : THUMB}</svg>`;
+  return span;
+}
+
 function lineupTable(rows, { withPosition = false, outLabel = 'Out', outHead = 'Out' } = {}) {
   const head = h('tr', {},
     withPosition ? h('th', { class: 'num' }, '#') : null,
@@ -575,8 +583,8 @@ function lineupTable(rows, { withPosition = false, outLabel = 'Out', outHead = '
     h('th', { class: 'num', title: 'Attacks used in the last wars' }, 'Attacks'),
     h('th', { class: 'num hide-sm', title: 'Average stars per attack in the last wars' }, 'Avg ★'),
     h('th', { class: 'hide-sm' }, `Last ${FORM_WARS}`),
-    h('th', { class: 'num' }, 'In'),
-    h('th', { class: 'num' }, outHead),
+    h('th', { class: 'num', title: 'Said yes in the survey: guaranteed a spot and picked first. No need to tick everyone, the rules suggest the rest.' }, thumb('up'), ' In'),
+    h('th', { class: 'num', title: 'Said no in the survey: never picked' }, thumb('down'), ` ${outHead}`),
     h('th', { class: 'why-col' }, 'Why'),
     h('th', { class: 'hide-sm' }, 'Marked by'));
   const body = rows.map((p) => h('tr', {},
@@ -616,10 +624,10 @@ function renderLineup() {
   const notes = [
     !lineupView.members.length ? 'No members yet' : windowWars ? `Based on the last ${windowWars} war${windowWars === 1 ? '' : 's'}` : 'Ranked by town hall and heroes until wars finish',
     lineup.length < lineupView.teamSize ? `only ${available.length} available` : '',
-    lineupView.pinned.size ? `${lineupView.pinned.size} set in` : '',
+    lineupView.pinned.size ? h('span', {}, `${lineupView.pinned.size} set in`, lineupView.pinned.size > lineupView.teamSize ? h('span', { class: 'nudge-text' }, ', more than the war size') : lineupView.pinned.size >= 0.8 * lineupView.teamSize ? h('span', { class: 'nudge-text' }, ', almost the whole war') : null) : '',
     rotated ? `${rotated} resting` : '',
-  ];
-  $('lineup-note').textContent = notes.filter(Boolean).join(' · ');
+  ].filter(Boolean);
+  $('lineup-note').replaceChildren(...notes.flatMap((n, i) => (i ? [' · ', n] : [n])));
 
   $('lineup-table').replaceChildren(...lineupTable(lineup, { withPosition: true }));
   $('bench-title').hidden = !bench.length;
@@ -628,6 +636,7 @@ function renderLineup() {
 
   // Marked out: their own list, with who marked them and a Remove link (leaders only) that takes them off it
   $('out-section').hidden = !away.length;
+  $('lineup-legend').hidden = !lineupView.canEdit; // only leaders see the boxes
   $('out-clear').hidden = !lineupView.canEdit;
   $('out-clear').disabled = lineupView.busy;
   $('in-clear').hidden = !lineupView.canEdit || !lineupView.pinned.size;
@@ -681,11 +690,12 @@ function renderMatchup(box, ours, theirs) {
 }
 
 function renderSizeHint(ready, suggested) {
-  const box = $('size-hint');
-  if (!lineupView.members.length) { box.hidden = true; return; }
-  box.hidden = false;
-  const parts = [h('b', {}, `Suggested: ${suggested} vs ${suggested}`), ` · ${ready} ready`];
-  if (lineupView.teamSize !== suggested) {
+  const box = $('size-hint-main');
+  if (!lineupView.members.length) { box.replaceChildren(); return; }
+  // "20 vs 20 · 20 ready"; "Suggested" only when the size picked is not the suggested one
+  const differs = lineupView.teamSize !== suggested;
+  const parts = [h('b', {}, differs ? `Suggested: ${suggested} vs ${suggested}` : `${suggested} vs ${suggested}`), ` · ${ready} ready`];
+  if (differs) {
     parts.push(' ', h('button', { class: 'btn small', type: 'button', on: { click: () => {
       lineupView.sizeManual = false;
       renderLineup();

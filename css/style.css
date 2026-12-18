@@ -83,13 +83,15 @@ a.who:hover .pname, a.who:focus-visible .pname { text-decoration: underline; tex
 .hero.maxed { color: var(--gold); }
 #lineup-rotate { flex: none; }
 label.check:has(#lineup-rotate) { font-size: .85rem; }
-.lineup-opts { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem 1rem; margin: 0 0 .85rem; font-size: .85rem; }
+.lineup-opts { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem 1rem; margin: 0 0 .4rem; font-size: .85rem; }
 #lineup-rotate { margin-left: 0; }
-#lineup-note, #cwl-note, #cwl-results-note, #cwl-count { font-size: .85rem; margin: .5rem 0 .35rem; } /* the helper line under each title */
+#cwl-note, #cwl-results-note, #cwl-count { font-size: .85rem; margin: .5rem 0 .35rem; } /* the helper line under each title */
 #players-note, #checkin-note { font-size: .85rem; }
-.size-hint { margin: 0 0 .5rem; padding: .6rem .8rem; border-radius: 10px; background: var(--table-head-bg); font-size: .9rem; line-height: 1.5; }
+.size-hint { margin: 0 0 1rem; padding: .6rem .8rem; border-radius: 10px; background: var(--table-head-bg); font-size: .9rem; line-height: 1.5; }
 .size-hint b { color: var(--gold); }
 .size-hint .btn { margin-left: .25rem; vertical-align: middle; }
+.size-hint .hint-sub { color: var(--muted); font-size: .85rem; }
+.size-hint .nudge-text { color: var(--gold); }
 .remind-accounts { max-width: 1000px; margin: 0 auto; padding: .75rem 1rem 0; }
 .remind-accounts p { margin: 0 0 .5rem; }
 .remind-accounts .chip { display: inline-flex; align-items: center; gap: .15rem; margin: .15rem .25rem .15rem 0; }
@@ -200,7 +202,7 @@ th {
 th.sticky-col, td.sticky-col { position: sticky; left: 0; z-index: 1; background: inherit; }
 th.sticky-col { background: var(--table-head-bg); z-index: 2; }
 td.sticky-col { box-shadow: 1px 0 0 rgba(0,0,0,.25); }
-td.why, th.why-col { white-space: normal; min-width: 15rem; }
+td.why, th.why-col { white-space: normal; min-width: 11rem; }
 td.why { color: var(--table-muted); font-size: .92rem; }
 th.sortable { cursor: pointer; user-select: none; }
 th.sortable:hover { text-decoration: underline; }
@@ -342,3 +344,8 @@ td.setin { color: var(--table-good); font-weight: 600; }
 /* CWL: the opponent under a round's name */
 .cwl-opponent { margin: .4rem 0 .5rem; } /* an h3: same display font as the war titles */
 .th-sub { font-family: var(--font-body); font-size: .72rem; font-weight: normal; opacity: .75; max-width: 8.5rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Thumbs in the In / Out key above the lineup table */
+.thumb { width: 1.15em; height: 1.15em; vertical-align: -.25em; fill: currentColor; }
+.thumb.up { color: var(--table-good); }
+.thumb.down { color: var(--table-bad); }
