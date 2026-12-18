@@ -1,11 +1,11 @@
-import { CONFIG } from './config.js?v=d1c289af';
-import { hashPassphrase } from './hash.js?v=d1c289af';
-import { isClanMember, normalizeTag } from './gate.js?v=d1c289af';
-import { roundPct, statsFromWars, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=d1c289af';
-import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=d1c289af';
-import { buildLineup, livePins, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=d1c289af';
-import { checkInList, lastActive, lastActiveText } from './checkin.js?v=d1c289af';
-import { joinInfo, membershipText, playerWars } from './players.js?v=d1c289af';
+import { CONFIG } from './config.js?v=a24a6872';
+import { hashPassphrase } from './hash.js?v=a24a6872';
+import { isClanMember, normalizeTag } from './gate.js?v=a24a6872';
+import { roundPct, statsFromWars, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=a24a6872';
+import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=a24a6872';
+import { buildLineup, livePins, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=a24a6872';
+import { checkInList, lastActive, lastActiveText } from './checkin.js?v=a24a6872';
+import { joinInfo, membershipText, playerWars } from './players.js?v=a24a6872';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -282,6 +282,7 @@ const view = { sortKey: 'avgStars', sortDir: 'desc', filter: 'all', showFormer: 
 
 /** A row of small dots, oldest war on the left. Hover (or long-press) a dot to see the war. */
 function formDots(tag) {
+  if (!view.formWars.length) view.formWars = playerView.wars.filter(isEnded).sort((a, b) => a.id.localeCompare(b.id)).slice(-FORM_WARS); // the Lineup tab can draw before the Stats tab is set up
   const statuses = playerForm(view.formWars, tag);
   return h('span', { class: 'form', role: 'img', 'aria-label': `Last ${statuses.length} wars` },
     statuses.map((st, i) => h('span', {
@@ -559,19 +560,21 @@ function lineupTable(rows, { withPosition = false, outLabel = 'Out', outHead = '
     h('th', { class: 'sticky-col' }, 'Player'),
     h('th', { class: 'num', title: 'Attacks used in the last wars' }, 'Attacks'),
     h('th', { class: 'num', title: 'Average stars per attack in the last wars' }, 'Avg ★'),
+    h('th', { class: 'hide-sm' }, `Last ${FORM_WARS}`),
     h('th', { class: 'num' }, 'In'),
     h('th', { class: 'num' }, outHead),
-    h('th', { class: 'hide-sm' }, 'Marked by'),
-    h('th', { class: 'why-col' }, 'Why'));
+    h('th', { class: 'why-col' }, 'Why'),
+    h('th', { class: 'hide-sm' }, 'Marked by'));
   const body = rows.map((p) => h('tr', {},
     withPosition ? h('td', { class: 'num dim' }, p.position) : null,
     nameCell(p.name, p.townHallLevel, p.tag),
     h('td', { class: 'num' }, p.stat?.available ? `${p.stat.used}/${p.stat.available}` : '—'),
     h('td', { class: 'num' }, p.stat?.used ? p.stat.avgStars.toFixed(1) : '—'),
+    h('td', { class: 'hide-sm' }, formDots(p.tag)),
     h('td', { class: 'num' }, inBox(p)),
     h('td', { class: 'num' }, outBox(p, outLabel)),
-    h('td', { class: 'dim hide-sm' }, markedBy(lineupView.pinned.get(p.tag) ?? lineupView.out.get(p.tag))),
-    h('td', { class: 'why' }, p.reason)));
+    h('td', { class: 'why' }, p.reason),
+    h('td', { class: 'dim hide-sm' }, markedBy(lineupView.pinned.get(p.tag) ?? lineupView.out.get(p.tag)))));
   return [h('thead', {}, head), h('tbody', {}, body)];
 }
 
