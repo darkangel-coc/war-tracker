@@ -35,8 +35,8 @@ test('reliability beats strength when there are more members than slots', () => 
   ];
   const r = buildLineup({ members: [member('#S', 'StrongSkipper', 19), member('#W', 'WeakReliable', 12)], wars, teamSize: 1 });
   assert.equal(r.lineup[0].name, 'WeakReliable');
-  assert.match(r.lineup[0].reason, /^Reliable · 4\/4 attacks · heroes/);
-  assert.match(r.bench[0].reason, /^Shaky · 0\/4 attacks · heroes/);
+  assert.match(r.lineup[0].reason, /^Reliable · heroes/);
+  assert.match(r.bench[0].reason, /^Shaky · heroes/);
 });
 
 test('picked players are listed strongest first with positions', () => {
@@ -234,7 +234,7 @@ test('war off in game does not leave a player out; it is noted in the Why', () =
   const r = buildLineup({ members: [{ ...member('#E', 'Egme', 15), warPreference: 'out' }, member('#B', 'B', 14)], wars, teamSize: 2 });
   const egme = r.lineup.find((p) => p.tag === '#E');
   assert.ok(egme, 'still in the lineup');
-  assert.match(egme.reason, /^Reliable · 4\/4 attacks .* · war off$/);
+  assert.match(egme.reason, /^Reliable.* · war off$/);
 });
 
 test('members on the Inactive list go last when they have little history, even if season activity is ignored', () => {

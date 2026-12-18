@@ -1,11 +1,11 @@
-import { CONFIG } from './config.js?v=687362d2';
-import { hashPassphrase } from './hash.js?v=687362d2';
-import { isClanMember, normalizeTag } from './gate.js?v=687362d2';
-import { roundPct, statsFromWars, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=687362d2';
-import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=687362d2';
-import { buildLineup, livePins, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=687362d2';
-import { checkInList, lastActive, lastActiveText } from './checkin.js?v=687362d2';
-import { joinInfo, membershipText, playerWars } from './players.js?v=687362d2';
+import { CONFIG } from './config.js?v=d1c289af';
+import { hashPassphrase } from './hash.js?v=d1c289af';
+import { isClanMember, normalizeTag } from './gate.js?v=d1c289af';
+import { roundPct, statsFromWars, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=d1c289af';
+import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=d1c289af';
+import { buildLineup, livePins, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=d1c289af';
+import { checkInList, lastActive, lastActiveText } from './checkin.js?v=d1c289af';
+import { joinInfo, membershipText, playerWars } from './players.js?v=d1c289af';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -557,6 +557,8 @@ function lineupTable(rows, { withPosition = false, outLabel = 'Out', outHead = '
   const head = h('tr', {},
     withPosition ? h('th', { class: 'num' }, '#') : null,
     h('th', { class: 'sticky-col' }, 'Player'),
+    h('th', { class: 'num', title: 'Attacks used in the last wars' }, 'Attacks'),
+    h('th', { class: 'num', title: 'Average stars per attack in the last wars' }, 'Avg ★'),
     h('th', { class: 'num' }, 'In'),
     h('th', { class: 'num' }, outHead),
     h('th', { class: 'hide-sm' }, 'Marked by'),
@@ -564,6 +566,8 @@ function lineupTable(rows, { withPosition = false, outLabel = 'Out', outHead = '
   const body = rows.map((p) => h('tr', {},
     withPosition ? h('td', { class: 'num dim' }, p.position) : null,
     nameCell(p.name, p.townHallLevel, p.tag),
+    h('td', { class: 'num' }, p.stat?.available ? `${p.stat.used}/${p.stat.available}` : '—'),
+    h('td', { class: 'num' }, p.stat?.used ? p.stat.avgStars.toFixed(1) : '—'),
     h('td', { class: 'num' }, inBox(p)),
     h('td', { class: 'num' }, outBox(p, outLabel)),
     h('td', { class: 'dim hide-sm' }, markedBy(lineupView.pinned.get(p.tag) ?? lineupView.out.get(p.tag))),

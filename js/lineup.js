@@ -31,8 +31,8 @@
 //  4. The picked players are listed strongest first, which is the suggested map order.
 //  5. Everyone else is "next in line", in the same order.
 
-import { statsFromWars, isEnded, newStarsByOrder, roundPct } from './stats.js?v=687362d2';
-import { joinInfo, fmtDay } from './players.js?v=687362d2';
+import { statsFromWars, isEnded, newStarsByOrder, roundPct } from './stats.js?v=d1c289af';
+import { joinInfo, fmtDay } from './players.js?v=d1c289af';
 
 export const WINDOW = 8;
 export const RELIABLE_AT = 0.8;
@@ -132,21 +132,18 @@ function strengthText(p) {
   return p.heroPct ? `heroes ${roundPct(p.heroPct * 100)}%` : '';
 }
 
-function usedText(p) {
-  return `${p.stat.used}/${p.stat.available} attacks` + hitText(p);
-}
-
+// The attacks used and average stars have their own columns on the page, so the reason only adds the hit score
 function hitText(p) {
   const h = p.hit;
   if (!h?.hits) return '';
-  return ` · hit ${h.score.toFixed(1)}★` + (h.up === 0 ? ' (weaker bases)' : '');
+  return `hit ${h.score.toFixed(1)}★` + (h.up === 0 ? ' (weaker bases)' : '');
 }
 
 function historyText(p, windowWars) {
   const j = p.join;
   if (j?.kind === 'new') return `New (${fmtDay(j.since)})`;
   if (j?.kind === 'returning') return `Returning (${fmtDay(j.since)})`;
-  if (p.stat?.wars === 1) return `1 war: ${p.stat.used}/${p.stat.available} attacks`;
+  if (p.stat?.wars === 1) return '1 war';
   if (!windowWars) return ''; // the note above already says no wars have finished
   return `Not in last ${plural(windowWars, 'war')}`;
 }
@@ -170,9 +167,9 @@ function explainParts(p, windowWars, picked) {
     return join(head, p.active === true ? `active (${p.attackWins})` : '', strength);
   }
   switch (p.status) {
-    case 'reliable': return join('Reliable', usedText(p), strength);
-    case 'fine': return join(usedText(p), strength);
-    default: return join('Shaky', usedText(p), strength);
+    case 'reliable': return join('Reliable', hitText(p), strength);
+    case 'fine': return join(hitText(p), strength);
+    default: return join('Shaky', hitText(p), strength);
   }
 }
 
