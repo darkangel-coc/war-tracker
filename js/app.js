@@ -1,11 +1,11 @@
-import { CONFIG } from './config.js?v=839344da';
-import { hashPassphrase } from './hash.js?v=839344da';
-import { isClanMember, normalizeTag } from './gate.js?v=839344da';
-import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=839344da';
-import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=839344da';
-import { buildLineup, livePins, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=839344da';
-import { checkInList, lastActive, lastActiveText } from './checkin.js?v=839344da';
-import { joinInfo, membershipText, playerWars } from './players.js?v=839344da';
+import { CONFIG } from './config.js?v=9a4f56c7';
+import { hashPassphrase } from './hash.js?v=9a4f56c7';
+import { isClanMember, normalizeTag } from './gate.js?v=9a4f56c7';
+import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=9a4f56c7';
+import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=9a4f56c7';
+import { buildLineup, livePins, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=9a4f56c7';
+import { checkInList, lastActive, lastActiveText } from './checkin.js?v=9a4f56c7';
+import { joinInfo, membershipText, playerWars } from './players.js?v=9a4f56c7';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -440,17 +440,18 @@ function renderPlayer(tag) {
     : null;
 
   const per = Math.max(2, ...history.map((x) => x.war.attacksPerMember ?? 2));
-  const rows = history.map(({ war, attacks }) => {
+  const rows = history.map(({ war, attacks, mapPosition }) => {
     const r = isEnded(war) ? warResult(war) : null;
     return h('tr', {},
       h('td', { class: 'sticky-col' }, new Date(war.startTime).toLocaleDateString([], { month: 'short', day: 'numeric' })),
+      h('td', { class: 'num dim', title: 'This player\'s own base number in that war. The numbers in the attacks are the enemy base numbers.' }, mapPosition ? `#${mapPosition}` : '—'),
       h('td', { class: 'opp' }, badgeImg(war.opponent.badge), h('span', { class: 'pname' }, war.opponent.name)),
       ...Array.from({ length: per }, (_, i) => attackCell(attacks[i])),
       h('td', {}, r ? h('span', { class: `badge res-${r}` }, { win: 'Win', loss: 'Loss', draw: 'Draw' }[r]) : h('span', { class: 'badge live', title: STATE_LABEL[war.state] ?? war.state }, war.state === 'preparation' ? 'Prep' : 'Live')));
   });
   const table = history.length
     ? h('div', { class: 'table-wrap' }, h('table', {},
-      h('thead', {}, h('tr', {}, h('th', { class: 'sticky-col' }, 'War'), h('th', {}, 'Opponent'),
+      h('thead', {}, h('tr', {}, h('th', { class: 'sticky-col' }, 'War'), h('th', { class: 'num', title: 'This player\'s own base number in that war. The numbers in the attacks are the enemy base numbers.' }, '#'), h('th', {}, 'Opponent'),
         ...Array.from({ length: per }, (_, i) => h('th', {}, `Attack ${i + 1}`)), h('th', {}, 'Result'))),
       h('tbody', {}, rows)))
     : h('p', { class: 'muted' }, 'Not in any saved war yet.');
