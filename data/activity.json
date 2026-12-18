@@ -90,12 +90,12 @@
     },
     "#G0VJQJ2VQ": {
       "watchingSince": "2026-12-16T21:05:49Z",
-      "lastActive": null,
+      "lastActive": "2026-12-18T17:05:57Z",
       "sig": {
         "d": 3,
         "r": 0,
         "b": 3057,
-        "x": 184,
+        "x": 185,
         "a": 0
       }
     },

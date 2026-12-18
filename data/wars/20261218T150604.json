@@ -11,9 +11,9 @@
     "name": "*Dark Angel 2™",
     "clanLevel": 22,
     "badge": "https://api-assets.clashofclans.com/badges/200/9gu7ZfUljm0fX4EftXljEz2w3cvSqH68XTvkKSjjtqk.png",
-    "stars": 16,
-    "destructionPercentage": 28.95,
-    "attacks": 6,
+    "stars": 29,
+    "destructionPercentage": 52.25,
+    "attacks": 11,
     "members": [
       {
         "tag": "#2UYY8JYPP",
@@ -28,7 +28,22 @@
         "name": "BozxMapagMahaL",
         "townhallLevel": 13,
         "mapPosition": 19,
-        "attacks": [],
+        "attacks": [
+          {
+            "defenderTag": "#2Y0P2PG0Q",
+            "stars": 2,
+            "destructionPercentage": 99,
+            "order": 10,
+            "duration": 180
+          },
+          {
+            "defenderTag": "#Y9QQUP2J8",
+            "stars": 2,
+            "destructionPercentage": 67,
+            "order": 11,
+            "duration": 143
+          }
+        ],
         "opponentAttacks": 0
       },
       {
@@ -68,7 +83,15 @@
         "name": "Flash⚡️",
         "townhallLevel": 17,
         "mapPosition": 7,
-        "attacks": [],
+        "attacks": [
+          {
+            "defenderTag": "#2PQ0UQUQC",
+            "stars": 3,
+            "destructionPercentage": 100,
+            "order": 13,
+            "duration": 118
+          }
+        ],
         "opponentAttacks": 0
       },
       {
@@ -147,7 +170,15 @@
         "name": "kidflash⚡️",
         "townhallLevel": 17,
         "mapPosition": 9,
-        "attacks": [],
+        "attacks": [
+          {
+            "defenderTag": "#LVQ8PQJ88",
+            "stars": 3,
+            "destructionPercentage": 100,
+            "order": 9,
+            "duration": 141
+          }
+        ],
         "opponentAttacks": 0
       },
       {
@@ -170,6 +201,13 @@
             "destructionPercentage": 100,
             "order": 8,
             "duration": 126
+          },
+          {
+            "defenderTag": "#8JV2PPPP",
+            "stars": 3,
+            "destructionPercentage": 100,
+            "order": 12,
+            "duration": 133
           }
         ],
         "opponentAttacks": 0
