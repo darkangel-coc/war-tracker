@@ -289,6 +289,11 @@ input[type=checkbox] { width: 1.15rem; height: 1.15rem; accent-color: var(--gold
   .player th, .player td { padding-left: .4rem; padding-right: .4rem; }
   .hide-sm { display: none; }
   td.why, th.why-col { min-width: 0; }
+  :is(#lineup-table, #bench-table) :is(th, td):nth-child(1) { width: 2.5rem; }
+  :is(#lineup-table, #bench-table) :is(th, td):nth-child(2) { width: 8rem; }
+  :is(#lineup-table, #bench-table) :is(th, td):nth-child(3) { width: 4.5rem; }
+  :is(#lineup-table, #bench-table) :is(th, td):nth-child(6) { width: 5.5rem; }
+  :is(#lineup-table, #bench-table) :is(th, td):nth-child(7) { width: auto; }
   td.why { font-size: .85rem; }
   .atk-pct { display: block; font-size: .82rem; white-space: nowrap; }
   .atk-pct .target { margin-left: .25rem; }
@@ -349,6 +354,15 @@ td.setin { color: var(--table-good); font-weight: 600; }
 .thumb { width: 1.15em; height: 1.15em; vertical-align: -.25em; fill: currentColor; }
 .thumb.up { color: var(--table-good); }
 .thumb.down { color: var(--table-bad); }
+/* The lineup and Next in line are two tables: fixed column widths keep their columns lined up (Player and Why share the rest) */
+:is(#lineup-table, #bench-table) { table-layout: fixed; }
+:is(#lineup-table, #bench-table) :is(th, td):nth-child(1) { width: 2.75rem; }
+:is(#lineup-table, #bench-table) :is(th, td):nth-child(2) { width: 13rem; }
+:is(#lineup-table, #bench-table) :is(th, td):nth-child(3) { width: 5rem; }
+:is(#lineup-table, #bench-table) :is(th, td):nth-child(4) { width: 4.5rem; }
+:is(#lineup-table, #bench-table) :is(th, td):nth-child(5) { width: 6rem; }
+:is(#lineup-table, #bench-table) :is(th, td):nth-child(6) { width: 6rem; }
+:is(#lineup-table, #bench-table) :is(th, td):nth-child(7) { width: 11rem; }
 .survey { display: inline-flex; gap: .15rem; }
 th.spot, td.spot { text-align: center; } /* the pair of thumbs sits under its heading */
 .mark-btn { display: inline-flex; align-items: center; justify-content: center; width: 1.9rem; height: 1.9rem; padding: 0; border: 1px solid transparent; border-radius: .4rem; background: transparent; cursor: pointer; }
