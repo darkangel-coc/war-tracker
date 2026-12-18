@@ -1,11 +1,11 @@
-import { CONFIG } from './config.js?v=1c5c17c7';
-import { hashPassphrase } from './hash.js?v=1c5c17c7';
-import { isClanMember, normalizeTag } from './gate.js?v=1c5c17c7';
-import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=1c5c17c7';
-import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=1c5c17c7';
-import { buildLineup, livePins, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=1c5c17c7';
-import { checkInList, lastActive, lastActiveText } from './checkin.js?v=1c5c17c7';
-import { joinInfo, membershipText, playerWars } from './players.js?v=1c5c17c7';
+import { CONFIG } from './config.js?v=839344da';
+import { hashPassphrase } from './hash.js?v=839344da';
+import { isClanMember, normalizeTag } from './gate.js?v=839344da';
+import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=839344da';
+import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=839344da';
+import { buildLineup, livePins, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=839344da';
+import { checkInList, lastActive, lastActiveText } from './checkin.js?v=839344da';
+import { joinInfo, membershipText, playerWars } from './players.js?v=839344da';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -708,6 +708,8 @@ function renderSizeHint(ready, suggested) {
   if (!lineupView.members.length) { box.replaceChildren(); return; }
   // "20 vs 20 · 20 ready"; "Suggested" only when the size picked is not the suggested one
   const differs = lineupView.teamSize !== suggested;
+  // The same card as the CWL lock notice: a gold edge only when something needs a look (another size is suggested, or nearly everyone is set in)
+  $('size-hint').classList.toggle('attn', differs || lineupView.pinned.size >= 0.8 * lineupView.teamSize);
   const parts = [h('span', {}, h('b', {}, differs ? `Suggested: ${suggested} vs ${suggested}` : `${suggested} vs ${suggested}`), ` · ${ready} ready`)];
   if (differs) {
     parts.push(h('button', { class: 'btn small', type: 'button', on: { click: () => {
@@ -1001,7 +1003,19 @@ function renderCwl() {
 
   // Sign-up
   const signed = members.filter((m) => cwlView.signed.has(m.tag)).length;
-  $('cwl-count').textContent = !CONFIG.availabilityUrl ? '' : `${signed} of 30 signed up`;
+  // While a league is running the roster comes from the game, so a tick here changes nothing: the list is shown but locked.
+  // A season that is not this month's is old data, not a running league.
+  const league = cwlView.latest;
+  const leaguePlay = league ? cwlProgress(league, stars) : null;
+  const running = !!leaguePlay && !leaguePlay.finished && league.season >= new Date().toISOString().slice(0, 7);
+  $('cwl-count').textContent = !CONFIG.availabilityUrl ? '' : running ? `${signed} of 30 signed up` : `${signed} of 30 signed up for the next league`;
+  // A card, not a line of helper text, so it is noticed
+  $('cwl-lock').hidden = !running;
+  if (running) {
+    $('cwl-lock').replaceChildren(
+      h('b', {}, 'League in progress · sign-up closed'),
+      h('div', { class: 'hint-sub' }, `${fmtSeason(league.season)}, round ${leaguePlay.current?.round ?? leaguePlay.roundsDone + 1} of ${leaguePlay.roundsTotal}. The roster now comes from the game.`));
+  }
   $('cwl-clear').hidden = !lineupView.canEdit || !signed;
   $('cwl-clear').disabled = cwlView.busy;
   let spot = 0;
@@ -1039,7 +1053,7 @@ function renderCwl() {
       nameCell(m.name, m.townHallLevel, m.tag),
       h('td', { class: 'num' }, h('input', {
         type: 'checkbox', checked: cwlView.signed.has(m.tag), 'aria-label': `CWL sign-up: ${m.name}`,
-        disabled: !lineupView.canEdit || cwlView.busy,
+        disabled: !lineupView.canEdit || cwlView.busy || running, title: running ? 'Sign-up is closed while a league is running' : '',
         on: { change: (e) => changeCwl('/cwl', { target: m.tag, in: e.target.checked }) },
       })),
       ...warStatCells(warOf(m)),
