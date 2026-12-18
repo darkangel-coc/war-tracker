@@ -216,49 +216,6 @@
       ]
     },
     {
-      "tag": "#22VVY228V",
-      "name": "ClarkDevil14",
-      "role": "admin",
-      "townHallLevel": 17,
-      "warStars": 2274,
-      "warPreference": "in",
-      "attackWins": 0,
-      "donations": 47,
-      "donationsReceived": 0,
-      "heroes": [
-        {
-          "name": "Barbarian King",
-          "level": 97,
-          "maxLevel": 115
-        },
-        {
-          "name": "Archer Queen",
-          "level": 100,
-          "maxLevel": 115
-        },
-        {
-          "name": "Grand Warden",
-          "level": 70,
-          "maxLevel": 90
-        },
-        {
-          "name": "Royal Champion",
-          "level": 47,
-          "maxLevel": 60
-        },
-        {
-          "name": "Minion Prince",
-          "level": 80,
-          "maxLevel": 100
-        },
-        {
-          "name": "Dragon Duke",
-          "level": 15,
-          "maxLevel": 30
-        }
-      ]
-    },
-    {
       "tag": "#CQP0G0CJ",
       "name": "kidflash⚡️",
       "role": "admin",
@@ -292,6 +249,49 @@
         {
           "name": "Minion Prince",
           "level": 74,
+          "maxLevel": 100
+        },
+        {
+          "name": "Dragon Duke",
+          "level": 15,
+          "maxLevel": 30
+        }
+      ]
+    },
+    {
+      "tag": "#22VVY228V",
+      "name": "ClarkDevil14",
+      "role": "admin",
+      "townHallLevel": 17,
+      "warStars": 2274,
+      "warPreference": "in",
+      "attackWins": 0,
+      "donations": 47,
+      "donationsReceived": 0,
+      "heroes": [
+        {
+          "name": "Barbarian King",
+          "level": 97,
+          "maxLevel": 115
+        },
+        {
+          "name": "Archer Queen",
+          "level": 100,
+          "maxLevel": 115
+        },
+        {
+          "name": "Grand Warden",
+          "level": 70,
+          "maxLevel": 90
+        },
+        {
+          "name": "Royal Champion",
+          "level": 47,
+          "maxLevel": 60
+        },
+        {
+          "name": "Minion Prince",
+          "level": 80,
           "maxLevel": 100
         },
         {
@@ -744,7 +744,7 @@
       "heroes": [
         {
           "name": "Barbarian King",
-          "level": 81,
+          "level": 82,
           "maxLevel": 115
         },
         {
