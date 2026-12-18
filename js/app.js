@@ -1,11 +1,11 @@
-import { CONFIG } from './config.js?v=ec834bf9';
-import { hashPassphrase } from './hash.js?v=ec834bf9';
-import { isClanMember, normalizeTag } from './gate.js?v=ec834bf9';
-import { roundPct, statsFromWars, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=ec834bf9';
-import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=ec834bf9';
-import { buildLineup, livePins, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=ec834bf9';
-import { checkInList, lastActive, lastActiveText } from './checkin.js?v=ec834bf9';
-import { joinInfo, membershipText, playerWars } from './players.js?v=ec834bf9';
+import { CONFIG } from './config.js?v=3994e7fe';
+import { hashPassphrase } from './hash.js?v=3994e7fe';
+import { isClanMember, normalizeTag } from './gate.js?v=3994e7fe';
+import { roundPct, statsFromWars, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=3994e7fe';
+import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=3994e7fe';
+import { buildLineup, livePins, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=3994e7fe';
+import { checkInList, lastActive, lastActiveText } from './checkin.js?v=3994e7fe';
+import { joinInfo, membershipText, playerWars } from './players.js?v=3994e7fe';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -584,8 +584,8 @@ function lineupTable(rows, { withPosition = false, outLabel = 'Out', outHead = '
     h('th', { class: 'num', title: 'Attacks used in the last wars' }, 'Attacks'),
     h('th', { class: 'num hide-sm', title: 'Average stars per attack in the last wars' }, 'Avg ★'),
     h('th', { class: 'hide-sm' }, `Last ${FORM_WARS}`),
-    h('th', { class: 'num', title: 'Said yes in the survey: guaranteed a spot and picked first. No need to tick everyone, the rules suggest the rest.' }, thumb('up'), ' In'),
-    h('th', { class: 'num', title: 'Said no in the survey: never picked' }, thumb('down'), ` ${outHead}`),
+    h('th', { class: 'num', title: 'Said yes in the survey: guaranteed a spot and picked first. No need to tick everyone, the rules suggest the rest.' }, thumb('up'), h('span', { class: 'sr-only' }, 'In')),
+    h('th', { class: 'num', title: 'Said no in the survey: never picked' }, thumb('down'), h('span', { class: 'sr-only' }, outHead)),
     h('th', { class: 'why-col' }, 'Why'),
     h('th', { class: 'hide-sm' }, 'Marked by'));
   const body = rows.map((p) => h('tr', {},
@@ -939,8 +939,8 @@ function renderCwl() {
         inLeague ? h('th', { class: 'num' }, `To ${stars}`) : null,
         endedRounds.length ? h('th', {}, 'Record') : null,
         prev ? h('th', {}, `Round ${prev}`) : null,
-        marks ? h('th', { class: 'num' }, 'In') : null,
-        marks ? h('th', { class: 'num' }, 'Out') : null)),
+        marks ? h('th', { class: 'num', title: 'Said yes in the survey: picked first' }, thumb('up'), h('span', { class: 'sr-only' }, 'In')) : null,
+        marks ? h('th', { class: 'num', title: 'Said no in the survey: never picked' }, thumb('down'), h('span', { class: 'sr-only' }, 'Out')) : null)),
       h('tbody', {},
         plan.lineup.map((p, i) => row(p, 'Plays', i + 1)),
         plan.bench.length ? h('tr', { class: 'sep' }, h('td', { colspan: cols }, 'Resting this round')) : null,
