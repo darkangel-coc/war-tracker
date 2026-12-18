@@ -1,11 +1,11 @@
-import { CONFIG } from './config.js?v=90237bb9';
-import { hashPassphrase } from './hash.js?v=90237bb9';
-import { isClanMember, normalizeTag } from './gate.js?v=90237bb9';
-import { roundPct, statsFromWars, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=90237bb9';
-import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=90237bb9';
-import { buildLineup, livePins, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=90237bb9';
-import { checkInList, lastActive, lastActiveText } from './checkin.js?v=90237bb9';
-import { joinInfo, membershipText, playerWars } from './players.js?v=90237bb9';
+import { CONFIG } from './config.js?v=26004b93';
+import { hashPassphrase } from './hash.js?v=26004b93';
+import { isClanMember, normalizeTag } from './gate.js?v=26004b93';
+import { roundPct, statsFromWars, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=26004b93';
+import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=26004b93';
+import { buildLineup, livePins, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=26004b93';
+import { checkInList, lastActive, lastActiveText } from './checkin.js?v=26004b93';
+import { joinInfo, membershipText, playerWars } from './players.js?v=26004b93';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -849,11 +849,13 @@ function renderCwlActive(now) {
   if (!now) {
     $('cwlactive-title').textContent = 'No round running';
     $('cwlactive-summary').replaceChildren();
+    $('cwlactive-matchup').hidden = true;
     $('cwlactive-empty').replaceChildren(h('a', { href: '#cwl' }, 'See the round plan'));
     return;
   }
   renderWar({ ...now, clan: { ...now.clan, members: now.clan.members.map((m, i) => ({ ...m, mapPosition: m.mapPosition ?? i + 1 })) }, teamSize: now.teamSize ?? now.clan.members.length, attacksPerMember: 1, opponent: { ...now.opponent, members: [] } }, 'cwlactive');
   $('cwlactive-title').prepend(`Round ${now.round} `);
+  renderMatchup($('cwlactive-matchup'), now.clan.members.map((m) => m.townhallLevel), now.opponent?.townhalls ?? []);
 }
 
 function renderCwl() {
