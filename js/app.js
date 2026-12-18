@@ -1,11 +1,11 @@
-import { CONFIG } from './config.js?v=21711635';
-import { hashPassphrase } from './hash.js?v=21711635';
-import { isClanMember, normalizeTag } from './gate.js?v=21711635';
-import { roundPct, statsFromWars, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=21711635';
-import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=21711635';
-import { buildLineup, livePins, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=21711635';
-import { checkInList, lastActive, lastActiveText } from './checkin.js?v=21711635';
-import { joinInfo, membershipText, playerWars } from './players.js?v=21711635';
+import { CONFIG } from './config.js?v=1470d31b';
+import { hashPassphrase } from './hash.js?v=1470d31b';
+import { isClanMember, normalizeTag } from './gate.js?v=1470d31b';
+import { roundPct, statsFromWars, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=1470d31b';
+import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=1470d31b';
+import { buildLineup, livePins, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=1470d31b';
+import { checkInList, lastActive, lastActiveText } from './checkin.js?v=1470d31b';
+import { joinInfo, membershipText, playerWars } from './players.js?v=1470d31b';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -246,7 +246,7 @@ function renderWar(war, p) {
   const byTag = new Map(playerView.members.map((m) => [m.tag, m]));
   const left = (planCheck(war.plan, war.clan.members)?.left ?? []).map((t) => byTag.get(t) ?? { tag: t, name: t });
   const leftRows = left.length ? [
-    h('tr', { class: `sep ${war.state === 'preparation' ? 'nudge' : ''}` }, h('td', { colspan: 3 + cols.length }, 'Suggested, not in the war')),
+    h('tr', { class: 'sep' }, h('td', { colspan: 3 + cols.length }, 'Suggested, not in the war')),
     ...left.map((m) => h('tr', { class: 'rest' },
       h('td', { class: 'num dim' }, ''),
       nameCell(m.name, m.townHallLevel, m.tag),

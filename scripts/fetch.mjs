@@ -81,8 +81,9 @@ async function saveWar({ fetchJson, clanTag, dataDir, log }) {
 // ---------- Lineup plan snapshots ----------
 // The page works out the suggested lineup every time it loads, so afterwards there is nothing to compare the war
 // against. While a war or league round is in preparation we save the suggestion (just the player tags) next to it, using
-// the same rules and the leaders' In / Out marks (`pinned` = the ones a leader set in), so the page can show whether it was followed. It is refreshed each
-// run during preparation and stays as it was once battle day starts.
+// the same rules and the leaders' In / Out marks (`pinned` = the ones a leader set in), so the page can show whether it was followed.
+// A regular war's roster is locked once the war is found, so its plan is saved once. A league round's lineup can still change until
+// the round starts, so its plan is refreshed each run during preparation.
 
 /** The leaders' In / Out marks from the Worker. Best effort: without them the plan is just the rules. */
 export function makeFetchMarks(url, fetchImpl = fetch) {
@@ -105,7 +106,8 @@ async function saveWarPlan({ dataDir, currentId, marks, now, log }) {
   const file = path.join(dataDir, 'wars', `${currentId}.json`);
   const war = await readJson(file);
   const members = (await readJson(path.join(dataDir, 'members.json')))?.members ?? [];
-  if (war?.state !== 'preparation' || !members.length) return;
+  // A regular war's roster is locked once the war is found, so the plan is saved once, the first run that sees it
+  if (war?.state !== 'preparation' || war.plan || !members.length) return;
   const wars = await readAllWars(dataDir);
   const roster = await readJson(path.join(dataDir, 'roster.json'));
   const activity = await readJson(path.join(dataDir, 'activity.json'));
