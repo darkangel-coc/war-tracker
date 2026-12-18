@@ -1,11 +1,11 @@
-import { CONFIG } from './config.js?v=ff4bf58a';
-import { hashPassphrase } from './hash.js?v=ff4bf58a';
-import { isClanMember, normalizeTag } from './gate.js?v=ff4bf58a';
-import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=ff4bf58a';
-import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=ff4bf58a';
-import { buildLineup, livePins, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=ff4bf58a';
-import { checkInList, lastActive, lastActiveText } from './checkin.js?v=ff4bf58a';
-import { joinInfo, membershipText, playerWars } from './players.js?v=ff4bf58a';
+import { CONFIG } from './config.js?v=cf6f5c43';
+import { hashPassphrase } from './hash.js?v=cf6f5c43';
+import { isClanMember, normalizeTag } from './gate.js?v=cf6f5c43';
+import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=cf6f5c43';
+import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=cf6f5c43';
+import { buildLineup, livePins, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=cf6f5c43';
+import { checkInList, lastActive, lastActiveText } from './checkin.js?v=cf6f5c43';
+import { joinInfo, membershipText, playerWars } from './players.js?v=cf6f5c43';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -253,7 +253,7 @@ function renderWar(war, p) {
     return h('tr', {},
       h('td', { class: 'num dim' }, m.mapPosition),
       nameCell(m.name, m.townhallLevel, m.tag),
-      planned ? (setIn.has(m.tag) ? h('td', { class: 'setin hide-sm' }, 'Set in') : planned.has(m.tag) ? h('td', { class: 'dim hide-sm' }, 'Suggested') : h('td', { class: 'added hide-sm', title: setOut.has(m.tag) ? 'A leader set this player out' : '' }, setOut.has(m.tag) ? 'Set out' : 'Added')) : null,
+      planned ? (setIn.has(m.tag) ? h('td', { class: 'setin hide-sm' }, 'set in') : planned.has(m.tag) ? h('td', { class: 'dim hide-sm' }, 'suggested') : h('td', { class: 'added hide-sm', title: setOut.has(m.tag) ? 'A leader set this player out' : '' }, setOut.has(m.tag) ? 'set out' : 'added')) : null,
       ...cells);
   });
 
@@ -265,7 +265,7 @@ function renderWar(war, p) {
     ...left.map((m) => h('tr', { class: 'rest' },
       h('td', { class: 'num dim' }, ''),
       nameCell(m.name, m.townHallLevel, m.tag),
-      h('td', { class: 'dim hide-sm' }, 'Suggested'),
+      h('td', { class: 'dim hide-sm' }, 'suggested'),
       ...cols.map(() => h('td', { class: 'dim' }, '—')))),
   ] : [];
 

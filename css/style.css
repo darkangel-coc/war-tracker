@@ -221,7 +221,7 @@ td.num, th.num { text-align: right; }
 .atk-pct .target { color: var(--muted); margin-left: .35rem; }
 .dim { color: var(--table-muted); }
 .ok { color: var(--table-good); font-weight: 700; }
-.missed { color: var(--table-bad); font-weight: 700; }
+.missed { color: var(--table-bad); } /* red is enough: bold made "not used" look bigger than the other cells */
 td.dim.missed { color: var(--table-bad); }
 .bar { display: inline-block; width: 70px; height: 9px; background: var(--table-head-bg); border-radius: 99px; vertical-align: middle; margin-right: .5rem; overflow: hidden; }
 .bar > span { display: block; height: 100%; background: var(--table-good); }
@@ -343,8 +343,8 @@ input[type=checkbox] { width: 1.15rem; height: 1.15rem; accent-color: var(--gold
 #current-table tr.rest td, #past-table tr.rest td, #cwlactive-table tr.rest td { opacity: .75; }
 
 /* A player a leader added who was not in the plan: a choice, not a mistake */
-td.added { color: var(--gold); font-weight: 600; }
-td.setin { color: var(--table-good); font-weight: 600; }
+td.added { color: var(--gold); }
+td.setin { color: var(--table-good); }
 
 /* CWL: the opponent under a round's name */
 .cwl-opponent { margin: .4rem 0 .5rem; } /* an h3: same display font as the war titles */
