@@ -335,3 +335,6 @@ input[type=checkbox] { width: 1.15rem; height: 1.15rem; accent-color: var(--gold
 #current-table tr.sep td, #past-table tr.sep td { background: var(--table-head-bg, rgba(0, 0, 0, .35)); color: var(--table-head-ink); font-family: var(--font-display); font-size: .85rem; }
 #current-table tr.sep.nudge td { color: var(--gold); }
 #current-table tr.rest td, #past-table tr.rest td { opacity: .75; }
+
+/* A player a leader added who was not in the plan: a choice, not a mistake */
+td.added { color: var(--gold); font-weight: 600; }

@@ -1,11 +1,11 @@
-import { CONFIG } from './config.js?v=a16dd22e';
-import { hashPassphrase } from './hash.js?v=a16dd22e';
-import { isClanMember, normalizeTag } from './gate.js?v=a16dd22e';
-import { roundPct, statsFromWars, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=a16dd22e';
-import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=a16dd22e';
-import { buildLineup, livePins, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=a16dd22e';
-import { checkInList, lastActive, lastActiveText } from './checkin.js?v=a16dd22e';
-import { joinInfo, membershipText, playerWars } from './players.js?v=a16dd22e';
+import { CONFIG } from './config.js?v=529d199f';
+import { hashPassphrase } from './hash.js?v=529d199f';
+import { isClanMember, normalizeTag } from './gate.js?v=529d199f';
+import { roundPct, statsFromWars, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=529d199f';
+import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=529d199f';
+import { buildLineup, livePins, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=529d199f';
+import { checkInList, lastActive, lastActiveText } from './checkin.js?v=529d199f';
+import { joinInfo, membershipText, playerWars } from './players.js?v=529d199f';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -238,7 +238,7 @@ function renderWar(war, p) {
     return h('tr', {},
       h('td', { class: 'num dim' }, m.mapPosition),
       nameCell(m.name, m.townhallLevel, m.tag),
-      planned ? (setIn.has(m.tag) ? h('td', {}, 'Set in') : planned.has(m.tag) ? h('td', { class: 'dim' }, 'Suggested') : h('td', { class: 'missed' }, 'Added')) : null,
+      planned ? (setIn.has(m.tag) ? h('td', {}, 'Set in') : planned.has(m.tag) ? h('td', { class: 'dim' }, 'Suggested') : h('td', { class: 'added' }, 'Added')) : null,
       ...cells);
   });
 
