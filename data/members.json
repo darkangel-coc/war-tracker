@@ -134,11 +134,11 @@
       "name": "Flash⚡️",
       "role": "coLeader",
       "townHallLevel": 17,
-      "warStars": 2446,
+      "warStars": 2452,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 7155,
-      "donationsReceived": 4629,
+      "donations": 7243,
+      "donationsReceived": 4687,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -180,8 +180,8 @@
       "warStars": 1709,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 4986,
-      "donationsReceived": 5377,
+      "donations": 5044,
+      "donationsReceived": 5465,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -754,7 +754,7 @@
         },
         {
           "name": "Grand Warden",
-          "level": 57,
+          "level": 58,
           "maxLevel": 90
         },
         {
@@ -1027,7 +1027,7 @@
       "name": "C9ll911",
       "role": "member",
       "townHallLevel": 14,
-      "warStars": 538,
+      "warStars": 541,
       "warPreference": "in",
       "attackWins": 0,
       "donations": 364,
