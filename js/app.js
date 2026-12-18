@@ -1,11 +1,11 @@
-import { CONFIG } from './config.js?v=a1ae1e48';
-import { hashPassphrase } from './hash.js?v=a1ae1e48';
-import { isClanMember, normalizeTag } from './gate.js?v=a1ae1e48';
-import { roundPct, statsFromWars, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=a1ae1e48';
-import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=a1ae1e48';
-import { buildLineup, livePins, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=a1ae1e48';
-import { checkInList, lastActive, lastActiveText } from './checkin.js?v=a1ae1e48';
-import { joinInfo, membershipText, playerWars } from './players.js?v=a1ae1e48';
+import { CONFIG } from './config.js?v=088979eb';
+import { hashPassphrase } from './hash.js?v=088979eb';
+import { isClanMember, normalizeTag } from './gate.js?v=088979eb';
+import { roundPct, statsFromWars, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=088979eb';
+import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=088979eb';
+import { buildLineup, livePins, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=088979eb';
+import { checkInList, lastActive, lastActiveText } from './checkin.js?v=088979eb';
+import { joinInfo, membershipText, playerWars } from './players.js?v=088979eb';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -550,20 +550,23 @@ async function changeOut(path, body) {
 const setOut = (tag, isOut) => changeOut('/availability', { target: tag, out: isOut });
 const setIn = (tag, isIn) => changeOut('/availability', { target: tag, in: isIn });
 
-function inBox(p) {
-  return h('input', {
-    type: 'checkbox', checked: lineupView.pinned.has(p.tag), 'aria-label': `Set in ${p.name}`, title: 'Said yes in the survey: guaranteed a spot',
-    disabled: !lineupView.canEdit || lineupView.busy,
-    on: { change: (e) => setIn(p.tag, e.target.checked) },
-  });
-}
-
-function outBox(p, label) {
-  return h('input', {
-    type: 'checkbox', checked: lineupView.out.has(p.tag), 'aria-label': `${label} ${p.name}`,
-    disabled: !lineupView.canEdit || lineupView.busy,
-    on: { change: (e) => setOut(p.tag, e.target.checked) },
-  });
+// One control per player: 👍 gets a spot (a survey yes, or a leader's call), 👎 no spot. Tap the lit one again to clear it;
+// with neither lit the rules decide. The Worker keeps In and Out exclusive: setting one replaces the other.
+function surveyButtons(p) {
+  const isIn = lineupView.pinned.has(p.tag);
+  const isOut = lineupView.out.has(p.tag);
+  const locked = !lineupView.canEdit || lineupView.busy;
+  const button = (kind, on, label, action) => {
+    const b = h('button', {
+      type: 'button', class: `mark-btn ${kind}${on ? ' on' : ''}`, 'aria-pressed': String(on), 'aria-label': `${label} ${p.name}`,
+      title: label, disabled: locked, on: { click: action },
+    });
+    b.append(thumb(kind));
+    return b;
+  };
+  return h('span', { class: 'survey' },
+    button('up', isIn, isIn ? 'Gets a spot, tap to clear' : 'Gets a spot', () => setIn(p.tag, !isIn)),
+    button('down', isOut, isOut ? 'No spot, tap to clear' : 'No spot', () => setOut(p.tag, !isOut)));
 }
 
 // Who set a mark and when, for the wide layout only ("Name, Dec 18"); a leader sees who to ask about a change.
@@ -577,15 +580,14 @@ function thumb(kind) {
   return span;
 }
 
-function lineupTable(rows, { withPosition = false, outLabel = 'Out', outHead = 'Out' } = {}) {
+function lineupTable(rows, { withPosition = false } = {}) {
   const head = h('tr', {},
     withPosition ? h('th', { class: 'num' }, '#') : null,
     h('th', { class: 'sticky-col' }, 'Player'),
     h('th', { class: 'num', title: 'Attacks used in the last wars' }, 'Attacks'),
     h('th', { class: 'num hide-sm', title: 'Average stars per attack in the last wars' }, 'Avg ★'),
     h('th', { class: 'hide-sm' }, `Last ${FORM_WARS}`),
-    h('th', { class: 'num', title: 'Said yes in the survey: guaranteed a spot and picked first. No need to tick everyone, the rules suggest the rest.' }, thumb('up'), h('span', { class: 'sr-only' }, 'In')),
-    h('th', { class: 'num', title: 'Said no in the survey: never picked' }, thumb('down'), h('span', { class: 'sr-only' }, outHead)),
+    h('th', { class: 'num spot', title: 'Gets a spot or no spot. Blank: as suggested.' }, 'Spot'),
     h('th', { class: 'why-col' }, 'Why'),
     h('th', { class: 'hide-sm' }, 'Marked by'));
   const body = rows.map((p) => h('tr', {},
@@ -594,8 +596,7 @@ function lineupTable(rows, { withPosition = false, outLabel = 'Out', outHead = '
     h('td', { class: 'num' }, p.stat?.available ? `${p.stat.used}/${p.stat.available}` : '—'),
     h('td', { class: 'num hide-sm' }, p.stat?.used ? p.stat.avgStars.toFixed(1) : '—'),
     h('td', { class: 'hide-sm' }, formDots(p.tag)),
-    h('td', { class: 'num' }, inBox(p)),
-    h('td', { class: 'num' }, outBox(p, outLabel)),
+    h('td', { class: 'num spot' }, surveyButtons(p)),
     h('td', { class: 'why' }, p.reason),
     h('td', { class: 'dim hide-sm' }, markedBy(lineupView.pinned.get(p.tag) ?? lineupView.out.get(p.tag)))));
   return [h('thead', {}, head), h('tbody', {}, body)];
@@ -899,7 +900,7 @@ function renderCwl() {
     const marks = lineupView.canEdit; // leaders get In / Out boxes
     const prev = inLeague && plan.round > 1 ? plan.round - 1 : 0; // last round's attack beside the plan
     const endedRounds = inLeague ? (cwlView.latest.rounds ?? []).filter((r) => r.state === 'warEnded').map((r) => r.round).sort((a, b) => a - b) : [];
-    const cols = 2 + (inLeague ? 3 : 0) + (endedRounds.length ? 1 : 0) + (prev ? 1 : 0) + (marks ? 2 : 0);
+    const cols = 2 + (inLeague ? 3 : 0) + (endedRounds.length ? 1 : 0) + (prev ? 1 : 0) + (marks ? 1 : 0);
     // One dot per finished round, oldest left: attacked, missed, or not in that round's lineup (same dots as the Stats tab)
     const record = (p) => h('td', {}, h('span', { class: 'form', role: 'img', 'aria-label': 'Attack record by round' },
       endedRounds.map((n) => {
@@ -927,8 +928,7 @@ function renderCwl() {
         inLeague ? h('td', { class: `num ${p.done ? 'done' : ''}` }, p.done ? '✓' : p.left) : null,
         endedRounds.length ? record(p) : null,
         prev ? roundCell(p.byRound?.[prev]) : null,
-        marks ? h('td', { class: 'num mark' }, inBox(p)) : null,
-        marks ? h('td', { class: 'num mark' }, outBox(p, 'Out')) : null);
+        marks ? h('td', { class: 'num mark spot' }, surveyButtons(p)) : null);
     };
     $('cwl-table').replaceChildren(
       h('thead', {}, h('tr', {},
@@ -939,8 +939,7 @@ function renderCwl() {
         inLeague ? h('th', { class: 'num' }, `To ${stars}`) : null,
         endedRounds.length ? h('th', {}, 'Record') : null,
         prev ? h('th', {}, `Round ${prev}`) : null,
-        marks ? h('th', { class: 'num', title: 'Said yes in the survey: picked first' }, thumb('up'), h('span', { class: 'sr-only' }, 'In')) : null,
-        marks ? h('th', { class: 'num', title: 'Said no in the survey: never picked' }, thumb('down'), h('span', { class: 'sr-only' }, 'Out')) : null)),
+        marks ? h('th', { class: 'num spot', title: 'Gets a spot or no spot. Blank: as suggested.' }, 'Spot') : null)),
       h('tbody', {},
         plan.lineup.map((p, i) => row(p, 'Plays', i + 1)),
         plan.bench.length ? h('tr', { class: 'sep' }, h('td', { colspan: cols }, 'Resting this round')) : null,

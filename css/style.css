@@ -349,3 +349,13 @@ td.setin { color: var(--table-good); font-weight: 600; }
 .thumb { width: 1.15em; height: 1.15em; vertical-align: -.25em; fill: currentColor; }
 .thumb.up { color: var(--table-good); }
 .thumb.down { color: var(--table-bad); }
+.survey { display: inline-flex; gap: .15rem; }
+th.spot, td.spot { text-align: center; } /* the pair of thumbs sits under its heading */
+.mark-btn { display: inline-flex; align-items: center; justify-content: center; width: 1.9rem; height: 1.9rem; padding: 0; border: 1px solid transparent; border-radius: .4rem; background: transparent; cursor: pointer; }
+.mark-btn .thumb { vertical-align: 0; opacity: .3; filter: grayscale(.6); }
+.mark-btn:not(:disabled):hover .thumb { opacity: .7; }
+.mark-btn.on { background: rgba(255, 255, 255, .08); }
+.mark-btn.on.up { border-color: var(--table-good); }
+.mark-btn.on.down { border-color: var(--table-bad); }
+.mark-btn.on .thumb { opacity: 1; filter: none; }
+.mark-btn:disabled { cursor: default; }
