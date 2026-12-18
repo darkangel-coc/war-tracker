@@ -21,7 +21,7 @@
         "townhallLevel": 19,
         "mapPosition": 2,
         "attacks": [],
-        "opponentAttacks": 0
+        "opponentAttacks": 1
       },
       {
         "tag": "#YY9U2P90P",
@@ -177,7 +177,7 @@
         "townhallLevel": 19,
         "mapPosition": 3,
         "attacks": [],
-        "opponentAttacks": 0
+        "opponentAttacks": 1
       },
       {
         "tag": "#G0VJQJ2VQ",
@@ -288,9 +288,9 @@
     "name": "Oms Avengers",
     "clanLevel": 25,
     "badge": "https://api-assets.clashofclans.com/badges/200/Z8NigXzoxdvA8ppFLa0Mu5kvYEdU46AcEkrgbq4CBNQ.png",
-    "stars": 12,
-    "destructionPercentage": 22.55,
-    "attacks": 5,
+    "stars": 17,
+    "destructionPercentage": 31.95,
+    "attacks": 7,
     "members": [
       {
         "tag": "#2UQJJYG9R",
