@@ -90,7 +90,7 @@
             "duration": 93
           }
         ],
-        "opponentAttacks": 1
+        "opponentAttacks": 2
       },
       {
         "tag": "#88QP9G9J8",
@@ -365,8 +365,8 @@
     "clanLevel": 25,
     "badge": "https://api-assets.clashofclans.com/badges/200/Z8NigXzoxdvA8ppFLa0Mu5kvYEdU46AcEkrgbq4CBNQ.png",
     "stars": 31,
-    "destructionPercentage": 56.65,
-    "attacks": 14,
+    "destructionPercentage": 57.45,
+    "attacks": 15,
     "members": [
       {
         "tag": "#2UQJJYG9R",
