@@ -217,6 +217,7 @@ td.marked-by, th.marked-by { white-space: nowrap; }
 .mb-at { font-size: .78rem; opacity: .8; }
 td.active-col, th.active-col { white-space: nowrap; }
 td.why { color: var(--table-muted); font-size: .92rem; }
+td.active-col { font-size: .92rem; } /* same size as Why: both are quiet detail beside the numbers */
 th.sortable { cursor: pointer; user-select: none; }
 th.sortable:hover { text-decoration: underline; }
 tbody tr { background: var(--table-bg); }
@@ -302,7 +303,7 @@ input[type=checkbox] { width: 1.15rem; height: 1.15rem; accent-color: var(--gold
   .player th, .player td { padding-left: .4rem; padding-right: .4rem; }
   .hide-sm { display: none; }
   td.why, th.why-col { min-width: 0; }
-  td.why { font-size: .85rem; }
+  td.why, td.active-col { font-size: .85rem; }
   .atk-pct { display: block; font-size: .82rem; white-space: nowrap; }
   .atk-pct .target { margin-left: .25rem; }
   .bar { display: none; }
@@ -394,7 +395,7 @@ td.setin { color: var(--table-good); }
   :is(#lineup-table, #bench-table) :is(th, td).spot { width: 4.5rem; }
   :is(#lineup-table, #bench-table) :is(th, td).in-col { width: 2.75rem; }
   :is(#lineup-table, #bench-table) :is(th.why-col, td.why) { width: 8rem; min-width: 0; }
-  :is(#lineup-table, #bench-table) td.why { font-size: .85rem; }
+  :is(#lineup-table, #bench-table) :is(td.why, td.active-col) { font-size: .85rem; }
   .mb-at { font-size: .72rem; }
   #bench-table :is(th.why-col, td.why) { width: 6rem; } /* Next in line has the Active column too: give Why a little less */
 }
