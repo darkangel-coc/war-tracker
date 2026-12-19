@@ -309,7 +309,7 @@
       "warStars": 1048,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 2340,
+      "donations": 2442,
       "donationsReceived": 3343,
       "heroes": [
         {
@@ -610,7 +610,7 @@
       "warStars": 934,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 655,
+      "donations": 658,
       "donationsReceived": 1388,
       "heroes": [
         {
@@ -693,11 +693,11 @@
       "name": "danlaps23",
       "role": "member",
       "townHallLevel": 18,
-      "warStars": 1969,
+      "warStars": 1975,
       "warPreference": "in",
       "attackWins": 0,
       "donations": 672,
-      "donationsReceived": 566,
+      "donationsReceived": 618,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -988,7 +988,7 @@
       "warPreference": "in",
       "attackWins": 0,
       "donations": 83,
-      "donationsReceived": 1315,
+      "donationsReceived": 1368,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -1288,7 +1288,7 @@
         },
         {
           "name": "Royal Champion",
-          "level": 3,
+          "level": 4,
           "maxLevel": 60
         },
         {

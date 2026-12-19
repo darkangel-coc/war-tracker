@@ -11,9 +11,9 @@
     "name": "*Dark Angel 2™",
     "clanLevel": 22,
     "badge": "https://api-assets.clashofclans.com/badges/200/9gu7ZfUljm0fX4EftXljEz2w3cvSqH68XTvkKSjjtqk.png",
-    "stars": 46,
-    "destructionPercentage": 81.85,
-    "attacks": 21,
+    "stars": 51,
+    "destructionPercentage": 88.9,
+    "attacks": 23,
     "members": [
       {
         "tag": "#2UYY8JYPP",
@@ -74,7 +74,22 @@
         "name": "danlaps23",
         "townhallLevel": 18,
         "mapPosition": 5,
-        "attacks": [],
+        "attacks": [
+          {
+            "defenderTag": "#8R0ULV0LL",
+            "stars": 3,
+            "destructionPercentage": 100,
+            "order": 32,
+            "duration": 84
+          },
+          {
+            "defenderTag": "#YUP99G80G",
+            "stars": 3,
+            "destructionPercentage": 100,
+            "order": 33,
+            "duration": 93
+          }
+        ],
         "opponentAttacks": 1
       },
       {
@@ -98,7 +113,7 @@
             "duration": 71
           }
         ],
-        "opponentAttacks": 0
+        "opponentAttacks": 1
       },
       {
         "tag": "#2JP2QRLUY",
@@ -129,7 +144,7 @@
             "duration": 109
           }
         ],
-        "opponentAttacks": 0
+        "opponentAttacks": 1
       },
       {
         "tag": "#GPJQ80RQV",
@@ -137,7 +152,7 @@
         "townhallLevel": 14,
         "mapPosition": 16,
         "attacks": [],
-        "opponentAttacks": 0
+        "opponentAttacks": 1
       },
       {
         "tag": "#22VVY228V",
@@ -153,7 +168,7 @@
             "duration": 172
           }
         ],
-        "opponentAttacks": 0
+        "opponentAttacks": 1
       },
       {
         "tag": "#QUJV9UGYP",
@@ -342,9 +357,9 @@
     "name": "Oms Avengers",
     "clanLevel": 25,
     "badge": "https://api-assets.clashofclans.com/badges/200/Z8NigXzoxdvA8ppFLa0Mu5kvYEdU46AcEkrgbq4CBNQ.png",
-    "stars": 17,
-    "destructionPercentage": 31.95,
-    "attacks": 7,
+    "stars": 25,
+    "destructionPercentage": 46.65,
+    "attacks": 11,
     "members": [
       {
         "tag": "#2UQJJYG9R",
