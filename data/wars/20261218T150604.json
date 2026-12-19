@@ -11,9 +11,9 @@
     "name": "*Dark Angel 2™",
     "clanLevel": 22,
     "badge": "https://api-assets.clashofclans.com/badges/200/9gu7ZfUljm0fX4EftXljEz2w3cvSqH68XTvkKSjjtqk.png",
-    "stars": 45,
-    "destructionPercentage": 78.9,
-    "attacks": 19,
+    "stars": 46,
+    "destructionPercentage": 81.85,
+    "attacks": 21,
     "members": [
       {
         "tag": "#2UYY8JYPP",
@@ -277,7 +277,15 @@
         "name": "marc",
         "townhallLevel": 15,
         "mapPosition": 12,
-        "attacks": [],
+        "attacks": [
+          {
+            "defenderTag": "#9QY82GQRP",
+            "stars": 2,
+            "destructionPercentage": 86,
+            "order": 28,
+            "duration": 180
+          }
+        ],
         "opponentAttacks": 1
       },
       {
@@ -285,7 +293,15 @@
         "name": "LISTER#26",
         "townhallLevel": 16,
         "mapPosition": 11,
-        "attacks": [],
+        "attacks": [
+          {
+            "defenderTag": "#8R0ULV0LL",
+            "stars": 1,
+            "destructionPercentage": 59,
+            "order": 27,
+            "duration": 88
+          }
+        ],
         "opponentAttacks": 1
       },
       {
