@@ -307,7 +307,6 @@ input[type=checkbox] { width: 1.15rem; height: 1.15rem; accent-color: var(--gold
   .atk-pct { display: block; font-size: .82rem; white-space: nowrap; }
   .atk-pct .target { margin-left: .25rem; }
   .bar { display: none; }
-  #out-table .mb-at { display: none; } /* phones: the name only, the date is for wide screens */
   .gate-card { padding: 1.25rem; }
   footer > p { padding: 1.25rem .75rem 2rem; }
   footer > p.session { padding-bottom: 0; }
@@ -316,7 +315,7 @@ input[type=checkbox] { width: 1.15rem; height: 1.15rem; accent-color: var(--gold
 }
 
 /* Heading with a small action button: stay on one row on phones too */
-#panel-stats > .section-head, #panel-past > .section-head:not(.details-head), #out-section .section-head, #panel-cwl .section-head, #panel-results .section-head, #panel-signup .section-head { flex-direction: row; align-items: center; flex-wrap: nowrap; }
+#panel-stats > .section-head, #panel-past > .section-head:not(.details-head), #panel-cwl .section-head, #panel-results .section-head, #panel-signup .section-head { flex-direction: row; align-items: center; flex-wrap: nowrap; }
 /* Clan War League tab */
 #cwl-table td.num.done, #cwl-results-table td.num.done { color: var(--table-good, #7bd88f); font-weight: 700; }
 #cwl-table .chips { display: flex; flex-wrap: wrap; gap: .25rem; margin-top: .15rem; }
@@ -329,7 +328,7 @@ input[type=checkbox] { width: 1.15rem; height: 1.15rem; accent-color: var(--gold
 .iconbtn:hover { color: #fff; }
 .iconbtn:disabled { opacity: .5; cursor: default; }
 .iconbtn:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
-#out-table .rm-col { width: 2.5rem; padding-left: .4rem; padding-right: 0; text-align: center; }
+#bench-table tr.marked-out td.why { color: var(--table-bad); } /* marked out by a leader: never picked */
 
 /* Quick filters above the Stats table */
 .filters { display: flex; flex-wrap: wrap; gap: .4rem; margin: .5rem 0 .75rem; }
@@ -349,7 +348,7 @@ input[type=checkbox] { width: 1.15rem; height: 1.15rem; accent-color: var(--gold
 #panel-past > .section-head:not(.details-head) .badge { align-self: center; flex: none; }
 
 /* Suggested players who are not in the war, under the roster */
-#current-table tr.sep td, #past-table tr.sep td, #cwlactive-table tr.sep td { background: var(--table-head-bg, rgba(0, 0, 0, .35)); color: var(--table-head-ink); font-family: var(--font-display); font-size: .85rem; }
+#current-table tr.sep td, #past-table tr.sep td, #cwlactive-table tr.sep td, #bench-table tr.sep td { background: var(--table-head-bg, rgba(0, 0, 0, .35)); color: var(--table-head-ink); font-family: var(--font-display); font-size: .85rem; }
 #current-table tr.rest td, #past-table tr.rest td, #cwlactive-table tr.rest td { opacity: .75; }
 
 /* A player a leader added who was not in the plan: a choice, not a mistake */
@@ -385,7 +384,7 @@ td.setin { color: var(--table-good); }
 :is(#lineup-table, #bench-table) :is(th, td).in-col { width: 3rem; }
 :is(#lineup-table, #bench-table) :is(th.why-col, td.why) { width: 11rem; }
 @media (min-width: 641px) { /* tablet and desktop (main is capped at 1000px, so desktop is no wider): tighter, so Active and Marked by fit without sideways scrolling */
-  :is(#lineup-table, #bench-table, #out-table) :is(th, td) { padding-left: .5rem; padding-right: .5rem; }
+  :is(#lineup-table, #bench-table) :is(th, td) { padding-left: .5rem; padding-right: .5rem; }
   :is(#lineup-table, #bench-table) :is(th, td) { box-sizing: border-box; }
   :is(#lineup-table, #bench-table) :is(th, td):nth-child(2) { width: 9rem; }
   :is(#lineup-table, #bench-table) .pname { max-width: none; } /* the column sets the limit, the name gets an ellipsis */

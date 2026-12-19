@@ -37,8 +37,8 @@
 //  4. The picked players are listed strongest first, which is the suggested map order.
 //  5. Everyone else is "next in line", in the same order.
 
-import { statsFromWars, isEnded, newStarsByOrder, roundPct } from './stats.js?v=1968487a';
-import { joinInfo, fmtDay } from './players.js?v=1968487a';
+import { statsFromWars, isEnded, newStarsByOrder, roundPct } from './stats.js?v=a27540eb';
+import { joinInfo, fmtDay } from './players.js?v=a27540eb';
 
 export const WINDOW = 8;
 export const RELIABLE_AT = 0.8;
@@ -164,6 +164,7 @@ export function explain(p, windowWars, picked) {
 function explainParts(p, windowWars, picked) {
   const strength = strengthText(p);
   const join = (...parts) => [...parts, p.warOff ? 'war off' : ''].filter(Boolean).join(' · ');
+  if (p.out) return join('Marked out', strength);
   if (p.pinned) return join(picked ? 'Set in' : 'Set in, no room', strength);
   if (p.dropped) return join('Removed', strength);
   if (p.added) return join(picked ? 'Added' : 'Added, no room', strength);
@@ -181,7 +182,7 @@ function explainParts(p, windowWars, picked) {
   }
 }
 
-export function buildLineup({ members, wars, teamSize, window = WINDOW, roster = null, rotateAfter = ROTATE_AFTER, inactive = new Set(), pinned = new Set(), added = new Set(), dropped = new Set() }) {
+export function buildLineup({ members, wars, teamSize, window = WINDOW, roster = null, rotateAfter = ROTATE_AFTER, inactive = new Set(), pinned = new Set(), added = new Set(), dropped = new Set(), out = new Set() }) {
   const ended = wars.filter(isEnded).sort((a, b) => b.id.localeCompare(a.id));
   const recent = ended.slice(0, window);
   const stats = new Map(statsFromWars(recent).map((s) => [s.tag, s]));
@@ -216,9 +217,12 @@ export function buildLineup({ members, wars, teamSize, window = WINDOW, roster =
 
   // The rules' pick, as if no leader had ticked or unticked anyone: players set in first, whatever their tier, then the
   // usual order, up to the war size (picked by hand, or the suggested size). Ready players beyond it wait in next in line.
-  const natural = [...players].sort((a, b) => b.pinned - a.pinned || byPick(a, b));
-  const readyCount = players.filter((p) => p.tier <= 1 || p.pinned).length; // the rules' count: ticks never move the suggested size
-  const size = Math.max(0, Math.min(teamSize, players.length));
+  // Marked out by a leader: never picked and not counted ready; listed last in next in line (a tick in clears the mark)
+  const outPlayers = players.filter((p) => out.has(p.tag)).map((p) => ({ ...p, out: true }))
+    .sort((a, b) => b.townHallLevel - a.townHallLevel || a.name.localeCompare(b.name));
+  const natural = players.filter((p) => !out.has(p.tag)).sort((a, b) => b.pinned - a.pinned || byPick(a, b));
+  const readyCount = natural.filter((p) => p.tier <= 1 || p.pinned).length; // the rules' count: ticks never move the suggested size
+  const size = Math.max(0, Math.min(teamSize, natural.length));
   // A leader's ticks then change the count: a player ticked in joins on top, one unticked leaves and nobody fills the spot
   let picks = [...natural.slice(0, size).filter((p) => !p.dropped), ...natural.slice(size).filter((p) => p.added)];
   const pickedTags = new Set(picks.map((p) => p.tag));
@@ -240,9 +244,9 @@ export function buildLineup({ members, wars, teamSize, window = WINDOW, roster =
   }
 
   const lineup = picks.sort((a, b) => b.pinned - a.pinned || byStrength(a, b)).map((p, i) => ({ ...p, position: i + 1, reason: explain(p, recent.length, true) }));
-  const bench = [...rested, ...rest].map((p) => ({ ...p, reason: explain(p, recent.length, false) }));
+  const bench = [...rested, ...rest, ...outPlayers].map((p) => ({ ...p, reason: explain(p, recent.length, false) }));
   const ready = readyCount;
-  const waiting = bench.filter((p) => p.tier <= 1 && !p.dropped).length; // ready, left out only by the size
+  const waiting = bench.filter((p) => p.tier <= 1 && !p.dropped && !p.out).length; // ready, left out only by the size
   return { lineup, bench, windowWars: recent.length, teamSize: size, rotated: rested.length, ready, waiting, suggestedSize: suggestSize(ready) };
 }
 

@@ -1,11 +1,11 @@
-import { CONFIG } from './config.js?v=1968487a';
-import { hashPassphrase } from './hash.js?v=1968487a';
-import { isClanMember, normalizeTag } from './gate.js?v=1968487a';
-import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=1968487a';
-import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=1968487a';
-import { buildLineup, livePins, activityUsable, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=1968487a';
-import { checkInList, lastActive, lastActiveText } from './checkin.js?v=1968487a';
-import { joinInfo, membershipText, playerWars } from './players.js?v=1968487a';
+import { CONFIG } from './config.js?v=a27540eb';
+import { hashPassphrase } from './hash.js?v=a27540eb';
+import { isClanMember, normalizeTag } from './gate.js?v=a27540eb';
+import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=a27540eb';
+import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=a27540eb';
+import { buildLineup, livePins, activityUsable, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=a27540eb';
+import { checkInList, lastActive, lastActiveText } from './checkin.js?v=a27540eb';
+import { joinInfo, membershipText, playerWars } from './players.js?v=a27540eb';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -605,17 +605,6 @@ function setLineupError(e, text) {
   lineupView.error = lineupView.offline ? 'No internet' : `${text} ${e.message}`;
 }
 
-// A return arrow, drawn as an icon: the arrow character turns into a coloured emoji on iPhones
-function undoIcon() {
-  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  svg.setAttribute('viewBox', '0 0 24 24');
-  svg.setAttribute('aria-hidden', 'true');
-  const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-  path.setAttribute('d', 'M9 14L4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11');
-  svg.append(path);
-  return svg;
-}
-
 function cloudOffIcon() {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   svg.setAttribute('viewBox', '0 0 24 24');
@@ -764,7 +753,7 @@ function lineupTable(rows, { withPosition = false, withActive = false } = {}) {
     h('th', { class: 'why-col' }, 'Why'),
     withActive ? h('th', { class: 'active-col', title: 'When we last saw them active in the game' }, 'Active') : null,
     lineupView.canEdit ? h('th', { class: 'hide-sm marked-by' }, 'Marked by') : null); // who marked is for leaders only
-  const body = rows.map((p) => h('tr', {},
+  const body = rows.map((p) => h('tr', { class: p.out ? 'marked-out' : '' },
     withPosition ? h('td', { class: 'num dim' }, p.position) : null,
     nameCell(p.name, p.townHallLevel, p.tag),
     h('td', { class: 'num' }, p.stat?.available ? `${p.stat.used}/${p.stat.available}` : '—'),
@@ -775,19 +764,19 @@ function lineupTable(rows, { withPosition = false, withActive = false } = {}) {
     h('td', { class: 'why' }, p.reason),
     withActive ? activeCell(p.tag) : null,
     lineupView.canEdit ? markedByCell(lineupView.pinned.get(p.tag) ?? lineupView.added.get(p.tag) ?? lineupView.dropped.get(p.tag) ?? lineupView.out.get(p.tag)) : null));
+  // Marked out come last: a divider row above them, like "Resting this round" on the league plan
+  const firstOut = rows.findIndex((p) => p.out);
+  if (firstOut >= 0) body.splice(firstOut, 0, h('tr', { class: 'sep' }, h('td', { colspan: head.children.length }, 'Marked out')));
   return [h('thead', {}, head), h('tbody', {}, body)];
 }
 
 function renderLineup() {
   // Out = marked out on the shared list (the in-game war switch is only shown, see lineup.js). Leavers drop off.
-  const isAway = (m) => lineupView.out.has(m.tag);
-  const available = lineupView.members.filter((m) => !isAway(m));
-  // Highest town hall first, then by name
-  const away = lineupView.members.filter(isAway)
-    .sort((a, b) => (b.townHallLevel ?? 0) - (a.townHallLevel ?? 0) || a.name.localeCompare(b.name));
+  // Marked-out players are never picked: they are listed last in next in line, in red.
+  const available = lineupView.members.filter((m) => !lineupView.out.has(m.tag));
 
   const build = () => buildLineup({
-    inactive: lineupView.inactive, pinned: new Set(lineupView.pinned.keys()), added: new Set(lineupView.added.keys()), dropped: new Set(lineupView.dropped.keys()), members: available, wars: lineupView.wars, teamSize: lineupView.teamSize, roster: lineupView.roster,
+    inactive: lineupView.inactive, pinned: new Set(lineupView.pinned.keys()), added: new Set(lineupView.added.keys()), dropped: new Set(lineupView.dropped.keys()), out: new Set(lineupView.out.keys()), members: lineupView.members, wars: lineupView.wars, teamSize: lineupView.teamSize, roster: lineupView.roster,
     rotateAfter: lineupView.rotate ? ROTATE_AFTER : 0,
   });
   let result = build();
@@ -810,35 +799,13 @@ function renderLineup() {
   $('lineup-table').replaceChildren(...lineupTable(lineup, { withPosition: true }));
   $('bench-title').hidden = !bench.length;
   $('bench-table').parentElement.hidden = !bench.length;
-  $('bench-table').replaceChildren(...lineupTable(bench.map((p, i) => ({ ...p, position: lineup.length + i + 1 })), { withPosition: true, withActive: true })); // numbered on from the lineup
+  $('bench-table').replaceChildren(...lineupTable(bench.map((p, i) => ({ ...p, position: lineup.length + i + 1 })), { withPosition: true, withActive: true })); // numbered on from the lineup, marked out too
 
-  // Marked out: their own list, with who marked them and a Remove link (leaders only) that takes them off it
-  $('out-section').hidden = !away.length;
   $('lineup-legend').hidden = !lineupView.canEdit; // only leaders see the boxes
-  $('out-clear').hidden = !lineupView.canEdit;
+  $('out-clear').hidden = !lineupView.canEdit || !lineupView.out.size;
   $('out-clear').disabled = lineupView.busy;
   $('in-clear').hidden = !lineupView.canEdit || !lineupView.pinned.size;
   $('in-clear').disabled = lineupView.busy;
-  // Back in (remove) is an icon in the first column so it never falls off a phone screen; the date of the mark shows on wide screens only
-  const canRemove = lineupView.canEdit;
-  $('out-table').replaceChildren(
-    h('thead', {}, h('tr', {},
-      canRemove ? h('th', { class: 'num rm-col' }, h('span', { class: 'sr-only' }, 'Remove')) : null,
-      h('th', { class: 'sticky-col' }, 'Player'),
-      h('th', { class: 'active-col', title: 'When we last saw them active in the game' }, 'Active'),
-      canRemove ? h('th', { class: 'marked-by' }, 'Marked by') : null)),
-    h('tbody', {}, away.map((m) => {
-      const o = lineupView.out.get(m.tag);
-      return h('tr', {},
-        canRemove ? h('td', { class: 'num rm-col' }, h('button', {
-          type: 'button', class: 'iconbtn', title: 'Back in', 'aria-label': `Put ${m.name} back in (remove from the Out list)`,
-          disabled: lineupView.busy,
-          on: { click: () => setOut(m.tag, false) },
-        }, undoIcon())) : null,
-        nameCell(m.name, m.townHallLevel, m.tag),
-        activeCell(m.tag),
-        canRemove ? markedByCell(o, '') : null);
-    })));
 
   const help = $('out-help');
   if (lineupView.error) {
@@ -849,7 +816,7 @@ function renderLineup() {
     help.className = 'muted out-help';
     help.textContent = !CONFIG.availabilityUrl ? ''
       : lineupView.canEdit ? (lineupView.busy ? 'Saving…' : '')
-        : away.length ? 'Only leaders can edit' : '';
+        : lineupView.out.size ? 'Only leaders can edit' : '';
   }
 }
 

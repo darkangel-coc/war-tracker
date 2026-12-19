@@ -328,3 +328,14 @@ test('dropped by a leader: the player leaves, nobody fills the spot, and the sug
   const pinned = buildLineup({ members, wars: [], teamSize: 5, dropped: new Set([gone]), pinned: new Set([gone]) });
   assert.ok(pinned.lineup.some((p) => p.tag === gone)); // set in wins
 });
+
+test('marked out: never picked, not counted ready, listed last in next in line', () => {
+  const members = Array.from({ length: 7 }, (_, i) => member(`#N${i}`, `N${i}`, 15));
+  const r = buildLineup({ members, wars: [], teamSize: 5, out: new Set(['#N0', '#N1']) });
+  assert.equal(r.lineup.length, 5);
+  assert.ok(!r.lineup.some((p) => p.out));
+  assert.equal(r.ready, 5);
+  assert.equal(r.waiting, 0);
+  assert.deepEqual(r.bench.slice(-2).map((p) => p.tag).sort(), ['#N0', '#N1']);
+  assert.ok(r.bench.slice(-2).every((p) => p.out && /^Marked out/.test(p.reason)));
+});
