@@ -1,11 +1,11 @@
-import { CONFIG } from './config.js?v=4f4cb235';
-import { hashPassphrase } from './hash.js?v=4f4cb235';
-import { isClanMember, normalizeTag } from './gate.js?v=4f4cb235';
-import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=4f4cb235';
-import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=4f4cb235';
-import { buildLineup, livePins, activityUsable, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=4f4cb235';
-import { checkInList, lastActive, lastActiveText } from './checkin.js?v=4f4cb235';
-import { joinInfo, membershipText, playerWars } from './players.js?v=4f4cb235';
+import { CONFIG } from './config.js?v=3474a047';
+import { hashPassphrase } from './hash.js?v=3474a047';
+import { isClanMember, normalizeTag } from './gate.js?v=3474a047';
+import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=3474a047';
+import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=3474a047';
+import { buildLineup, livePins, activityUsable, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=3474a047';
+import { checkInList, lastActive, lastActiveText } from './checkin.js?v=3474a047';
+import { joinInfo, membershipText, playerWars } from './players.js?v=3474a047';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -568,7 +568,7 @@ const EDIT_ROLES = new Set(['leader', 'coLeader']);
 // Rotation (rest players who played the last 3 wars) is switched off and its checkbox hidden for now.
 // Set ROTATION_ON to true and remove `hidden` from the checkbox in index.html to bring it back.
 const ROTATION_ON = false;
-const lineupView = { rotate: ROTATION_ON && localStorage.getItem('wt-rotate') !== 'off', wars: [], members: [], roster: null, teamSize: 25, out: new Map(), pinned: new Map(), cwlOut: new Map(), cwlPinned: new Map(), canEdit: false, myTag: '', busy: false, error: '', offline: false, inactive: new Set(), activity: null };
+const lineupView = { rotate: ROTATION_ON && localStorage.getItem('wt-rotate') !== 'off', wars: [], members: [], roster: null, teamSize: 25, out: new Map(), pinned: new Map(), added: new Map(), dropped: new Map(), cwlOut: new Map(), cwlPinned: new Map(), canEdit: false, myTag: '', busy: false, error: '', offline: false, inactive: new Set(), activity: null };
 
 async function availabilityApi(path, body, retried = false) {
   const session = localStorage.getItem(SESSION_KEY);
@@ -594,6 +594,8 @@ function applyMarks(data, scope = 'war') {
   }
   lineupView.out = out;
   lineupView.pinned = new Map(livePins(data?.in, lineupView.wars).map((o) => [o.tag, o])); // marks from before the last war ended are old
+  lineupView.added = new Map(livePins(data?.add, lineupView.wars).map((o) => [o.tag, o])); // same rule for the leaders' lineup checkbox
+  lineupView.dropped = new Map(livePins(data?.drop, lineupView.wars).map((o) => [o.tag, o]));
 }
 
 // A failed fetch (no connection) is a TypeError; anything else is the server answering with a problem
@@ -656,6 +658,8 @@ async function changeOut(path, body, scope = 'war') {
 
 const setOut = (tag, isOut, scope = 'war') => changeOut(marksPath(scope), { target: tag, out: isOut }, scope);
 const setIn = (tag, isIn, scope = 'war') => changeOut(marksPath(scope), { target: tag, in: isIn }, scope);
+// The lineup checkbox: tick puts a player in by hand, untick takes them out of the lineup (to Next in line, not the Out list)
+const setPicked = (tag, inLineup) => changeOut(marksPath('war'), { target: tag, [inLineup ? 'add' : 'drop']: true });
 
 // One control per player: 👍 gets a spot (a survey yes, or a leader's call), 👎 no spot. Tap the lit one again to clear it;
 // with neither lit the rules decide. The Worker keeps In and Out exclusive: setting one replaces the other.
@@ -715,6 +719,16 @@ function fromIcon(kind) {
   return box;
 }
 
+// The In checkbox: ticked = in this lineup. A leader unticks to take a player out (to Next in line, not the Out list) and
+// ticks a Next in line player to add them. Everyone else sees it, greyed.
+function lineupBox(p, inLineup) {
+  return h('input', {
+    type: 'checkbox', checked: inLineup, title: p.pinned ? 'Set in: use the thumbs to change' : inLineup ? 'In the lineup' : 'Not in the lineup',
+    'aria-label': `${p.name} in the lineup`, disabled: !lineupView.canEdit || lineupView.busy || p.pinned, // set in is the thumbs' call
+    on: { change: () => setPicked(p.tag, !inLineup) },
+  });
+}
+
 function lineupTable(rows, { withPosition = false, withActive = false } = {}) {
   const head = h('tr', {},
     withPosition ? h('th', { class: 'num' }, '#') : null,
@@ -722,7 +736,8 @@ function lineupTable(rows, { withPosition = false, withActive = false } = {}) {
     h('th', { class: 'num', title: 'Attacks used in the last wars' }, 'Attacks'),
     h('th', { class: 'num hide-sm', title: 'Average stars per attack in the last wars' }, 'Avg ★'),
     h('th', { class: 'hide-sm' }, `Last ${FORM_WARS}`),
-    h('th', { class: 'num spot', title: 'Gets a spot or no spot. Blank: as suggested.' }, 'Spot'),
+    h('th', { class: 'num spot', title: 'Survey: gets a spot or no spot. Blank: as suggested.' }, 'Spot'),
+    h('th', { class: 'num spot', title: 'In this lineup. Leaders tick to add, untick to remove.' }, 'In'),
     h('th', { class: 'why-col' }, 'Why'),
     withActive ? h('th', { class: 'active-col', title: 'When we last saw them active in the game' }, 'Active') : null,
     lineupView.canEdit ? h('th', { class: 'hide-sm marked-by' }, 'Marked by') : null); // who marked is for leaders only
@@ -733,9 +748,10 @@ function lineupTable(rows, { withPosition = false, withActive = false } = {}) {
     h('td', { class: 'num hide-sm' }, p.stat?.used ? p.stat.avgStars.toFixed(1) : '—'),
     h('td', { class: 'hide-sm' }, formDots(p.tag)),
     h('td', { class: 'num spot' }, surveyButtons(p)),
+    h('td', { class: 'num spot' }, lineupBox(p, !withActive)),
     h('td', { class: 'why' }, p.reason),
     withActive ? activeCell(p.tag) : null,
-    lineupView.canEdit ? markedByCell(lineupView.pinned.get(p.tag) ?? lineupView.out.get(p.tag)) : null));
+    lineupView.canEdit ? markedByCell(lineupView.pinned.get(p.tag) ?? lineupView.added.get(p.tag) ?? lineupView.dropped.get(p.tag) ?? lineupView.out.get(p.tag)) : null));
   return [h('thead', {}, head), h('tbody', {}, body)];
 }
 
@@ -748,8 +764,8 @@ function renderLineup() {
     .sort((a, b) => (b.townHallLevel ?? 0) - (a.townHallLevel ?? 0) || a.name.localeCompare(b.name));
 
   const build = () => buildLineup({
-    inactive: lineupView.inactive, pinned: new Set(lineupView.pinned.keys()), members: available, wars: lineupView.wars, teamSize: lineupView.teamSize, roster: lineupView.roster,
-    rotateAfter: lineupView.rotate ? ROTATE_AFTER : 0,
+    inactive: lineupView.inactive, pinned: new Set(lineupView.pinned.keys()), added: new Set(lineupView.added.keys()), dropped: new Set(lineupView.dropped.keys()), members: available, wars: lineupView.wars, teamSize: lineupView.teamSize, roster: lineupView.roster,
+    rotateAfter: lineupView.rotate ? ROTATE_AFTER : 0, uncapped: !lineupView.sizeManual,
   });
   let result = build();
   // Follow the suggested war size until someone picks a size by hand
@@ -759,7 +775,7 @@ function renderLineup() {
     result = build();
   }
   const { lineup, bench, windowWars, rotated, ready, suggestedSize } = result;
-  renderSizeHint(ready, suggestedSize);
+  renderSizeHint(ready, suggestedSize, lineup.length);
   const notes = [
     !lineupView.members.length ? 'No members yet' : windowWars ? `Based on the last ${windowWars} war${windowWars === 1 ? '' : 's'}` : 'Ranked by town hall and heroes until wars finish',
     lineup.length < lineupView.teamSize ? `only ${available.length} available` : '',
@@ -830,7 +846,7 @@ function renderMatchup(box, ours, theirs) {
     h('div', { class: 'matchup-ends' }, h('span', {}, `Them ${m.them.toFixed(1)}`), h('span', {}, `Us ${m.us.toFixed(1)}`)));
 }
 
-function renderSizeHint(ready, suggested) {
+function renderSizeHint(ready, suggested, inLineup) {
   const box = $('size-hint-main');
   if (!lineupView.members.length) { box.replaceChildren(); return; }
   // "20 vs 20 · 20 ready"; "Suggested" only when the size picked is not the suggested one
@@ -838,12 +854,18 @@ function renderSizeHint(ready, suggested) {
   // The same card as the CWL lock notice: a gold edge only when something needs a look (another size is suggested, or nearly everyone is set in)
   $('size-hint').classList.toggle('attn', differs || lineupView.pinned.size >= 0.8 * lineupView.teamSize);
   const parts = [h('span', {}, h('b', {}, differs ? `Suggested: ${suggested} vs ${suggested}` : `${suggested} vs ${suggested}`), ` · ${ready} ready`)];
-  if (differs) {
+  // Ready players beyond the size are benched without being marked out: warn, the planner decides
+  const left = Math.min(ready, lineupView.members.length) - inLineup;
+  // Back to the automatic size (every ready player in). Also offered when a hand-picked size equals the suggested one
+  // but still leaves ready players out, or there would be no way back short of reloading the page.
+  if (differs || (lineupView.sizeManual && left > 0)) {
     parts.push(h('button', { class: 'btn small', type: 'button', on: { click: () => {
       lineupView.sizeManual = false;
       renderLineup();
-    } } }, `Use ${suggested}`));
+    } } }, differs ? `Use ${suggested}` : `Put all ${inLineup + left} in`));
   }
+  if (left > 0) parts.push(h('span', { class: 'warn-text' }, `${left} ready player${left === 1 ? '' : 's'} left out of the ${inLineup}`));
+  else if (inLineup % 5) parts.push(h('span', { class: 'warn-text' }, `${inLineup} in the lineup: remove ${inLineup % 5} or add ${5 - inLineup % 5} for a valid war size`));
   box.replaceChildren(...parts);
 }
 

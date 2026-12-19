@@ -289,3 +289,40 @@ test('thMatchup compares the strongest of each side', async () => {
   assert.ok(slight.diff < 0);
   assert.equal(thMatchup([17, 17], [15, 15]).band, 'clear');
 });
+
+test('uncapped: every ready player is in the lineup, even off a multiple of 5', () => {
+  const members = Array.from({ length: 7 }, (_, i) => member(`#N${i}`, `N${i}`, 15)); // all new = ready
+  const capped = buildLineup({ members, wars: [], teamSize: 5 });
+  assert.equal(capped.lineup.length, 5);
+  const open = buildLineup({ members, wars: [], teamSize: 5, uncapped: true });
+  assert.equal(open.lineup.length, 7);
+  assert.equal(open.bench.length, 0);
+});
+
+test('added by hand: a shaky player counts as ready, is picked, and is not rested', () => {
+  const wars = [
+    war('2', [['#A', 'A', 2], ['#S', 'S', 0]]),
+    war('1', [['#A', 'A', 2], ['#S', 'S', 0]]),
+  ];
+  const members = [member('#A', 'A', 15), member('#S', 'S', 15)];
+  const plain = buildLineup({ members, wars, teamSize: 5, uncapped: true });
+  assert.deepEqual(plain.lineup.map((p) => p.tag), ['#A', '#S']); // minimum size 5 fills with the shaky anyway
+  const r = buildLineup({ members: [...members, member('#X', 'X', 14)], wars, teamSize: 1, added: new Set(['#S']) });
+  assert.equal(r.lineup[0].tag, '#S');
+  assert.match(r.lineup[0].reason, /^Added/);
+  assert.equal(r.lineup[0].pinned, false);
+  assert.equal(r.ready, 3); // A, X new, S added
+});
+
+test('dropped by a leader: a ready player leaves the lineup, waits in next in line, and is not counted ready', () => {
+  const members = Array.from({ length: 6 }, (_, i) => member(`#N${i}`, `N${i}`, 15));
+  const r = buildLineup({ members, wars: [], teamSize: 5, uncapped: true, dropped: new Set(['#N0']) });
+  assert.equal(r.lineup.length, 5);
+  assert.ok(!r.lineup.some((p) => p.tag === '#N0'));
+  assert.match(r.bench.find((p) => p.tag === '#N0').reason, /^Removed/);
+  assert.equal(r.ready, 5);
+  const capped = buildLineup({ members, wars: [], teamSize: 10, dropped: new Set(['#N0']) });
+  assert.equal(capped.lineup.length, 5); // never used to fill a bigger size
+  const pinned = buildLineup({ members, wars: [], teamSize: 5, dropped: new Set(['#N0']), pinned: new Set(['#N0']) });
+  assert.ok(pinned.lineup.some((p) => p.tag === '#N0')); // set in wins
+});

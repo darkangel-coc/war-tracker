@@ -92,6 +92,7 @@ label.check:has(#lineup-rotate) { font-size: .85rem; }
 #size-hint-main { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .6rem; margin-bottom: .3rem; } /* room for the Use button, which is taller than a text line */
 .size-hint .hint-sub { color: var(--muted); font-size: .85rem; }
 .size-hint .nudge-text { color: var(--gold); }
+.size-hint .warn-text { color: var(--bad); font-weight: 600; }
 .notice { margin: 0 0 1rem; padding: .6rem .8rem; border-radius: 10px; background: var(--table-head-bg); border-left: 4px solid var(--gold); font-size: .9rem; line-height: 1.5; }
 .size-hint { border-left: 4px solid transparent; } /* same card as .notice: the gold edge shows only with .attn */
 .size-hint.attn { border-left-color: var(--gold); }

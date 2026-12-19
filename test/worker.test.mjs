@@ -73,7 +73,7 @@ test('anyone can read; the list starts empty', async () => {
   const { call } = setup();
   const r = await call('GET', '/availability');
   assert.equal(r.status, 200);
-  assert.deepEqual(r.body, { out: [], in: [] });
+  assert.deepEqual(r.body, { out: [], in: [], add: [], drop: [] });
   assert.equal(r.headers.get('Access-Control-Allow-Origin'), 'https://darkangel-coc.github.io');
 });
 
@@ -108,6 +108,51 @@ test('in marks pin a player, replace an out mark, and clear separately', async (
   assert.equal((await call('POST', '/availability', { actor: '#LEAD', target: '#MEM', in: 'yes' })).status, 400);
 });
 
+test('add marks sit beside in, swap with out, and clear separately', async () => {
+  const { call } = setup();
+  let r = await call('POST', '/availability', { actor: '#LEAD', target: '#MEM', in: true });
+  r = await call('POST', '/availability', { actor: '#LEAD', target: '#MEM', add: true });
+  assert.deepEqual(r.body.in.map((m) => m.tag), ['#MEM']); // add does not replace the survey answer
+  assert.deepEqual(r.body.add.map((m) => [m.tag, m.byName]), [['#MEM', 'Leader']]);
+  r = await call('POST', '/availability', { actor: '#LEAD', target: '#MEM', out: true });
+  assert.deepEqual(r.body.add, []); // out clears add (and replaces in)
+  assert.deepEqual(r.body.out.map((m) => m.tag), ['#MEM']);
+  r = await call('POST', '/availability', { actor: '#LEAD', target: '#MEM', add: true });
+  assert.deepEqual(r.body.out, []); // add clears out
+  assert.equal(r.body.add.length, 1);
+  r = await call('POST', '/availability', { actor: '#LEAD', target: '#MEM', add: false });
+  assert.deepEqual(r.body.add, []);
+  await call('POST', '/availability', { actor: '#LEAD', target: '#MEM', add: true });
+  r = await call('POST', '/availability/clear', { actor: '#LEAD', kind: 'add' });
+  assert.deepEqual(r.body.add, []);
+  assert.equal((await call('POST', '/availability', { actor: '#MEM', target: '#MEM', add: true })).status, 403);
+  assert.equal((await call('POST', '/availability', { actor: '#LEAD', target: '#MEM', add: 'yes' })).status, 400);
+});
+
+test('drop marks swap with add, are cleared by in and out', async () => {
+  const { call } = setup();
+  let r = await call('POST', '/availability', { actor: '#LEAD', target: '#MEM', add: true });
+  r = await call('POST', '/availability', { actor: '#LEAD', target: '#MEM', drop: true });
+  assert.deepEqual(r.body.add, []);
+  assert.deepEqual(r.body.drop.map((m) => m.tag), ['#MEM']);
+  assert.deepEqual(r.body.out, []); // dropped from the lineup is not marked out
+  r = await call('POST', '/availability', { actor: '#LEAD', target: '#MEM', in: true });
+  assert.deepEqual(r.body.drop, []); // a yes in the survey clears the drop
+  await call('POST', '/availability', { actor: '#LEAD', target: '#MEM', drop: true });
+  r = await call('POST', '/availability', { actor: '#LEAD', target: '#MEM', out: true });
+  assert.deepEqual(r.body.drop, []);
+  assert.equal((await call('POST', '/availability', { actor: '#LEAD', target: '#MEM', drop: 1 })).status, 400);
+});
+
+test('add marks expire after a few days', async () => {
+  const { call, store } = setup();
+  store.set('out', JSON.stringify({ marks: {
+    'pick:#MEM': { name: 'Member', by: '#LEAD', byName: 'Leader', at: '2026-12-10T00:00:00.000Z', kind: 'add' }, // 6 days before "now"
+    'pick:#ELD': { name: 'Elder', by: '#LEAD', byName: 'Leader', at: '2026-12-15T00:00:00.000Z', kind: 'add' },
+  } }));
+  assert.deepEqual((await call('GET', '/availability')).body.add.map((m) => m.tag), ['#ELD']);
+});
+
 test('in marks expire after a few days', async () => {
   const { call, store } = setup();
   store.set('out', JSON.stringify({ marks: {
@@ -119,7 +164,7 @@ test('in marks expire after a few days', async () => {
 
 test('CWL picks: own list apart from the war marks, same rules, last all season', async () => {
   const { call, store } = setup();
-  assert.deepEqual((await call('GET', '/cwl/picks')).body, { out: [], in: [] });
+  assert.deepEqual((await call('GET', '/cwl/picks')).body, { out: [], in: [], add: [], drop: [] });
   // the same player can be out of a war and in for the league
   await call('POST', '/availability', { actor: '#LEAD', target: '#MEM', out: true });
   let r = await call('POST', '/cwl/picks', { actor: '#CL1', target: '#MEM', in: true });
@@ -152,7 +197,7 @@ test('CWL sign-ups: anyone reads, leaders change, own list, expire, clear', asyn
   assert.deepEqual((await call('GET', '/cwl')).body, { cwl: [] });
   let r = await call('POST', '/cwl', { actor: '#LEAD', target: '#MEM', in: true });
   assert.deepEqual(r.body.cwl.map((m) => [m.tag, m.byName]), [['#MEM', 'Leader']]);
-  assert.deepEqual((await call('GET', '/availability')).body, { out: [], in: [] }); // separate from the war marks
+  assert.deepEqual((await call('GET', '/availability')).body, { out: [], in: [], add: [], drop: [] }); // separate from the war marks
   assert.equal((await call('POST', '/cwl', { actor: '#ELD', target: '#MEM', in: true })).status, 403);
   assert.equal((await call('POST', '/cwl', { actor: '#LEAD', target: '#GONE', in: true })).status, 400);
   assert.equal((await call('POST', '/cwl', { actor: '#LEAD', target: '#MEM', in: 'yes' })).status, 400);

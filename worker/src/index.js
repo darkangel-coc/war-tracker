@@ -3,11 +3,14 @@
 //  2. Shared "out" list for the Lineup tab, stored in Workers KV (fetch handler):
 //       GET  /availability          -> { out: [{ tag, name, by, byName, at }], in: [...] }   (anyone)
 //       POST /availability          { actor, target, out: true|false }  or  { actor, target, in: true|false }
+//                                   or  { actor, target, add|drop: true|false }
 //                                                                                      (leaders, co-leaders)
 //       POST /availability/clear    { actor, kind?: 'out' | 'in' }  clears the out list (default) or the in list
 //                                                                                      (leaders, co-leaders)
 //     "In" marks pin a player into the lineup. A player is either out or in, never both. In marks expire after
 //     IN_TTL_DAYS days, so last war's picks do not carry into the next war.
+//     "Add" / "drop" marks are a leader's lineup checkbox: ticked in or unticked out by hand (the survey answer stays in /
+//     out). They expire after IN_TTL_DAYS and are listed as { add: [...], drop: [...] }. See PICK_PREFIX for how they mix.
 //  1b. Sign-in proof for leaders (optional, per leader):
 //       POST /auth/verify           { tag, token }   checks the in-game API token with the Clash of Clans verifytoken call, marks
 //                                                    the tag as verified and returns { ok, tag, name, session }
@@ -177,20 +180,28 @@ async function handleVerify(request, env, headers, fetchImpl, now) {
 }
 
 /** The two lists of marks. `ttl` is how many days a mark of each kind lasts (null = until cleared). */
-const WAR_MARKS = { key: KEY, ttl: { in: IN_TTL_DAYS, out: null } };
-const CWL_MARKS = { key: CWL_PICKS_KEY, ttl: { in: CWL_TTL_DAYS, out: CWL_TTL_DAYS } };
+const WAR_MARKS = { key: KEY, ttl: { in: IN_TTL_DAYS, add: IN_TTL_DAYS, drop: IN_TTL_DAYS, out: null } };
+const CWL_MARKS = { key: CWL_PICKS_KEY, ttl: { in: CWL_TTL_DAYS, add: CWL_TTL_DAYS, drop: CWL_TTL_DAYS, out: CWL_TTL_DAYS } };
 
-/** Marks of one kind ('out' or 'in'). Old saved marks have no kind and are out marks. */
+// A leader's lineup checkbox: "add" (ticked in by hand) or "drop" (unticked out of the lineup, but not marked out). One of
+// the two per player, saved under PICK_PREFIX + tag, so it sits beside the player's in/out mark (the survey answer).
+// Setting out clears it; setting add clears an out mark; setting in clears a drop.
+const PICK_PREFIX = 'pick:';
+const PICK_KINDS = new Set(['add', 'drop']);
+const markKeyOf = (kind, tag) => (PICK_KINDS.has(kind) ? PICK_PREFIX + tag : tag);
+const tagOf = (key) => (key.startsWith(PICK_PREFIX) ? key.slice(PICK_PREFIX.length) : key);
+
+/** Marks of one kind ('out', 'in', 'add' or 'drop'). Old saved marks have no kind and are out marks. */
 function listMarks(marks, kind, now, ttl) {
   const days = ttl[kind];
   return Object.entries(marks)
     .filter(([, v]) => (v.kind ?? 'out') === kind)
     .filter(([, v]) => days == null || !v.at || Date.parse(now) - Date.parse(v.at) < days * 86400000)
-    .map(([tag, v]) => ({ tag, name: v.name, by: v.by, byName: v.byName, at: v.at }))
+    .map(([key, v]) => ({ tag: tagOf(key), name: v.name, by: v.by, byName: v.byName, at: v.at }))
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 
-const lists = (marks, now, ttl) => ({ out: listMarks(marks, 'out', now, ttl), in: listMarks(marks, 'in', now, ttl) });
+const lists = (marks, now, ttl) => ({ out: listMarks(marks, 'out', now, ttl), in: listMarks(marks, 'in', now, ttl), add: listMarks(marks, 'add', now, ttl), drop: listMarks(marks, 'drop', now, ttl) });
 
 function cors(env, request) {
   const origin = request.headers.get('Origin') ?? '';
@@ -255,24 +266,30 @@ export async function handleRequest(request, env, fetchImpl = fetch, now = () =>
     if (denied) return denied;
 
     if (isClear) {
-      const kind = body.kind === 'in' ? 'in' : 'out';
+      const kind = ['in', 'add', 'drop'].includes(body.kind) ? body.kind : 'out';
       for (const [tag, v] of Object.entries(marks)) if ((v.kind ?? 'out') === kind) delete marks[tag];
       await env.AVAIL.put(markKey, JSON.stringify({ marks }));
       return json(lists(marks, now(), ttl), 200, headers);
     }
 
     const target = members.find((x) => x.tag === normalizeTag(body.target));
-    const kind = typeof body.in === 'boolean' ? 'in' : 'out';
+    const kind = ['in', 'add', 'drop'].find((k) => typeof body[k] === 'boolean') ?? 'out';
     if (!target || typeof body[kind] !== 'boolean') return json({ error: 'bad_request' }, 400, headers);
+    const slot = markKeyOf(kind, target.tag);
     if (body[kind]) {
-      // Marking replaces any mark of the other kind: a player is either out or in
-      marks[target.tag] = { name: target.name, by: actor.tag, byName: actor.name, at: now(), kind };
-    } else if ((marks[target.tag]?.kind ?? 'out') === kind) {
-      delete marks[target.tag]; // only clears a mark of the same kind
+      const mark = { name: target.name, by: actor.tag, byName: actor.name, at: now(), kind };
+      // Out and in replace each other (a player is either out or in). Add and drop replace each other (one slot) and sit
+      // beside in; out clears both, add clears out, in clears drop.
+      if (kind === 'out') delete marks[PICK_PREFIX + target.tag];
+      if (kind === 'in' && marks[PICK_PREFIX + target.tag]?.kind === 'drop') delete marks[PICK_PREFIX + target.tag];
+      if (kind === 'add' && (marks[target.tag]?.kind ?? 'out') === 'out') delete marks[target.tag];
+      marks[slot] = mark;
+    } else if ((marks[slot]?.kind ?? 'out') === kind) {
+      delete marks[slot]; // only clears a mark of the same kind
     }
     // Players who left the clan are dropped from the list on every change.
     const current = new Set(members.map((m) => m.tag));
-    for (const tag of Object.keys(marks)) if (!current.has(tag)) delete marks[tag];
+    for (const key of Object.keys(marks)) if (!current.has(tagOf(key))) delete marks[key];
     await env.AVAIL.put(markKey, JSON.stringify({ marks }));
     return json(lists(marks, now(), ttl), 200, headers);
   } catch (e) {
