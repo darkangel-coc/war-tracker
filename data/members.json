@@ -8,7 +8,7 @@
       "warStars": 2529,
       "warPreference": "in",
       "attackWins": 30,
-      "donations": 3927,
+      "donations": 3934,
       "donationsReceived": 1727,
       "heroes": [
         {
@@ -137,8 +137,8 @@
       "warStars": 2452,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 7243,
-      "donationsReceived": 4742,
+      "donations": 7560,
+      "donationsReceived": 4797,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -177,11 +177,11 @@
       "name": "kidflash⚡️",
       "role": "admin",
       "townHallLevel": 17,
-      "warStars": 1709,
+      "warStars": 1712,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 5099,
-      "donationsReceived": 5465,
+      "donations": 5154,
+      "donationsReceived": 5782,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -205,7 +205,7 @@
         },
         {
           "name": "Minion Prince",
-          "level": 74,
+          "level": 75,
           "maxLevel": 100
         },
         {
@@ -697,7 +697,7 @@
       "warPreference": "in",
       "attackWins": 0,
       "donations": 672,
-      "donationsReceived": 618,
+      "donationsReceived": 625,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -1035,7 +1035,7 @@
       "heroes": [
         {
           "name": "Barbarian King",
-          "level": 71,
+          "level": 72,
           "maxLevel": 115
         },
         {
