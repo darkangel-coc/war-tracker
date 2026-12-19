@@ -2,18 +2,18 @@
   "wars": [
     {
       "id": "20261218T150604",
-      "state": "inWar",
+      "state": "warEnded",
       "startTime": "2026-12-18T15:06:04Z",
       "endTime": "2026-12-19T15:06:04Z",
       "teamSize": 20,
       "attacksPerMember": 2,
       "opponentName": "Oms Avengers",
       "clanStars": 60,
-      "opponentStars": 40,
+      "opponentStars": 46,
       "clanDestruction": 100,
-      "opponentDestruction": 75.25,
+      "opponentDestruction": 85.25,
       "opponentBadge": "https://api-assets.clashofclans.com/badges/200/Z8NigXzoxdvA8ppFLa0Mu5kvYEdU46AcEkrgbq4CBNQ.png",
-      "attacksUsed": 37,
+      "attacksUsed": 38,
       "attacksAvailable": 40
     },
     {
