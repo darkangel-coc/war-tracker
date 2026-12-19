@@ -11,9 +11,9 @@
     "name": "*Dark Angel 2™",
     "clanLevel": 22,
     "badge": "https://api-assets.clashofclans.com/badges/200/9gu7ZfUljm0fX4EftXljEz2w3cvSqH68XTvkKSjjtqk.png",
-    "stars": 58,
-    "destructionPercentage": 99.3,
-    "attacks": 26,
+    "stars": 60,
+    "destructionPercentage": 100,
+    "attacks": 28,
     "members": [
       {
         "tag": "#2UYY8JYPP",
@@ -136,7 +136,7 @@
         "townhallLevel": 15,
         "mapPosition": 13,
         "attacks": [],
-        "opponentAttacks": 0
+        "opponentAttacks": 1
       },
       {
         "tag": "#Y9LRU2C9",
@@ -236,7 +236,22 @@
         "name": "hasby cland",
         "townhallLevel": 19,
         "mapPosition": 3,
-        "attacks": [],
+        "attacks": [
+          {
+            "defenderTag": "#9QY82GQRP",
+            "stars": 3,
+            "destructionPercentage": 100,
+            "order": 46,
+            "duration": 78
+          },
+          {
+            "defenderTag": "#Y9QQUP2J8",
+            "stars": 3,
+            "destructionPercentage": 100,
+            "order": 47,
+            "duration": 73
+          }
+        ],
         "opponentAttacks": 1
       },
       {
@@ -379,9 +394,9 @@
     "name": "Oms Avengers",
     "clanLevel": 25,
     "badge": "https://api-assets.clashofclans.com/badges/200/Z8NigXzoxdvA8ppFLa0Mu5kvYEdU46AcEkrgbq4CBNQ.png",
-    "stars": 36,
-    "destructionPercentage": 66.35,
-    "attacks": 18,
+    "stars": 38,
+    "destructionPercentage": 71.1,
+    "attacks": 19,
     "members": [
       {
         "tag": "#2UQJJYG9R",
