@@ -1,11 +1,11 @@
-import { CONFIG } from './config.js?v=278b8dff';
-import { hashPassphrase } from './hash.js?v=278b8dff';
-import { isClanMember, normalizeTag } from './gate.js?v=278b8dff';
-import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=278b8dff';
-import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=278b8dff';
-import { buildLineup, livePins, activityUsable, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=278b8dff';
-import { checkInList, lastActive, lastActiveText } from './checkin.js?v=278b8dff';
-import { joinInfo, membershipText, playerWars } from './players.js?v=278b8dff';
+import { CONFIG } from './config.js?v=ef2841b6';
+import { hashPassphrase } from './hash.js?v=ef2841b6';
+import { isClanMember, normalizeTag } from './gate.js?v=ef2841b6';
+import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=ef2841b6';
+import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=ef2841b6';
+import { buildLineup, livePins, activityUsable, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=ef2841b6';
+import { checkInList, lastActive, lastActiveText } from './checkin.js?v=ef2841b6';
+import { joinInfo, membershipText, playerWars } from './players.js?v=ef2841b6';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -802,7 +802,7 @@ function lineupTable(rows, { withPosition = false, inLineup = false } = {}) {
     h('th', { class: 'num spot', title: 'Survey: gets a spot or no spot. Blank: as suggested.' }, 'Spot'),
     h('th', { class: 'in-col', title: 'In this lineup. Leaders tick to add, untick to remove.' }, 'In'),
     h('th', { class: 'why-col' }, 'Why'),
-    h('th', { class: 'active-col', title: ACTIVE_TIP }, 'Last played'),
+    h('th', { class: 'active-col', title: ACTIVE_TIP }, 'Last activity'),
     lineupView.canEdit ? h('th', { class: 'hide-sm marked-by' }, 'Marked by') : null); // who marked is for leaders only
   const body = rows.map((p) => h('tr', { class: p.out ? 'marked-out' : '' },
     withPosition ? h('td', { class: 'num dim' }, p.position) : null,
@@ -914,7 +914,7 @@ function setupLineup(wars, members, roster, activity) {
   lineupView.wars = wars;
   lineupView.members = members;
   lineupView.roster = roster;
-  lineupView.activity = activity; // last active, for the Last played column of both lineup tables
+  lineupView.activity = activity; // last active, for the Last activity column of both lineup tables
   lineupView.inactive = new Set(checkInList({ members, wars, roster, activity }).list.map((p) => p.tag));
   lineupView.myTag = CONFIG.gate === 'tag' ? (localStorage.getItem(STORE_KEY) ?? '') : '';
   const me = members.find((m) => m.tag === lineupView.myTag);
@@ -1423,7 +1423,7 @@ function setupCheckIn(wars, members, roster, activity) {
 
   $('checkin-wrap').hidden = !list.length;
   $('checkin-table').replaceChildren(
-    h('thead', {}, h('tr', {}, h('th', { class: 'sticky-col' }, 'Player'), h('th', {}, 'Why'), h('th', { title: ACTIVE_TIP }, 'Last played'))),
+    h('thead', {}, h('tr', {}, h('th', { class: 'sticky-col' }, 'Player'), h('th', {}, 'Why'), h('th', { title: ACTIVE_TIP }, 'Last activity'))),
     h('tbody', {}, list.map((p) => h('tr', {},
       nameCell(p.name, p.townHallLevel, p.tag),
       h('td', { class: 'why' }, p.reasons.join(', ')),
