@@ -9,10 +9,9 @@
 import { readFile, writeFile, readdir, mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { buildRollup, statsFromWars } from '../js/stats.js';
+import { buildRollup } from '../js/stats.js';
 import { buildLineup, livePins } from '../js/lineup.js';
 import { checkInList } from '../js/checkin.js';
-import { planRound } from '../js/cwl.js';
 import { CONFIG } from '../js/config.js';
 import { normalizeWar, normalizeCwlWar, normalizePlayer, summarizeWar, toJson } from './lib.mjs';
 
@@ -82,23 +81,18 @@ async function saveWar({ fetchJson, clanTag, dataDir, log }) {
 // The page works out the suggested lineup every time it loads, so afterwards there is nothing to compare the war
 // against. While a war is in preparation we save the suggestion (just the player tags) next to it, using the same rules and
 // the leaders' In / Out marks (`pinned` = the ones a leader set in, `out` = the clan members they set out), so the page can show whether it was followed. A war's
-// roster is locked once the war is found, so the plan is saved once. A league round's lineup can still change until the round starts, so its plan is refreshed each run during preparation.
+// roster is locked once the war is found, so the plan is saved once. League rounds get no saved plan: their In ticks last one round.
 
 /**
- * The leaders' In / Out marks from the Worker: `out` and `in` for wars, `cwlOut` and `cwlIn` for the league plan (its
- * own list). Best effort: without them the plan is just the rules. An older Worker has no league list: that stays empty.
+ * The leaders' war marks from the Worker: `out` and `in` (the thumbs), `add` and `drop` (the lineup checkbox).
+ * Best effort: without them the plan is just the rules.
  */
 export function makeFetchMarks(url, fetchImpl = fetch) {
   return async function fetchMarks() {
     const res = await fetchImpl(`${url}/availability`);
     if (!res.ok) throw new Error(`marks: ${res.status}`);
     const { out = [], in: pinned = [], add = [], drop = [] } = await res.json(); // add / drop: the leaders' lineup checkbox
-    let cwlOut = [], cwlIn = [];
-    try {
-      const league = await fetchImpl(`${url}/cwl/picks`);
-      if (league.ok) ({ out: cwlOut = [], in: cwlIn = [] } = await league.json());
-    } catch {}
-    return { out, in: pinned, add, drop, cwlOut, cwlIn };
+    return { out, in: pinned, add, drop };
   };
 }
 
@@ -187,7 +181,7 @@ export async function rebuildIndex({ dataDir, log }) {
 // at /currentwar/leaguegroup; it is a 404 when the clan is not in a league. Each round has 4 wars, one of them ours:
 // find it once, then keep refreshing just that war until it ends. Saved to data/cwl/<season>.json; the page reads
 // the newest season listed in data/cwl/index.json.
-export async function saveCwl({ fetchJson, clanTag, dataDir, log, marks = { out: [], in: [] } }) {
+export async function saveCwl({ fetchJson, clanTag, dataDir, log }) {
   let group;
   try {
     group = await fetchJson(`/clans/${encodeURIComponent(clanTag)}/currentwar/leaguegroup`);
@@ -214,24 +208,6 @@ export async function saveCwl({ fetchJson, clanTag, dataDir, log, marks = { out:
     if (found || known) rounds.push(found ?? known);
   }
   const roster = (ours?.members ?? []).map((m) => ({ tag: m.tag, name: m.name, townHallLevel: m.townHallLevel }));
-  // A league round's lineup can change until the round starts, so a round in preparation gets the plan the page would show
-  // for it, refreshed each run; once the round starts the plan stays as it was
-  const wars = await readAllWars(dataDir);
-  const performance = new Map(statsFromWars(wars).filter((r) => r.used).map((r) => [r.tag, 0.5 * (r.avgStars / 3) + 0.5 * (r.avgDestruction / 100)]));
-  const pinned = new Set((marks.cwlIn ?? []).map((m) => m.tag)); // the league plan has its own marks (they last the season)
-  const away = new Set((marks.cwlOut ?? []).map((o) => o.tag));
-  for (const r of rounds) {
-    const saved = before?.rounds?.find((x) => x.round === r.round)?.plan;
-    if (r.state === 'preparation') {
-      const plan = planRound({ roster, rounds: rounds.filter((x) => x.round < r.round) }, [], {
-        fullStars: CONFIG.cwlFullStars, performance, pinned, away,
-      });
-      if (plan?.round === r.round) {
-        r.plan = { tags: plan.lineup.map((p) => p.tag), pinned: plan.lineup.filter((p) => pinned.has(p.tag)).map((p) => p.tag), out: roster.filter((m) => away.has(m.tag)).map((m) => m.tag) };
-      }
-      else if (saved) r.plan = saved;
-    } else if (saved) r.plan = saved;
-  }
   const data = {
     season: group.season,
     state: group.state,
@@ -378,7 +354,7 @@ export async function run({
   await saveMembers({ fetchJson, clanTag, dataDir, log, refreshProfiles, now });
   // The league must never break the regular war fetch
   try {
-    await saveCwl({ fetchJson, clanTag, dataDir, log, marks });
+    await saveCwl({ fetchJson, clanTag, dataDir, log });
   } catch (e) {
     log(`CWL skipped: ${e.message}`);
   }

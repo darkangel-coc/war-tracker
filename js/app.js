@@ -1,11 +1,11 @@
-import { CONFIG } from './config.js?v=12323db2';
-import { hashPassphrase } from './hash.js?v=12323db2';
-import { isClanMember, normalizeTag } from './gate.js?v=12323db2';
-import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=12323db2';
-import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=12323db2';
-import { buildLineup, livePins, activityUsable, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=12323db2';
-import { checkInList, lastActive, lastActiveText } from './checkin.js?v=12323db2';
-import { joinInfo, membershipText, playerWars } from './players.js?v=12323db2';
+import { CONFIG } from './config.js?v=1968487a';
+import { hashPassphrase } from './hash.js?v=1968487a';
+import { isClanMember, normalizeTag } from './gate.js?v=1968487a';
+import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=1968487a';
+import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=1968487a';
+import { buildLineup, livePins, activityUsable, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=1968487a';
+import { checkInList, lastActive, lastActiveText } from './checkin.js?v=1968487a';
+import { joinInfo, membershipText, playerWars } from './players.js?v=1968487a';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -568,7 +568,7 @@ const EDIT_ROLES = new Set(['leader', 'coLeader']);
 // Rotation (rest players who played the last 3 wars) is switched off and its checkbox hidden for now.
 // Set ROTATION_ON to true and remove `hidden` from the checkbox in index.html to bring it back.
 const ROTATION_ON = false;
-const lineupView = { rotate: ROTATION_ON && localStorage.getItem('wt-rotate') !== 'off', wars: [], members: [], roster: null, teamSize: 25, out: new Map(), pinned: new Map(), added: new Map(), dropped: new Map(), cwlOut: new Map(), cwlPinned: new Map(), canEdit: false, myTag: '', busy: false, error: '', offline: false, inactive: new Set(), activity: null };
+const lineupView = { rotate: ROTATION_ON && localStorage.getItem('wt-rotate') !== 'off', wars: [], members: [], roster: null, teamSize: 25, out: new Map(), pinned: new Map(), added: new Map(), dropped: new Map(), cwlAdded: new Map(), cwlDropped: new Map(), canEdit: false, myTag: '', busy: false, error: '', offline: false, inactive: new Set(), activity: null };
 
 async function availabilityApi(path, body, retried = false) {
   const session = localStorage.getItem(SESSION_KEY);
@@ -583,13 +583,14 @@ async function availabilityApi(path, body, retried = false) {
 }
 
 // The Worker answers { out: [...], in: [...] } (an older Worker has no `in`). The war and the league plan keep their own
-// marks (scope 'war' or 'cwl'): a 👍 on one never shows on the other.
+// marks (scope 'war' or 'cwl'): a mark on one never shows on the other.
 const marksPath = (scope) => (scope === 'cwl' ? '/cwl/picks' : '/availability');
 function applyMarks(data, scope = 'war') {
   const out = new Map((data?.out ?? []).map((o) => [o.tag, o]));
   if (scope === 'cwl') {
-    lineupView.cwlOut = out;
-    lineupView.cwlPinned = new Map((data?.in ?? []).map((o) => [o.tag, o])); // league marks last the season (the Worker drops old ones)
+    // The league plan's In checkbox: ticked in ("add") or unticked ("drop"). Only the round being planned uses them (cwlRoundMarks).
+    lineupView.cwlAdded = new Map((data?.add ?? []).map((o) => [o.tag, o]));
+    lineupView.cwlDropped = new Map((data?.drop ?? []).map((o) => [o.tag, o]));
     return;
   }
   lineupView.out = out;
@@ -663,9 +664,9 @@ const setPicked = (tag, inLineup) => changeOut(marksPath('war'), { target: tag, 
 
 // One control per player: 👍 gets a spot (a survey yes, or a leader's call), 👎 no spot. Tap the lit one again to clear it;
 // with neither lit the rules decide. The Worker keeps In and Out exclusive: setting one replaces the other.
-function surveyButtons(p, scope = 'war') {
-  const pinned = scope === 'cwl' ? lineupView.cwlPinned : lineupView.pinned;
-  const outList = scope === 'cwl' ? lineupView.cwlOut : lineupView.out;
+function surveyButtons(p) {
+  const pinned = lineupView.pinned;
+  const outList = lineupView.out;
   const isIn = pinned.has(p.tag);
   const isOut = outList.has(p.tag);
   const locked = !lineupView.canEdit || lineupView.busy;
@@ -678,8 +679,30 @@ function surveyButtons(p, scope = 'war') {
     return b;
   };
   return h('span', { class: 'survey' },
-    button('up', isIn, isIn ? 'Gets a spot, tap to clear' : 'Gets a spot', () => setIn(p.tag, !isIn, scope)),
-    button('down', isOut, isOut ? 'No spot, tap to clear' : 'No spot', () => setOut(p.tag, !isOut, scope)));
+    button('up', isIn, isIn ? 'Gets a spot, tap to clear' : 'Gets a spot', () => setIn(p.tag, !isIn)),
+    button('down', isOut, isOut ? 'No spot, tap to clear' : 'No spot', () => setOut(p.tag, !isOut)));
+}
+
+// The league plan's ticks count for the round being planned only: those set before the latest round's battle day began
+// were for an earlier round. Before round 1 starts, all of them count.
+function cwlRoundMarks() {
+  const starts = (cwlView.latest?.rounds ?? []).filter((r) => r.state === 'inWar' || r.state === 'warEnded')
+    .map((r) => Date.parse(r.startTime)).filter(Number.isFinite);
+  const cutoff = starts.length ? Math.max(...starts) : -Infinity;
+  const live = (marks) => new Map([...marks].filter(([, o]) => !o.at || Date.parse(o.at) > cutoff));
+  return { added: live(lineupView.cwlAdded), dropped: live(lineupView.cwlDropped) };
+}
+
+// The league plan's In checkbox: ticked = plays this round. Ticking a resting player puts them in (the lowest pick rests,
+// the round stays 15); unticking rests a player (the next in rank plays). Both replace each other in the Worker.
+function cwlBox(p, plays, tickedIn, unticked) {
+  const mark = tickedIn ?? unticked;
+  const by = mark ? ` (${unticked ? 'unticked' : 'ticked'} by ${mark.byName ?? '?'})` : '';
+  return h('input', {
+    type: 'checkbox', checked: plays, title: (plays ? 'Plays this round' : 'Rests this round') + by,
+    'aria-label': `${p.name} plays this round`, disabled: !lineupView.canEdit || lineupView.busy,
+    on: { change: () => changeOut(marksPath('cwl'), { target: p.tag, [plays ? 'drop' : 'add']: true }, 'cwl') },
+  });
 }
 
 // Who set a mark and when: the name, with the date on a second line (the cell wraps, so a long name or date never
@@ -1026,7 +1049,8 @@ function renderCwlActive(now) {
     $('cwlactive-empty').replaceChildren(h('a', { href: '#cwl' }, 'See the round plan'));
     return;
   }
-  renderWar({ ...now, clan: { ...now.clan, members: now.clan.members.map((m, i) => ({ ...m, mapPosition: m.mapPosition ?? i + 1 })) }, teamSize: now.teamSize ?? now.clan.members.length, attacksPerMember: 1, opponent: { ...now.opponent, members: [] } }, 'cwlactive');
+  // No From lineup for the league: its In ticks last one round, so the round plan already shows who was picked
+  renderWar({ ...now, plan: null, clan: { ...now.clan, members: now.clan.members.map((m, i) => ({ ...m, mapPosition: m.mapPosition ?? i + 1 })) }, teamSize: now.teamSize ?? now.clan.members.length, attacksPerMember: 1, opponent: { ...now.opponent, members: [] } }, 'cwlactive');
   $('cwlactive-title').prepend(`Round ${now.round} `);
   renderMatchup($('cwlactive-matchup'), now.clan.members.map((m) => m.townhallLevel), now.opponent?.townhalls ?? []);
 }
@@ -1040,11 +1064,12 @@ function renderCwl() {
   // ----- Plan: who plays and rests next round, beside each player's season numbers.
   // From the in-game roster once the league exists, else from the sign-ups.
   const signedUp = members.filter((m) => cwlView.signed.has(m.tag)).map((m) => ({ tag: m.tag, name: m.name, townHallLevel: m.townHallLevel }));
-  // The league plan has its own 👍 / 👎 marks, apart from the war Lineup's
+  // The league plan has its own In ticks, apart from the war Lineup's: ticked in plays (the lowest pick rests), unticked rests
+  const { added, dropped } = cwlRoundMarks();
   const plan = planRound(cwlView.latest, signedUp, {
-    fullStars: CONFIG.cwlFullStars, pinned: new Set(lineupView.cwlPinned.keys()), away: new Set(lineupView.cwlOut.keys()), performance: cwlView.performance,
+    fullStars: CONFIG.cwlFullStars, pinned: new Set(added.keys()), away: new Set(dropped.keys()), performance: cwlView.performance,
   });
-  $('cwl-picks-clear').hidden = !lineupView.canEdit || !(lineupView.cwlPinned.size || lineupView.cwlOut.size);
+  $('cwl-picks-clear').hidden = !lineupView.canEdit || !(added.size || dropped.size);
   $('cwl-picks-clear').disabled = lineupView.busy;
   $('cwl-heading').textContent = plan ? `Round ${plan.round} plan` : 'Round plan';
   // The round being fought right now (the next round's preparation runs during its battle day)
@@ -1090,7 +1115,7 @@ function renderCwl() {
         inLeague ? h('td', { class: `num ${p.done ? 'done' : ''}` }, p.done ? '✓' : p.left) : null,
         endedRounds.length ? record(p) : null,
         prev ? roundCell(p.byRound?.[prev]) : null,
-        h('td', { class: 'num mark spot' }, surveyButtons(p, 'cwl'))); // everyone sees the marks; only leaders can change them
+        h('td', { class: 'mark in-col' }, cwlBox(p, next === 'Plays', added.get(p.tag), dropped.get(p.tag)))); // everyone sees it; only leaders can change it
     };
     $('cwl-table').replaceChildren(
       h('thead', {}, h('tr', {},
@@ -1101,7 +1126,7 @@ function renderCwl() {
         inLeague ? h('th', { class: 'num' }, `To ${stars}`) : null,
         endedRounds.length ? h('th', {}, 'Record') : null,
         prev ? h('th', {}, `Round ${prev}`) : null,
-        h('th', { class: 'num spot', title: 'Gets a spot or no spot. Blank: as suggested.' }, 'Spot'))),
+        h('th', { class: 'in-col', title: 'Plays this round. Leaders tick to put a player in, untick to rest them.' }, 'In'))),
       h('tbody', {},
         plan.lineup.map((p, i) => row(p, 'Plays', i + 1)),
         plan.bench.length ? h('tr', { class: 'sep' }, h('td', { colspan: cols }, 'Resting this round')) : null,
@@ -1220,9 +1245,9 @@ function renderCwl() {
 
 function setupCwl() {
   $('cwl-picks-clear').addEventListener('click', async () => {
-    if (!confirm('Clear all league picks (opt-ins and opt-outs) for everyone?')) return;
-    await changeOut('/cwl/picks/clear', { kind: 'in' }, 'cwl');
-    await changeOut('/cwl/picks/clear', { kind: 'out' }, 'cwl');
+    if (!confirm('Clear all ticks and unticks on the round plan for everyone?')) return;
+    await changeOut('/cwl/picks/clear', { kind: 'add' }, 'cwl');
+    await changeOut('/cwl/picks/clear', { kind: 'drop' }, 'cwl');
   });
   $('cwl-clear').addEventListener('click', () => {
     if (confirm('Clear the whole CWL sign-up list for everyone?')) changeCwl('/cwl/clear', {});

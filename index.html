@@ -31,8 +31,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Lilita+One&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/theme.css?v=12323db2">
-  <link rel="stylesheet" href="css/style.css?v=12323db2">
+  <link rel="stylesheet" href="css/theme.css?v=1968487a">
+  <link rel="stylesheet" href="css/style.css?v=1968487a">
 </head>
 <body>
   <div id="gate" hidden>
@@ -155,14 +155,13 @@
         <p class="muted" id="cwlactive-empty" hidden></p>
         <div id="cwlactive-summary" class="summary"></div>
         <div class="matchup" id="cwlactive-matchup" hidden></div>
-        <p class="muted hide-sm from-key" id="cwlactive-key" hidden></p>
         <div class="table-wrap" id="cwlactive-wrap"><table id="cwlactive-table"></table></div>
       </section>
 
       <section id="panel-cwl" role="tabpanel" aria-labelledby="tab-cwl" hidden>
         <div class="section-head">
           <h2 id="cwl-heading">Round plan</h2>
-          <button class="btn small" id="cwl-picks-clear" type="button" hidden>Clear picks</button>
+          <button class="btn small" id="cwl-picks-clear" type="button" hidden>Clear ticks</button>
         </div>
         <h3 class="cwl-opponent" id="cwl-opponent" hidden></h3>
         <div class="summary" id="cwl-cards"></div>
@@ -173,9 +172,9 @@
           <summary>How it picks</summary>
           <ol>
             <li>From the league roster once the game has it, else from the sign-ups.</li>
-            <li>First: players marked In, then players who must play every remaining round to still reach the star target.</li>
+            <li>First: players a leader ticked In for this round, then players who must play every remaining round to still reach the star target.</li>
             <li>Then everyone else by a mix of urgency (how many of the remaining rounds they still need) and performance (stars and destruction per attack this season, backed by regular war stats until they have attacked).</li>
-            <li>Players who can't reach the target go last, and players marked Out never play. A waiting attack counts as 3 stars; a missed attack ranks a little lower.</li>
+            <li>Players who can't reach the target go last, and players a leader unticked rest this round. Ticks last for one round. A waiting attack counts as 3 stars; a missed attack ranks a little lower.</li>
             <li>Advice only: the lineup is set in the game.</li>
           </ol>
         </details>
@@ -255,7 +254,7 @@
   </div>
 
   <noscript><p style="padding:1rem">This page needs JavaScript.</p></noscript>
-  <script type="module" src="js/app.js?v=12323db2"></script>
+  <script type="module" src="js/app.js?v=1968487a"></script>
   <!-- Cloudflare Web Analytics: anonymous visit counts, no cookies. The token is public by design. -->
   <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "67a08811f0ae4e17a23b162bc6018cb6"}'></script>
 </body>

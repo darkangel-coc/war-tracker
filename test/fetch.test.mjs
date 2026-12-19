@@ -380,36 +380,24 @@ test('a player ticked in by hand is saved as added, not as suggested; an unticke
   assert.ok(!plan.tags.includes('#A'));
 });
 
-test('a league round in preparation gets a plan (with set-in tags), kept after the round starts', async () => {
+test('a league round gets no saved plan (its In ticks last one round)', async () => {
   const dataDir = await tmp();
-  const api = (state) => async (p) => {
+  const api = async (p) => {
     if (p.endsWith('/leaguegroup')) return group([{ warTags: ['#R1A', '#R1B', '#R1C', '#R1D'] }]);
     const tag = decodeURIComponent(p.split('/').pop());
-    if (tag === '#R1B') return cwlWar(state);
+    if (tag === '#R1B') return cwlWar('preparation');
     return { state: 'inWar', startTime: '20270102T080000.000Z', clan: cwlSide('#P', 'P'), opponent: cwlSide('#Q', 'Q') };
   };
-  const read = async () => JSON.parse(await readFile(path.join(dataDir, 'cwl', '2027-01.json'), 'utf8'));
-  await saveCwl({ fetchJson: api('preparation'), clanTag: OURS, dataDir, log: quiet, marks: { out: [], in: [{ tag: '#A' }], cwlOut: [], cwlIn: [{ tag: '#B' }] } }); // a war mark for #A must not count for the league
-  const plan = (await read()).rounds[0].plan;
-  assert.deepEqual([...plan.tags].sort(), ['#A', '#B']);
-  assert.deepEqual(plan.pinned, ['#B']);
-  assert.deepEqual(plan.out, []);
-  await saveCwl({ fetchJson: api('inWar'), clanTag: OURS, dataDir, log: quiet, marks: { out: [], in: [], cwlOut: [{ tag: '#B' }], cwlIn: [] } });
-  assert.deepEqual((await read()).rounds[0].plan, plan); // not recomputed once the round has started
+  await saveCwl({ fetchJson: api, clanTag: OURS, dataDir, log: quiet });
+  const saved = JSON.parse(await readFile(path.join(dataDir, 'cwl', '2027-01.json'), 'utf8'));
+  assert.equal(saved.rounds[0].plan, undefined);
 });
 
-test('makeFetchMarks reads the war marks and the league marks; an older Worker leaves the league list empty', async () => {
+test('makeFetchMarks reads the war marks: thumbs and the lineup checkbox', async () => {
   const { makeFetchMarks } = await import('../scripts/fetch.mjs');
-  const reply = (path) => ({
-    '/availability': { out: [{ tag: '#O' }], in: [{ tag: '#I' }], add: [{ tag: '#A' }], drop: [{ tag: '#D' }] },
-    '/cwl/picks': { out: [{ tag: '#CO' }], in: [{ tag: '#CI' }] },
-  }[path]);
-  const fetchImpl = async (url) => {
-    const body = reply(new URL(url).pathname);
-    return body ? Response.json(body) : new Response('nope', { status: 404 });
-  };
+  const fetchImpl = async (url) => (new URL(url).pathname === '/availability'
+    ? Response.json({ out: [{ tag: '#O' }], in: [{ tag: '#I' }], add: [{ tag: '#A' }], drop: [{ tag: '#D' }] })
+    : new Response('nope', { status: 404 }));
   const marks = await makeFetchMarks('https://w.test', fetchImpl)();
-  assert.deepEqual([marks.out, marks.in, marks.add, marks.drop, marks.cwlOut, marks.cwlIn].map((l) => l.map((m) => m.tag)), [['#O'], ['#I'], ['#A'], ['#D'], ['#CO'], ['#CI']]);
-  const old = await makeFetchMarks('https://w.test', async (url) => (new URL(url).pathname === '/availability' ? Response.json({ out: [], in: [] }) : new Response('nope', { status: 404 })))();
-  assert.deepEqual([old.cwlOut, old.cwlIn], [[], []]);
+  assert.deepEqual([marks.out, marks.in, marks.add, marks.drop].map((l) => l.map((m) => m.tag)), [['#O'], ['#I'], ['#A'], ['#D']]);
 });

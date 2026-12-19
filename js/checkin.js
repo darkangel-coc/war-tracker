@@ -17,9 +17,9 @@
 // Unknown values (not fetched yet) never count against anyone.
 // There is no "last online" in the API, so attacks and donations stand in for it.
 
-import { isEnded } from './stats.js?v=12323db2';
-import { activityUsable } from './lineup.js?v=12323db2';
-import { joinInfo, fmtDay } from './players.js?v=12323db2';
+import { isEnded } from './stats.js?v=1968487a';
+import { activityUsable } from './lineup.js?v=1968487a';
+import { joinInfo, fmtDay } from './players.js?v=1968487a';
 
 export const MIN_DAYS_IN_CLAN = 14;
 export const MIN_SEASON_DAYS = 7;
