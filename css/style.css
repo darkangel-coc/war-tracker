@@ -383,7 +383,7 @@ td.setin { color: var(--table-good); }
 :is(#lineup-table, #bench-table) :is(th, td).spot { width: 6rem; } /* Spot, In and Why by class: a new column must not shift them */
 :is(#lineup-table, #bench-table) :is(th, td).in-col { width: 3rem; }
 :is(#lineup-table, #bench-table) :is(th.why-col, td.why) { width: 11rem; }
-@media (min-width: 641px) and (max-width: 1000px) { /* tablet: tighter, so the Marked by column fits without sideways scrolling */
+@media (min-width: 641px) { /* tablet and desktop (main is capped at 1000px, so desktop is no wider): tighter, so Active and Marked by fit without sideways scrolling */
   :is(#lineup-table, #bench-table, #out-table) :is(th, td) { padding-left: .5rem; padding-right: .5rem; }
   :is(#lineup-table, #bench-table) :is(th, td) { box-sizing: border-box; }
   :is(#lineup-table, #bench-table) :is(th, td):nth-child(2) { width: 9rem; }
@@ -397,6 +397,13 @@ td.setin { color: var(--table-good); }
   :is(#lineup-table, #bench-table) td.why { font-size: .85rem; }
   .mb-at { font-size: .72rem; }
   #bench-table :is(th.why-col, td.why) { width: 6rem; } /* Next in line has the Active column too: give Why a little less */
+}
+@media (min-width: 1001px) { /* desktop: Active and Marked by get a set width and Why takes the rest, so Marked by never swallows the row */
+  :is(#lineup-table, #bench-table) :is(th, td):nth-child(2) { width: 11rem; }
+  :is(#lineup-table, #bench-table) :is(th, td).marked-by { width: 8.5rem; }
+  :is(#lineup-table, #bench-table) :is(th, td).active-col { width: 7.5rem; }
+  :is(#lineup-table, #bench-table) :is(th.why-col, td.why),
+  #bench-table :is(th.why-col, td.why) { width: auto; }
 }
 @media (max-width: 640px) { /* after the rules above, so they win */
   :is(#lineup-table, #bench-table) :is(th, td):nth-child(1) { width: 2.5rem; }
