@@ -251,6 +251,7 @@ details.how li { margin: .35rem 0; }
 details.how .muted { margin-bottom: 0; }
 
 /* Results, recent-form dots, out boxes */
+.lineup-actions { display: inline-flex; flex-wrap: wrap; gap: .3rem 1rem; margin-left: auto; }
 .linkbtn { background: none; border: 0; padding: 0; font: inherit; color: var(--table-head-ink); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 .badge.res-win { background: #7ed957; border-color: #3f9a2a; color: #14340a; }
 .badge.res-loss { background: #ff8f80; border-color: #b3382a; color: #3d0d07; }

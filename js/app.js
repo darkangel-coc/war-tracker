@@ -1,11 +1,11 @@
-import { CONFIG } from './config.js?v=e157cd5c';
-import { hashPassphrase } from './hash.js?v=e157cd5c';
-import { isClanMember, normalizeTag } from './gate.js?v=e157cd5c';
-import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=e157cd5c';
-import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=e157cd5c';
-import { buildLineup, livePins, activityUsable, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=e157cd5c';
-import { checkInList, lastActive, lastActiveText } from './checkin.js?v=e157cd5c';
-import { joinInfo, membershipText, playerWars } from './players.js?v=e157cd5c';
+import { CONFIG } from './config.js?v=96717427';
+import { hashPassphrase } from './hash.js?v=96717427';
+import { isClanMember, normalizeTag } from './gate.js?v=96717427';
+import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=96717427';
+import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=96717427';
+import { buildLineup, livePins, activityUsable, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=96717427';
+import { checkInList, lastActive, lastActiveText } from './checkin.js?v=96717427';
+import { joinInfo, membershipText, playerWars } from './players.js?v=96717427';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -570,7 +570,55 @@ const EDIT_ROLES = new Set(['leader', 'coLeader']);
 const ROTATION_ON = false;
 const lineupView = { rotate: ROTATION_ON && localStorage.getItem('wt-rotate') !== 'off', wars: [], members: [], roster: null, teamSize: 25, out: new Map(), pinned: new Map(), added: new Map(), dropped: new Map(), cwlAdded: new Map(), cwlDropped: new Map(), canEdit: false, myTag: '', busy: false, error: '', offline: false, inactive: new Set(), activity: null };
 
+// A local copy (localhost) never changes the live marks: the Worker holds the clan's real lists, so a test tick would
+// show for every leader. It works on its own copy instead: the live lists as they were when first read in this tab, with
+// the same rules as the Worker. A new tab starts again from the live lists. Add ?live to the address to use the Worker.
+const localCopy = ['localhost', '127.0.0.1'].includes(location.hostname) && !new URLSearchParams(location.search).has('live');
+
+async function localApi(path, body) {
+  const list = path.replace(/\/clear$/, ''); // the list a clear empties
+  const key = `wt-local:${list}`;
+  let state = JSON.parse(sessionStorage.getItem(key) ?? 'null');
+  if (!state) {
+    const res = await fetch(CONFIG.availabilityUrl + list, { cache: 'no-store' });
+    state = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(state.message || `The server answered ${res.status}.`);
+  }
+  if (body) state = localChange(state, list, path !== list, body);
+  sessionStorage.setItem(key, JSON.stringify(state));
+  return state;
+}
+
+// The Worker's rules on a copy. Marks: In and Out replace each other, so do the checkbox's add and drop; setting Out
+// clears add / drop, add clears Out, In clears drop; turning one off only removes a mark of that kind. Sign-ups: in or not.
+function localChange(state, list, isClear, body) {
+  if (list === '/cwl') {
+    if (isClear) return { cwl: [] };
+    const cwl = (state.cwl ?? []).filter((o) => o.tag !== body.target);
+    if (body.in) cwl.push(localMark(body.target));
+    return { cwl };
+  }
+  const lists = Object.fromEntries(['out', 'in', 'add', 'drop'].map((k) => [k, [...(state[k] ?? [])]]));
+  if (isClear) { lists[body.kind ?? 'out'] = []; return lists; }
+  const kind = ['in', 'add', 'drop'].find((k) => typeof body[k] === 'boolean') ?? 'out';
+  const drop = (k) => { lists[k] = lists[k].filter((o) => o.tag !== body.target); };
+  if (!body[kind]) { drop(kind); return lists; }
+  const together = kind === 'add' || kind === 'drop' ? ['add', 'drop'] : ['out', 'in'];
+  together.forEach(drop);
+  if (kind === 'out') { drop('add'); drop('drop'); }
+  if (kind === 'add') drop('out');
+  if (kind === 'in') drop('drop');
+  lists[kind].push(localMark(body.target));
+  return lists;
+}
+
+function localMark(tag) {
+  const name = (t) => lineupView.members.find((m) => m.tag === t)?.name ?? t;
+  return { tag, name: name(tag), by: lineupView.myTag, byName: name(lineupView.myTag), at: new Date().toISOString() };
+}
+
 async function availabilityApi(path, body, retried = false) {
+  if (localCopy) return localApi(path, body);
   const session = localStorage.getItem(SESSION_KEY);
   const res = await fetch(CONFIG.availabilityUrl + path, body
     ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(session ? { session, ...body } : body) }
@@ -804,6 +852,9 @@ function renderLineup() {
   $('lineup-legend').hidden = !lineupView.canEdit; // only leaders see the boxes
   $('out-clear').hidden = !lineupView.canEdit || !lineupView.out.size;
   $('out-clear').disabled = lineupView.busy;
+  // Back to the rules' pick: only when a leader has ticked, unticked or picked a size (set ins and set outs stay)
+  $('reset-suggested').hidden = !lineupView.canEdit || !(lineupView.added.size || lineupView.dropped.size || lineupView.sizeManual);
+  $('reset-suggested').disabled = lineupView.busy;
   $('in-clear').hidden = !lineupView.canEdit || !lineupView.pinned.size;
   $('in-clear').disabled = lineupView.busy;
 
@@ -815,7 +866,7 @@ function renderLineup() {
   } else {
     help.className = 'muted out-help';
     help.textContent = !CONFIG.availabilityUrl ? ''
-      : lineupView.canEdit ? (lineupView.busy ? 'Saving…' : '')
+      : lineupView.canEdit ? (lineupView.busy ? 'Saving…' : localCopy ? 'Local copy: changes stay in this tab, not on the live site' : '')
         : lineupView.out.size ? 'Only leaders can edit' : '';
   }
 }
@@ -886,6 +937,16 @@ function setupLineup(wars, members, roster, activity) {
   select.addEventListener('change', () => { lineupView.teamSize = Number(select.value); lineupView.sizeManual = true; renderLineup(); });
   $('out-clear').addEventListener('click', () => {
     if (confirm('Clear all opt-outs for everyone?')) changeOut('/availability/clear', {});
+  });
+  // Reset to suggested: clears every tick and untick (shared, so for every leader) and the size picked on this device.
+  // Set ins and set outs are who is available, not edits to the suggestion: they stay.
+  $('reset-suggested').addEventListener('click', async () => {
+    const ticks = lineupView.added.size || lineupView.dropped.size;
+    if (ticks && !confirm('Reset the lineup to the suggestion? This clears every tick and untick for everyone. Set ins and set outs stay.')) return;
+    lineupView.sizeManual = false;
+    if (lineupView.added.size) await changeOut('/availability/clear', { kind: 'add' });
+    if (lineupView.dropped.size) await changeOut('/availability/clear', { kind: 'drop' });
+    renderLineup();
   });
   $('in-clear').addEventListener('click', () => {
     if (confirm('Clear all opt-ins for everyone?')) changeOut('/availability/clear', { kind: 'in' });
@@ -1206,7 +1267,7 @@ function renderCwl() {
     else help.textContent = cwlView.error;
   } else {
     help.className = 'muted out-help';
-    help.textContent = !CONFIG.availabilityUrl ? '' : lineupView.canEdit ? (cwlView.busy ? 'Saving…' : '') : 'Only leaders can edit';
+    help.textContent = !CONFIG.availabilityUrl ? '' : lineupView.canEdit ? (cwlView.busy ? 'Saving…' : localCopy ? 'Local copy: changes stay in this tab, not on the live site' : '') : 'Only leaders can edit';
   }
 }
 
