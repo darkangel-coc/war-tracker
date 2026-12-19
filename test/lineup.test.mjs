@@ -156,7 +156,7 @@ test('a player who 3-stars equal bases beats one farming weaker bases in the sam
   const wars = [hitWar('2', rows), hitWar('1', rows)];
   const r = buildLineup({ members: [member('#F', 'Farmer', 16), member('#H', 'Hitter', 15)], wars, teamSize: 1, rotateAfter: 0 });
   assert.equal(r.lineup[0].name, 'Hitter');
-  assert.match(r.lineup[0].reason, /hit 2\.5★ · /);
+  assert.match(r.lineup[0].reason, /hit 2\.5★$/); // a hit score: heroes left out
   assert.match(r.bench[0].reason, /hit 1\.5★ \(weaker bases\)/);
 });
 
@@ -338,4 +338,14 @@ test('marked out: never picked, not counted ready, listed last in next in line',
   assert.equal(r.waiting, 0);
   assert.deepEqual(r.bench.slice(-2).map((p) => p.tag).sort(), ['#N0', '#N1']);
   assert.ok(r.bench.slice(-2).every((p) => p.out && /^Set out/.test(p.reason)));
+});
+
+test('why: heroes only when there is no hit score', () => {
+  const rows = [['#A', 'A', 15, [[15, 3], [15, 2]]]];
+  const r = buildLineup({ members: [member('#A', 'A', 15), member('#N', 'N', 15)], wars: [hitWar('2', rows), hitWar('1', rows)], teamSize: 5 });
+  const a = [...r.lineup, ...r.bench].find((p) => p.tag === '#A');
+  const n = [...r.lineup, ...r.bench].find((p) => p.tag === '#N');
+  assert.match(a.reason, /hit /);
+  assert.doesNotMatch(a.reason, /heroes/);
+  assert.match(n.reason, /heroes/);
 });

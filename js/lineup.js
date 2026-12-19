@@ -37,8 +37,8 @@
 //  4. The picked players are listed strongest first, which is the suggested map order.
 //  5. Everyone else is "next in line", in the same order.
 
-import { statsFromWars, isEnded, newStarsByOrder, roundPct } from './stats.js?v=6c836bf5';
-import { joinInfo, fmtDay } from './players.js?v=6c836bf5';
+import { statsFromWars, isEnded, newStarsByOrder, roundPct } from './stats.js?v=c4ddb6d8';
+import { joinInfo, fmtDay } from './players.js?v=c4ddb6d8';
 
 export const WINDOW = 8;
 export const RELIABLE_AT = 0.8;
@@ -162,7 +162,8 @@ export function explain(p, windowWars, picked) {
 }
 
 function explainParts(p, windowWars, picked) {
-  const strength = strengthText(p);
+  // Heroes only when there is no hit score: then town hall and heroes decide the order; with one, they only break ties
+  const strength = p.hit?.hits ? '' : strengthText(p);
   const join = (...parts) => [...parts, p.warOff ? 'war off' : ''].filter(Boolean).join(' · ');
   if (p.out) return join('Set out', strength);
   if (p.pinned) return join(picked ? 'Set in' : 'Set in, no room', strength);
