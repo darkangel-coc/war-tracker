@@ -1,11 +1,11 @@
-import { CONFIG } from './config.js?v=ef2841b6';
-import { hashPassphrase } from './hash.js?v=ef2841b6';
-import { isClanMember, normalizeTag } from './gate.js?v=ef2841b6';
-import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=ef2841b6';
-import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=ef2841b6';
-import { buildLineup, livePins, activityUsable, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=ef2841b6';
-import { checkInList, lastActive, lastActiveText } from './checkin.js?v=ef2841b6';
-import { joinInfo, membershipText, playerWars } from './players.js?v=ef2841b6';
+import { CONFIG } from './config.js?v=564c5755';
+import { hashPassphrase } from './hash.js?v=564c5755';
+import { isClanMember, normalizeTag } from './gate.js?v=564c5755';
+import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=564c5755';
+import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=564c5755';
+import { buildLineup, livePins, activityUsable, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=564c5755';
+import { checkInList, lastActive, lastActiveText } from './checkin.js?v=564c5755';
+import { joinInfo, membershipText, playerWars } from './players.js?v=564c5755';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -459,7 +459,7 @@ function renderPlayer(tag) {
   const chips = [
     member ? h('span', { class: 'chip' }, ROLE_LABEL[member.role] ?? member.role) : h('span', { class: 'chip warn' }, 'Not in the clan now'),
     info && membershipText(info) ? h('span', { class: 'chip' }, membershipText(info)) : null,
-    member && lastActive(playerView.activity, tag) ? h('span', { class: 'chip' }, `Active ${lastActiveText(lastActive(playerView.activity, tag))}`) : null,
+    member && lastActive(playerView.activity, tag) ? h('span', { class: 'chip' }, `Last activity: ${lastActiveText(lastActive(playerView.activity, tag))}`) : null,
     member?.warPreference ? h('span', { class: `chip ${member.warPreference === 'out' ? 'warn' : 'ok'}` }, member.warPreference === 'out' ? 'War off in game' : 'War on in game') : null,
     out ? h('span', { class: 'chip warn' }, `Marked out by ${out.byName ?? '?'}`) : null,
   ];
@@ -749,7 +749,7 @@ function markedByCell(o, cls = 'hide-sm') {
     o ? h('span', { class: 'mb-name' }, o.byName ?? '?') : null,
     o?.at ? h('span', { class: 'mb-at' }, fmtShort(o.at)) : null);
 }
-// "2h ago", "5d ago" or "not since Dec 17" from the hourly activity file
+// "2h ago", "5d ago" or "none since Dec 17" from the hourly activity file
 const activeCell = (tag) => h('td', { class: 'dim active-col' }, lastActiveText(lastActive(lineupView.activity, tag)));
 
 // A thumb for the In / Out headers: green up, red down (drawn, so the colour is the same on every device)

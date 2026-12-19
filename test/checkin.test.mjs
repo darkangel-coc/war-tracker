@@ -77,7 +77,7 @@ test('no activity for 7+ days is a sign, and shows as last active', async () => 
   assert.deepEqual(r.list[0].reasons, ['0 attacks', 'idle 10 days']);
   assert.equal(lastActiveText(r.list[0].seen, NOW), '10d ago');
   assert.equal(lastActiveText({ at: '2026-12-19T21:00:00Z' }, NOW), '3h ago');
-  assert.equal(lastActiveText({ at: null, watchingSince: '2026-12-17T00:00:00Z' }, NOW), 'not since Dec 17');
+  assert.equal(lastActiveText({ at: null, watchingSince: '2026-12-17T00:00:00Z' }, NOW), 'none since Dec 17');
 });
 
 test('never seen active only counts after 7 days of watching', () => {
