@@ -1,11 +1,11 @@
-import { CONFIG } from './config.js?v=27992d8f';
-import { hashPassphrase } from './hash.js?v=27992d8f';
-import { isClanMember, normalizeTag } from './gate.js?v=27992d8f';
-import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=27992d8f';
-import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=27992d8f';
-import { buildLineup, livePins, activityUsable, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=27992d8f';
-import { checkInList, lastActive, lastActiveText } from './checkin.js?v=27992d8f';
-import { joinInfo, membershipText, playerWars } from './players.js?v=27992d8f';
+import { CONFIG } from './config.js?v=6605aa87';
+import { hashPassphrase } from './hash.js?v=6605aa87';
+import { isClanMember, normalizeTag } from './gate.js?v=6605aa87';
+import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=6605aa87';
+import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=6605aa87';
+import { buildLineup, livePins, activityUsable, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=6605aa87';
+import { checkInList, lastActive, lastActiveText } from './checkin.js?v=6605aa87';
+import { joinInfo, membershipText, playerWars } from './players.js?v=6605aa87';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -568,7 +568,7 @@ const EDIT_ROLES = new Set(['leader', 'coLeader']);
 // Rotation (rest players who played the last 3 wars) is switched off and its checkbox hidden for now.
 // Set ROTATION_ON to true and remove `hidden` from the checkbox in index.html to bring it back.
 const ROTATION_ON = false;
-const lineupView = { rotate: ROTATION_ON && localStorage.getItem('wt-rotate') !== 'off', wars: [], members: [], roster: null, teamSize: 25, out: new Map(), pinned: new Map(), cwlOut: new Map(), cwlPinned: new Map(), canEdit: false, myTag: '', busy: false, error: '', offline: false, inactive: new Set() };
+const lineupView = { rotate: ROTATION_ON && localStorage.getItem('wt-rotate') !== 'off', wars: [], members: [], roster: null, teamSize: 25, out: new Map(), pinned: new Map(), cwlOut: new Map(), cwlPinned: new Map(), canEdit: false, myTag: '', busy: false, error: '', offline: false, inactive: new Set(), activity: null };
 
 async function availabilityApi(path, body, retried = false) {
   const session = localStorage.getItem(SESSION_KEY);
@@ -678,8 +678,15 @@ function surveyButtons(p, scope = 'war') {
     button('down', isOut, isOut ? 'No spot, tap to clear' : 'No spot', () => setOut(p.tag, !isOut, scope)));
 }
 
-// Who set a mark and when, for the wide layout only ("Name, Dec 18"); a leader sees who to ask about a change.
-const markedBy = (o) => (o ? `${o.byName ?? '?'}${o.at ? `, ${fmtShort(o.at)}` : ''}` : '');
+// Who set a mark and when: the name, with the date on a second line (the cell wraps, so a long name or date never
+// widens the table on a tablet). A leader sees who to ask about a change.
+function markedByCell(o, cls = 'hide-sm') {
+  return h('td', { class: `dim marked-by ${cls}`.trim() },
+    o ? h('span', { class: 'mb-name' }, o.byName ?? '?') : null,
+    o?.at ? h('span', { class: 'mb-at' }, fmtShort(o.at)) : null);
+}
+// "2h ago", "5d ago" or "not since Dec 17" from the hourly activity file
+const activeCell = (tag) => h('td', { class: 'dim active-col' }, lastActiveText(lastActive(lineupView.activity, tag)));
 
 // A thumb for the In / Out headers: green up, red down (drawn, so the colour is the same on every device)
 const THUMB = '<path d="M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z"/>';
@@ -708,7 +715,7 @@ function fromIcon(kind) {
   return box;
 }
 
-function lineupTable(rows, { withPosition = false } = {}) {
+function lineupTable(rows, { withPosition = false, withActive = false } = {}) {
   const head = h('tr', {},
     withPosition ? h('th', { class: 'num' }, '#') : null,
     h('th', { class: 'sticky-col' }, 'Player'),
@@ -717,7 +724,8 @@ function lineupTable(rows, { withPosition = false } = {}) {
     h('th', { class: 'hide-sm' }, `Last ${FORM_WARS}`),
     h('th', { class: 'num spot', title: 'Gets a spot or no spot. Blank: as suggested.' }, 'Spot'),
     h('th', { class: 'why-col' }, 'Why'),
-    lineupView.canEdit ? h('th', { class: 'hide-sm' }, 'Marked by') : null); // who marked is for leaders only
+    withActive ? h('th', { class: 'active-col', title: 'When we last saw them active in the game' }, 'Active') : null,
+    lineupView.canEdit ? h('th', { class: 'hide-sm marked-by' }, 'Marked by') : null); // who marked is for leaders only
   const body = rows.map((p) => h('tr', {},
     withPosition ? h('td', { class: 'num dim' }, p.position) : null,
     nameCell(p.name, p.townHallLevel, p.tag),
@@ -726,7 +734,8 @@ function lineupTable(rows, { withPosition = false } = {}) {
     h('td', { class: 'hide-sm' }, formDots(p.tag)),
     h('td', { class: 'num spot' }, surveyButtons(p)),
     h('td', { class: 'why' }, p.reason),
-    lineupView.canEdit ? h('td', { class: 'dim hide-sm' }, markedBy(lineupView.pinned.get(p.tag) ?? lineupView.out.get(p.tag))) : null));
+    withActive ? activeCell(p.tag) : null,
+    lineupView.canEdit ? markedByCell(lineupView.pinned.get(p.tag) ?? lineupView.out.get(p.tag)) : null));
   return [h('thead', {}, head), h('tbody', {}, body)];
 }
 
@@ -762,7 +771,7 @@ function renderLineup() {
   $('lineup-table').replaceChildren(...lineupTable(lineup, { withPosition: true }));
   $('bench-title').hidden = !bench.length;
   $('bench-table').parentElement.hidden = !bench.length;
-  $('bench-table').replaceChildren(...lineupTable(bench.map((p, i) => ({ ...p, position: lineup.length + i + 1 })), { withPosition: true })); // numbered on from the lineup
+  $('bench-table').replaceChildren(...lineupTable(bench.map((p, i) => ({ ...p, position: lineup.length + i + 1 })), { withPosition: true, withActive: true })); // numbered on from the lineup
 
   // Marked out: their own list, with who marked them and a Remove link (leaders only) that takes them off it
   $('out-section').hidden = !away.length;
@@ -777,7 +786,8 @@ function renderLineup() {
     h('thead', {}, h('tr', {},
       canRemove ? h('th', { class: 'num rm-col' }, h('span', { class: 'sr-only' }, 'Remove')) : null,
       h('th', { class: 'sticky-col' }, 'Player'),
-      canRemove ? h('th', {}, 'Marked by') : null)),
+      h('th', { class: 'active-col', title: 'When we last saw them active in the game' }, 'Active'),
+      canRemove ? h('th', { class: 'marked-by' }, 'Marked by') : null)),
     h('tbody', {}, away.map((m) => {
       const o = lineupView.out.get(m.tag);
       return h('tr', {},
@@ -787,7 +797,8 @@ function renderLineup() {
           on: { click: () => setOut(m.tag, false) },
         }, undoIcon())) : null,
         nameCell(m.name, m.townHallLevel, m.tag),
-        canRemove ? h('td', { class: 'dim' }, o ? (o.byName ?? '?') : '', o?.at ? h('span', { class: 'hide-sm' }, `, ${fmtShort(o.at)}`) : null) : null);
+        activeCell(m.tag),
+        canRemove ? markedByCell(o, '') : null);
     })));
 
   const help = $('out-help');
@@ -840,6 +851,7 @@ function setupLineup(wars, members, roster, activity) {
   lineupView.wars = wars;
   lineupView.members = members;
   lineupView.roster = roster;
+  lineupView.activity = activity; // last active, for the Next in line and Out lists
   lineupView.inactive = new Set(checkInList({ members, wars, roster, activity }).list.map((p) => p.tag));
   lineupView.myTag = CONFIG.gate === 'tag' ? (localStorage.getItem(STORE_KEY) ?? '') : '';
   const me = members.find((m) => m.tag === lineupView.myTag);
@@ -1163,7 +1175,7 @@ function renderCwl() {
       sortHead('Avg ★', 'stars', ss, { cls: 'num' }),
       sortHead('Avg %', 'avg', ss, { cls: 'num hide-sm' }),
       sortHead('TH', 'th', ss, { cls: 'num hide-sm' }),
-      lineupView.canEdit ? h('th', { class: 'hide-sm' }, 'Marked by') : null)), // who ticked is for leaders only
+      lineupView.canEdit ? h('th', { class: 'hide-sm marked-by' }, 'Marked by') : null)), // who ticked is for leaders only
     h('tbody', {}, sortByValue(shown, signupValue, ss.dir).map((m) => h('tr', {},
       h('td', { class: 'num dim' }, cwlView.signed.has(m.tag) ? ++spot : ''), // counts the signed-up players: 1 to 30
       nameCell(m.name, m.townHallLevel, m.tag),
@@ -1174,7 +1186,7 @@ function renderCwl() {
       })),
       ...warStatCells(warOf(m)),
       h('td', { class: 'num hide-sm' }, `TH${m.townHallLevel}`),
-      lineupView.canEdit ? h('td', { class: 'dim hide-sm' }, markedBy(cwlView.signed.get(m.tag))) : null))));
+      lineupView.canEdit ? markedByCell(cwlView.signed.get(m.tag)) : null))));
 
   const help = $('cwl-help');
   if (cwlView.error) {

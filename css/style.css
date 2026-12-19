@@ -208,6 +208,11 @@ th.sticky-col, td.sticky-col { position: sticky; left: 0; z-index: 1; background
 th.sticky-col { background: var(--table-head-bg); z-index: 2; }
 td.sticky-col { box-shadow: 1px 0 0 rgba(0,0,0,.25); }
 td.why, th.why-col { white-space: normal; min-width: 11rem; }
+/* Who marked, and when: two lines, wrapping, so the column never widens the table (it broke the layout on a tablet) */
+td.marked-by, th.marked-by { white-space: normal; min-width: 7rem; max-width: 11rem; }
+.mb-name, .mb-at { display: block; }
+.mb-at { font-size: .78rem; opacity: .8; }
+td.active-col, th.active-col { white-space: nowrap; }
 td.why { color: var(--table-muted); font-size: .92rem; }
 th.sortable { cursor: pointer; user-select: none; }
 th.sortable:hover { text-decoration: underline; }
@@ -298,6 +303,7 @@ input[type=checkbox] { width: 1.15rem; height: 1.15rem; accent-color: var(--gold
   .atk-pct { display: block; font-size: .82rem; white-space: nowrap; }
   .atk-pct .target { margin-left: .25rem; }
   .bar { display: none; }
+  #out-table .mb-at { display: none; } /* phones: the name only, the date is for wide screens */
   .gate-card { padding: 1.25rem; }
   footer > p { padding: 1.25rem .75rem 2rem; }
   footer > p.session { padding-bottom: 0; }
