@@ -1,11 +1,11 @@
-import { CONFIG } from './config.js?v=3474a047';
-import { hashPassphrase } from './hash.js?v=3474a047';
-import { isClanMember, normalizeTag } from './gate.js?v=3474a047';
-import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=3474a047';
-import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=3474a047';
-import { buildLineup, livePins, activityUsable, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=3474a047';
-import { checkInList, lastActive, lastActiveText } from './checkin.js?v=3474a047';
-import { joinInfo, membershipText, playerWars } from './players.js?v=3474a047';
+import { CONFIG } from './config.js?v=815b23c4';
+import { hashPassphrase } from './hash.js?v=815b23c4';
+import { isClanMember, normalizeTag } from './gate.js?v=815b23c4';
+import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=815b23c4';
+import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=815b23c4';
+import { buildLineup, livePins, activityUsable, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=815b23c4';
+import { checkInList, lastActive, lastActiveText } from './checkin.js?v=815b23c4';
+import { joinInfo, membershipText, playerWars } from './players.js?v=815b23c4';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -737,7 +737,7 @@ function lineupTable(rows, { withPosition = false, withActive = false } = {}) {
     h('th', { class: 'num hide-sm', title: 'Average stars per attack in the last wars' }, 'Avg ★'),
     h('th', { class: 'hide-sm' }, `Last ${FORM_WARS}`),
     h('th', { class: 'num spot', title: 'Survey: gets a spot or no spot. Blank: as suggested.' }, 'Spot'),
-    h('th', { class: 'num spot', title: 'In this lineup. Leaders tick to add, untick to remove.' }, 'In'),
+    h('th', { class: 'in-col', title: 'In this lineup. Leaders tick to add, untick to remove.' }, 'In'),
     h('th', { class: 'why-col' }, 'Why'),
     withActive ? h('th', { class: 'active-col', title: 'When we last saw them active in the game' }, 'Active') : null,
     lineupView.canEdit ? h('th', { class: 'hide-sm marked-by' }, 'Marked by') : null); // who marked is for leaders only
@@ -748,7 +748,7 @@ function lineupTable(rows, { withPosition = false, withActive = false } = {}) {
     h('td', { class: 'num hide-sm' }, p.stat?.used ? p.stat.avgStars.toFixed(1) : '—'),
     h('td', { class: 'hide-sm' }, formDots(p.tag)),
     h('td', { class: 'num spot' }, surveyButtons(p)),
-    h('td', { class: 'num spot' }, lineupBox(p, !withActive)),
+    h('td', { class: 'in-col' }, lineupBox(p, !withActive)),
     h('td', { class: 'why' }, p.reason),
     withActive ? activeCell(p.tag) : null,
     lineupView.canEdit ? markedByCell(lineupView.pinned.get(p.tag) ?? lineupView.added.get(p.tag) ?? lineupView.dropped.get(p.tag) ?? lineupView.out.get(p.tag)) : null));
