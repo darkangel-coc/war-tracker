@@ -44,49 +44,6 @@
       ]
     },
     {
-      "tag": "#GUUCLJ2V",
-      "name": "ZeuS",
-      "role": "member",
-      "townHallLevel": 19,
-      "warStars": 5575,
-      "warPreference": "in",
-      "attackWins": 0,
-      "donations": 0,
-      "donationsReceived": 0,
-      "heroes": [
-        {
-          "name": "Barbarian King",
-          "level": 110,
-          "maxLevel": 115
-        },
-        {
-          "name": "Archer Queen",
-          "level": 111,
-          "maxLevel": 115
-        },
-        {
-          "name": "Grand Warden",
-          "level": 87,
-          "maxLevel": 90
-        },
-        {
-          "name": "Royal Champion",
-          "level": 55,
-          "maxLevel": 60
-        },
-        {
-          "name": "Minion Prince",
-          "level": 95,
-          "maxLevel": 100
-        },
-        {
-          "name": "Dragon Duke",
-          "level": 27,
-          "maxLevel": 30
-        }
-      ]
-    },
-    {
       "tag": "#PCYCVCCUU",
       "name": "Robb",
       "role": "admin",
@@ -352,7 +309,7 @@
       "warStars": 1048,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 2442,
+      "donations": 2525,
       "donationsReceived": 3343,
       "heroes": [
         {
@@ -611,7 +568,7 @@
       "warPreference": "in",
       "attackWins": 0,
       "donations": 569,
-      "donationsReceived": 601,
+      "donationsReceived": 684,
       "heroes": [
         {
           "name": "Barbarian King",

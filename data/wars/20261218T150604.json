@@ -13,7 +13,7 @@
     "badge": "https://api-assets.clashofclans.com/badges/200/9gu7ZfUljm0fX4EftXljEz2w3cvSqH68XTvkKSjjtqk.png",
     "stars": 60,
     "destructionPercentage": 100,
-    "attacks": 28,
+    "attacks": 35,
     "members": [
       {
         "tag": "#2UYY8JYPP",
@@ -135,7 +135,22 @@
         "name": ".eng-galing.",
         "townhallLevel": 15,
         "mapPosition": 13,
-        "attacks": [],
+        "attacks": [
+          {
+            "defenderTag": "#YUP99G80G",
+            "stars": 2,
+            "destructionPercentage": 71,
+            "order": 50,
+            "duration": 180
+          },
+          {
+            "defenderTag": "#2UQJJYG9R",
+            "stars": 2,
+            "destructionPercentage": 63,
+            "order": 51,
+            "duration": 164
+          }
+        ],
         "opponentAttacks": 1
       },
       {
@@ -298,7 +313,22 @@
         "name": ".PENGGAPLUK.",
         "townhallLevel": 15,
         "mapPosition": 15,
-        "attacks": [],
+        "attacks": [
+          {
+            "defenderTag": "#2P922C0JR",
+            "stars": 2,
+            "destructionPercentage": 62,
+            "order": 48,
+            "duration": 111
+          },
+          {
+            "defenderTag": "#YUP99G80G",
+            "stars": 1,
+            "destructionPercentage": 49,
+            "order": 49,
+            "duration": 106
+          }
+        ],
         "opponentAttacks": 0
       },
       {
@@ -352,6 +382,13 @@
             "destructionPercentage": 59,
             "order": 27,
             "duration": 88
+          },
+          {
+            "defenderTag": "#2UQJJYG9R",
+            "stars": 2,
+            "destructionPercentage": 58,
+            "order": 52,
+            "duration": 88
           }
         ],
         "opponentAttacks": 1
@@ -361,7 +398,22 @@
         "name": "--ampatuan--",
         "townhallLevel": 18,
         "mapPosition": 4,
-        "attacks": [],
+        "attacks": [
+          {
+            "defenderTag": "#2P922C0JR",
+            "stars": 1,
+            "destructionPercentage": 52,
+            "order": 53,
+            "duration": 77
+          },
+          {
+            "defenderTag": "#8JV2PPPP",
+            "stars": 1,
+            "destructionPercentage": 51,
+            "order": 54,
+            "duration": 54
+          }
+        ],
         "opponentAttacks": 1
       },
       {
