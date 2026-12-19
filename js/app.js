@@ -1,11 +1,11 @@
-import { CONFIG } from './config.js?v=278f554f';
-import { hashPassphrase } from './hash.js?v=278f554f';
-import { isClanMember, normalizeTag } from './gate.js?v=278f554f';
-import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=278f554f';
-import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=278f554f';
-import { buildLineup, livePins, activityUsable, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=278f554f';
-import { checkInList, lastActive, lastActiveText } from './checkin.js?v=278f554f';
-import { joinInfo, membershipText, playerWars } from './players.js?v=278f554f';
+import { CONFIG } from './config.js?v=6c836bf5';
+import { hashPassphrase } from './hash.js?v=6c836bf5';
+import { isClanMember, normalizeTag } from './gate.js?v=6c836bf5';
+import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=6c836bf5';
+import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=6c836bf5';
+import { buildLineup, livePins, activityUsable, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=6c836bf5';
+import { checkInList, lastActive, lastActiveText } from './checkin.js?v=6c836bf5';
+import { joinInfo, membershipText, playerWars } from './players.js?v=6c836bf5';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -789,6 +789,9 @@ function lineupBox(p, inLineup) {
   });
 }
 
+// The game has no "last online": Active is the last change we saw in numbers that only move when someone plays
+const ACTIVE_TIP = 'The game has no last online: this is the last time their donations, builder trophies, XP or attack wins changed';
+
 function lineupTable(rows, { withPosition = false, withActive = false } = {}) {
   const head = h('tr', {},
     withPosition ? h('th', { class: 'num' }, '#') : null,
@@ -799,7 +802,7 @@ function lineupTable(rows, { withPosition = false, withActive = false } = {}) {
     h('th', { class: 'num spot', title: 'Survey: gets a spot or no spot. Blank: as suggested.' }, 'Spot'),
     h('th', { class: 'in-col', title: 'In this lineup. Leaders tick to add, untick to remove.' }, 'In'),
     h('th', { class: 'why-col' }, 'Why'),
-    withActive ? h('th', { class: 'active-col', title: 'When we last saw them active in the game' }, 'Active') : null,
+    withActive ? h('th', { class: 'active-col', title: ACTIVE_TIP }, 'Last played') : null,
     lineupView.canEdit ? h('th', { class: 'hide-sm marked-by' }, 'Marked by') : null); // who marked is for leaders only
   const body = rows.map((p) => h('tr', { class: p.out ? 'marked-out' : '' },
     withPosition ? h('td', { class: 'num dim' }, p.position) : null,
@@ -1420,7 +1423,7 @@ function setupCheckIn(wars, members, roster, activity) {
 
   $('checkin-wrap').hidden = !list.length;
   $('checkin-table').replaceChildren(
-    h('thead', {}, h('tr', {}, h('th', { class: 'sticky-col' }, 'Player'), h('th', {}, 'Why'), h('th', {}, 'Active'))),
+    h('thead', {}, h('tr', {}, h('th', { class: 'sticky-col' }, 'Player'), h('th', {}, 'Why'), h('th', { title: ACTIVE_TIP }, 'Last played'))),
     h('tbody', {}, list.map((p) => h('tr', {},
       nameCell(p.name, p.townHallLevel, p.tag),
       h('td', { class: 'why' }, p.reasons.join(', ')),
