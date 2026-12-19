@@ -328,7 +328,6 @@ input[type=checkbox] { width: 1.15rem; height: 1.15rem; accent-color: var(--gold
 .iconbtn:hover { color: #fff; }
 .iconbtn:disabled { opacity: .5; cursor: default; }
 .iconbtn:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
-#bench-table tr.marked-out td.why { color: var(--table-bad); } /* marked out by a leader: never picked */
 
 /* Quick filters above the Stats table */
 .filters { display: flex; flex-wrap: wrap; gap: .4rem; margin: .5rem 0 .75rem; }

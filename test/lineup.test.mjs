@@ -337,5 +337,5 @@ test('marked out: never picked, not counted ready, listed last in next in line',
   assert.equal(r.ready, 5);
   assert.equal(r.waiting, 0);
   assert.deepEqual(r.bench.slice(-2).map((p) => p.tag).sort(), ['#N0', '#N1']);
-  assert.ok(r.bench.slice(-2).every((p) => p.out && /^Marked out/.test(p.reason)));
+  assert.ok(r.bench.slice(-2).every((p) => p.out && /^Set out/.test(p.reason)));
 });

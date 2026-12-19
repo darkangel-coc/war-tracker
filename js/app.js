@@ -1,11 +1,11 @@
-import { CONFIG } from './config.js?v=a27540eb';
-import { hashPassphrase } from './hash.js?v=a27540eb';
-import { isClanMember, normalizeTag } from './gate.js?v=a27540eb';
-import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=a27540eb';
-import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=a27540eb';
-import { buildLineup, livePins, activityUsable, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=a27540eb';
-import { checkInList, lastActive, lastActiveText } from './checkin.js?v=a27540eb';
-import { joinInfo, membershipText, playerWars } from './players.js?v=a27540eb';
+import { CONFIG } from './config.js?v=e157cd5c';
+import { hashPassphrase } from './hash.js?v=e157cd5c';
+import { isClanMember, normalizeTag } from './gate.js?v=e157cd5c';
+import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=e157cd5c';
+import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=e157cd5c';
+import { buildLineup, livePins, activityUsable, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=e157cd5c';
+import { checkInList, lastActive, lastActiveText } from './checkin.js?v=e157cd5c';
+import { joinInfo, membershipText, playerWars } from './players.js?v=e157cd5c';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -766,13 +766,13 @@ function lineupTable(rows, { withPosition = false, withActive = false } = {}) {
     lineupView.canEdit ? markedByCell(lineupView.pinned.get(p.tag) ?? lineupView.added.get(p.tag) ?? lineupView.dropped.get(p.tag) ?? lineupView.out.get(p.tag)) : null));
   // Marked out come last: a divider row above them, like "Resting this round" on the league plan
   const firstOut = rows.findIndex((p) => p.out);
-  if (firstOut >= 0) body.splice(firstOut, 0, h('tr', { class: 'sep' }, h('td', { colspan: head.children.length }, 'Marked out')));
+  if (firstOut >= 0) body.splice(firstOut, 0, h('tr', { class: 'sep' }, h('td', { colspan: head.children.length }, 'Set out')));
   return [h('thead', {}, head), h('tbody', {}, body)];
 }
 
 function renderLineup() {
   // Out = marked out on the shared list (the in-game war switch is only shown, see lineup.js). Leavers drop off.
-  // Marked-out players are never picked: they are listed last in next in line, in red.
+  // Marked-out players are never picked: they are listed last in next in line, under a divider.
   const available = lineupView.members.filter((m) => !lineupView.out.has(m.tag));
 
   const build = () => buildLineup({

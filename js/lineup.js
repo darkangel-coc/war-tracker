@@ -37,8 +37,8 @@
 //  4. The picked players are listed strongest first, which is the suggested map order.
 //  5. Everyone else is "next in line", in the same order.
 
-import { statsFromWars, isEnded, newStarsByOrder, roundPct } from './stats.js?v=a27540eb';
-import { joinInfo, fmtDay } from './players.js?v=a27540eb';
+import { statsFromWars, isEnded, newStarsByOrder, roundPct } from './stats.js?v=e157cd5c';
+import { joinInfo, fmtDay } from './players.js?v=e157cd5c';
 
 export const WINDOW = 8;
 export const RELIABLE_AT = 0.8;
@@ -164,7 +164,7 @@ export function explain(p, windowWars, picked) {
 function explainParts(p, windowWars, picked) {
   const strength = strengthText(p);
   const join = (...parts) => [...parts, p.warOff ? 'war off' : ''].filter(Boolean).join(' · ');
-  if (p.out) return join('Marked out', strength);
+  if (p.out) return join('Set out', strength);
   if (p.pinned) return join(picked ? 'Set in' : 'Set in, no room', strength);
   if (p.dropped) return join('Removed', strength);
   if (p.added) return join(picked ? 'Added' : 'Added, no room', strength);
