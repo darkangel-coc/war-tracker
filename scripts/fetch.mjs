@@ -92,13 +92,13 @@ export function makeFetchMarks(url, fetchImpl = fetch) {
   return async function fetchMarks() {
     const res = await fetchImpl(`${url}/availability`);
     if (!res.ok) throw new Error(`marks: ${res.status}`);
-    const { out = [], in: pinned = [] } = await res.json();
+    const { out = [], in: pinned = [], add = [], drop = [] } = await res.json(); // add / drop: the leaders' lineup checkbox
     let cwlOut = [], cwlIn = [];
     try {
       const league = await fetchImpl(`${url}/cwl/picks`);
       if (league.ok) ({ out: cwlOut = [], in: cwlIn = [] } = await league.json());
     } catch {}
-    return { out, in: pinned, cwlOut, cwlIn };
+    return { out, in: pinned, add, drop, cwlOut, cwlIn };
   };
 }
 
@@ -119,13 +119,23 @@ async function saveWarPlan({ dataDir, currentId, marks, now, log }) {
   const roster = await readJson(path.join(dataDir, 'roster.json'));
   const activity = await readJson(path.join(dataDir, 'activity.json'));
   const out = new Set(marks.out.map((o) => o.tag));
+  // Marks are made before the war is found, so they count for it: only marks older than the war before it are stale
+  const live = (list) => new Set(livePins(list ?? [], wars.filter((w) => w.id !== war.id)).map((m) => m.tag));
   const inactive = new Set(checkInList({ members, wars, roster, activity, now: new Date(now) }).list.map((p) => p.tag));
   const { lineup } = buildLineup({
     members: members.filter((m) => !out.has(m.tag)), wars, teamSize: war.teamSize, roster, rotateAfter: 0, inactive,
-    // In marks are made before the war is found, so they count for it: only marks older than the war before it are stale
-    pinned: new Set(livePins(marks.in, wars.filter((w) => w.id !== war.id)).map((m) => m.tag)),
+    pinned: live(marks.in),
+    added: live(marks.add), // the lineup checkbox: ticked in or unticked out by hand
+    dropped: live(marks.drop),
   });
-  const changed = await writeIfChanged(file, toJson({ ...war, plan: { tags: lineup.map((p) => p.tag), pinned: lineup.filter((p) => p.pinned).map((p) => p.tag), out: members.filter((m) => out.has(m.tag)).map((m) => m.tag) } }));
+  // Players a leader ticked in by hand are not the rules' suggestion: they go in `added`, so the page shows them as added
+  const plan = {
+    tags: lineup.filter((p) => !p.added).map((p) => p.tag),
+    pinned: lineup.filter((p) => p.pinned).map((p) => p.tag),
+    added: lineup.filter((p) => p.added).map((p) => p.tag),
+    out: members.filter((m) => out.has(m.tag)).map((m) => m.tag),
+  };
+  const changed = await writeIfChanged(file, toJson({ ...war, plan }));
   log(`War plan ${currentId}: ${lineup.length} suggested, ${changed ? 'saved' : 'unchanged'}.`);
 }
 

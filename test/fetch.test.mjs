@@ -353,12 +353,12 @@ test('a war in preparation gets a plan once (marks respected); a later change to
   await run({ fetchJson: fakeApi({ war: rawWar('preparation') }), dataDir, log: quiet, fetchMarks }); // first run: members not saved yet
   assert.equal((await savedWar(dataDir)).plan, undefined);
   await run({ fetchJson: fakeApi({ war: rawWar('preparation') }), dataDir, log: quiet, fetchMarks });
-  assert.deepEqual((await savedWar(dataDir)).plan, { tags: ['#A'], pinned: [], out: ['#B'] });
+  assert.deepEqual((await savedWar(dataDir)).plan, { tags: ['#A'], pinned: [], added: [], out: ['#B'] });
   marks.out = [];
   marks.in = [{ tag: '#B' }]; // the roster is locked now: a later change must not rewrite the plan
   await run({ fetchJson: fakeApi({ war: rawWar('preparation') }), dataDir, log: quiet, fetchMarks });
   await run({ fetchJson: fakeApi({ war: rawWar('inWar') }), dataDir, log: quiet, fetchMarks });
-  assert.deepEqual((await savedWar(dataDir)).plan, { tags: ['#A'], pinned: [], out: ['#B'] });
+  assert.deepEqual((await savedWar(dataDir)).plan, { tags: ['#A'], pinned: [], added: [], out: ['#B'] });
 });
 
 test('a failing marks call does not stop the fetch', async () => {
@@ -367,6 +367,17 @@ test('a failing marks call does not stop the fetch', async () => {
   await run({ fetchJson: fakeApi({ war: rawWar('preparation') }), dataDir, log: (l) => logs.push(l), fetchMarks: async () => { throw new Error('down'); } });
   assert.ok(logs.some((l) => /Marks skipped: down/.test(l)));
   assert.ok((await savedWar(dataDir)).id);
+});
+
+test('a player ticked in by hand is saved as added, not as suggested; an unticked one is left out of the plan', async () => {
+  const dataDir = await tmp();
+  const fetchMarks = async () => ({ out: [], in: [], add: [{ tag: '#B' }], drop: [{ tag: '#A' }] });
+  await run({ fetchJson: fakeApi({ war: rawWar('preparation') }), dataDir, log: quiet, fetchMarks }); // first run: members not saved yet
+  await run({ fetchJson: fakeApi({ war: rawWar('preparation') }), dataDir, log: quiet, fetchMarks });
+  const { plan } = await savedWar(dataDir);
+  assert.deepEqual(plan.added, ['#B']);
+  assert.ok(!plan.tags.includes('#B'));
+  assert.ok(!plan.tags.includes('#A'));
 });
 
 test('a league round in preparation gets a plan (with set-in tags), kept after the round starts', async () => {
@@ -390,7 +401,7 @@ test('a league round in preparation gets a plan (with set-in tags), kept after t
 test('makeFetchMarks reads the war marks and the league marks; an older Worker leaves the league list empty', async () => {
   const { makeFetchMarks } = await import('../scripts/fetch.mjs');
   const reply = (path) => ({
-    '/availability': { out: [{ tag: '#O' }], in: [{ tag: '#I' }] },
+    '/availability': { out: [{ tag: '#O' }], in: [{ tag: '#I' }], add: [{ tag: '#A' }], drop: [{ tag: '#D' }] },
     '/cwl/picks': { out: [{ tag: '#CO' }], in: [{ tag: '#CI' }] },
   }[path]);
   const fetchImpl = async (url) => {
@@ -398,7 +409,7 @@ test('makeFetchMarks reads the war marks and the league marks; an older Worker l
     return body ? Response.json(body) : new Response('nope', { status: 404 });
   };
   const marks = await makeFetchMarks('https://w.test', fetchImpl)();
-  assert.deepEqual([marks.out, marks.in, marks.cwlOut, marks.cwlIn].map((l) => l.map((m) => m.tag)), [['#O'], ['#I'], ['#CO'], ['#CI']]);
+  assert.deepEqual([marks.out, marks.in, marks.add, marks.drop, marks.cwlOut, marks.cwlIn].map((l) => l.map((m) => m.tag)), [['#O'], ['#I'], ['#A'], ['#D'], ['#CO'], ['#CI']]);
   const old = await makeFetchMarks('https://w.test', async (url) => (new URL(url).pathname === '/availability' ? Response.json({ out: [], in: [] }) : new Response('nope', { status: 404 })))();
   assert.deepEqual([old.cwlOut, old.cwlIn], [[], []]);
 });
