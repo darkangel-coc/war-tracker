@@ -307,7 +307,7 @@
             "duration": 133
           }
         ],
-        "opponentAttacks": 0
+        "opponentAttacks": 1
       },
       {
         "tag": "#YVRRVVU9J",
@@ -379,9 +379,9 @@
     "name": "Oms Avengers",
     "clanLevel": 25,
     "badge": "https://api-assets.clashofclans.com/badges/200/Z8NigXzoxdvA8ppFLa0Mu5kvYEdU46AcEkrgbq4CBNQ.png",
-    "stars": 34,
-    "destructionPercentage": 63.45,
-    "attacks": 17,
+    "stars": 36,
+    "destructionPercentage": 66.35,
+    "attacks": 18,
     "members": [
       {
         "tag": "#2UQJJYG9R",
