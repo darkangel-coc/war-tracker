@@ -30,13 +30,15 @@
 //  3b. Rotation (casual daily wars): a picked player who played the last ROTATE_AFTER+ wars in a row rests,
 //     if a reliable/fine/new player is waiting on the bench. Longest streak rests first; ties rest the
 //     weaker player first, so the war stays as strong as possible.
-//  3c. War size (the size picked by hand caps the lineup; with none picked nobody ready is cut: the lineup is all ready players, 5 to 50, and the page warns if that is not a multiple of 5): the suggested size is the largest standard size (SIZES) that the "ready" players fill.
+//  3c. War size caps the lineup: the size picked by hand, or with none picked the suggested size, the largest standard
+//      size (SIZES) that the "ready" players fill. Ready players beyond it wait in next in line. A leader's ticks come on
+//      top: ticking a player in adds them, unticking one removes them, and nobody else moves to make the size.
 //     Ready = reliable, fine, or new/returning and active (shaky and inactive players are not counted).
 //  4. The picked players are listed strongest first, which is the suggested map order.
 //  5. Everyone else is "next in line", in the same order.
 
-import { statsFromWars, isEnded, newStarsByOrder, roundPct } from './stats.js?v=0ee0f518';
-import { joinInfo, fmtDay } from './players.js?v=0ee0f518';
+import { statsFromWars, isEnded, newStarsByOrder, roundPct } from './stats.js?v=12323db2';
+import { joinInfo, fmtDay } from './players.js?v=12323db2';
 
 export const WINDOW = 8;
 export const RELIABLE_AT = 0.8;
@@ -179,7 +181,7 @@ function explainParts(p, windowWars, picked) {
   }
 }
 
-export function buildLineup({ members, wars, teamSize, window = WINDOW, roster = null, rotateAfter = ROTATE_AFTER, inactive = new Set(), pinned = new Set(), added = new Set(), dropped = new Set(), uncapped = false }) {
+export function buildLineup({ members, wars, teamSize, window = WINDOW, roster = null, rotateAfter = ROTATE_AFTER, inactive = new Set(), pinned = new Set(), added = new Set(), dropped = new Set() }) {
   const ended = wars.filter(isEnded).sort((a, b) => b.id.localeCompare(a.id));
   const recent = ended.slice(0, window);
   const stats = new Map(statsFromWars(recent).map((s) => [s.tag, s]));
@@ -206,22 +208,21 @@ export function buildLineup({ members, wars, teamSize, window = WINDOW, roster =
       status,
       added: added.has(m.tag) && !pinned.has(m.tag),
       dropped: dropped.has(m.tag) && !pinned.has(m.tag), // unticked by a leader: never picked (a set-in still wins)
-      tier: added.has(m.tag) ? Math.min(TIER[status], 1) : TIER[status], // added by hand: counts as ready, whatever the record
+      tier: TIER[status],
       stat,
       pinned: pinned.has(m.tag),
     };
   });
 
-  // Players marked "In" by a leader come first, whatever their tier; the rest follow the usual order
-  const ranked = [...players].sort((a, b) => b.pinned - a.pinned || b.added - a.added || byPick(a, b));
-  // Uncapped (size not picked by hand): everyone ready is in, even when that is not a multiple of 5; the page warns and the planner adjusts
-  const readyCount = players.filter((p) => !p.dropped && (p.tier <= 1 || p.pinned)).length;
-  const wanted = uncapped ? Math.min(Math.max(readyCount, SIZES[0]), SIZES[SIZES.length - 1]) : teamSize;
-  const size = Math.max(0, Math.min(wanted, players.length));
-  const pickable = ranked.filter((p) => !p.dropped);
-  let picks = pickable.slice(0, size);
-  let rest = [...pickable.slice(size), ...ranked.filter((p) => p.dropped)];
-
+  // The rules' pick, as if no leader had ticked or unticked anyone: players set in first, whatever their tier, then the
+  // usual order, up to the war size (picked by hand, or the suggested size). Ready players beyond it wait in next in line.
+  const natural = [...players].sort((a, b) => b.pinned - a.pinned || byPick(a, b));
+  const readyCount = players.filter((p) => p.tier <= 1 || p.pinned).length; // the rules' count: ticks never move the suggested size
+  const size = Math.max(0, Math.min(teamSize, players.length));
+  // A leader's ticks then change the count: a player ticked in joins on top, one unticked leaves and nobody fills the spot
+  let picks = [...natural.slice(0, size).filter((p) => !p.dropped), ...natural.slice(size).filter((p) => p.added)];
+  const pickedTags = new Set(picks.map((p) => p.tag));
+  let rest = [...natural.filter((p) => !pickedTags.has(p.tag) && !p.dropped), ...natural.filter((p) => p.dropped)];
   let rested = [];
   if (rotateAfter > 0) {
     const waiting = rest.filter((p) => p.tier <= 1 && !p.dropped);
@@ -241,7 +242,8 @@ export function buildLineup({ members, wars, teamSize, window = WINDOW, roster =
   const lineup = picks.sort((a, b) => b.pinned - a.pinned || byStrength(a, b)).map((p, i) => ({ ...p, position: i + 1, reason: explain(p, recent.length, true) }));
   const bench = [...rested, ...rest].map((p) => ({ ...p, reason: explain(p, recent.length, false) }));
   const ready = readyCount;
-  return { lineup, bench, windowWars: recent.length, teamSize: size, rotated: rested.length, ready, suggestedSize: suggestSize(ready) };
+  const waiting = bench.filter((p) => p.tier <= 1 && !p.dropped).length; // ready, left out only by the size
+  return { lineup, bench, windowWars: recent.length, teamSize: size, rotated: rested.length, ready, waiting, suggestedSize: suggestSize(ready) };
 }
 
 const average = (list) => list.reduce((n, x) => n + x, 0) / list.length;

@@ -290,39 +290,41 @@ test('thMatchup compares the strongest of each side', async () => {
   assert.equal(thMatchup([17, 17], [15, 15]).band, 'clear');
 });
 
-test('uncapped: every ready player is in the lineup, even off a multiple of 5', () => {
+test('capped at the war size: ready players beyond it wait in next in line', () => {
   const members = Array.from({ length: 7 }, (_, i) => member(`#N${i}`, `N${i}`, 15)); // all new = ready
-  const capped = buildLineup({ members, wars: [], teamSize: 5 });
-  assert.equal(capped.lineup.length, 5);
-  const open = buildLineup({ members, wars: [], teamSize: 5, uncapped: true });
-  assert.equal(open.lineup.length, 7);
-  assert.equal(open.bench.length, 0);
+  const r = buildLineup({ members, wars: [], teamSize: 5 });
+  assert.equal(r.lineup.length, 5);
+  assert.equal(r.bench.length, 2);
+  assert.equal(r.ready, 7);
+  assert.equal(r.suggestedSize, 5);
 });
 
-test('added by hand: a shaky player counts as ready, is picked, and is not rested', () => {
+test('added by hand: the player joins on top of the size, nobody is pushed out, and the suggested size stays', () => {
   const wars = [
     war('2', [['#A', 'A', 2], ['#S', 'S', 0]]),
     war('1', [['#A', 'A', 2], ['#S', 'S', 0]]),
   ];
-  const members = [member('#A', 'A', 15), member('#S', 'S', 15)];
-  const plain = buildLineup({ members, wars, teamSize: 5, uncapped: true });
-  assert.deepEqual(plain.lineup.map((p) => p.tag), ['#A', '#S']); // minimum size 5 fills with the shaky anyway
-  const r = buildLineup({ members: [...members, member('#X', 'X', 14)], wars, teamSize: 1, added: new Set(['#S']) });
-  assert.equal(r.lineup[0].tag, '#S');
-  assert.match(r.lineup[0].reason, /^Added/);
-  assert.equal(r.lineup[0].pinned, false);
-  assert.equal(r.ready, 3); // A, X new, S added
+  const members = [member('#A', 'A', 15), member('#S', 'S', 15), member('#X', 'X', 14)];
+  const plain = buildLineup({ members, wars, teamSize: 1 });
+  assert.deepEqual(plain.lineup.map((p) => p.tag), ['#A']);
+  const r = buildLineup({ members, wars, teamSize: 1, added: new Set(['#S']) });
+  assert.deepEqual(r.lineup.map((p) => p.tag).sort(), ['#A', '#S']); // A keeps the spot, S comes on top
+  assert.match(r.lineup.find((p) => p.tag === '#S').reason, /^Added/);
+  assert.equal(r.lineup.find((p) => p.tag === '#S').pinned, false);
+  assert.equal(r.ready, plain.ready); // ticks never move the suggested size
+  assert.equal(r.suggestedSize, plain.suggestedSize);
 });
 
-test('dropped by a leader: a ready player leaves the lineup, waits in next in line, and is not counted ready', () => {
+test('dropped by a leader: the player leaves, nobody fills the spot, and the suggested size stays', () => {
   const members = Array.from({ length: 6 }, (_, i) => member(`#N${i}`, `N${i}`, 15));
-  const r = buildLineup({ members, wars: [], teamSize: 5, uncapped: true, dropped: new Set(['#N0']) });
-  assert.equal(r.lineup.length, 5);
-  assert.ok(!r.lineup.some((p) => p.tag === '#N0'));
-  assert.match(r.bench.find((p) => p.tag === '#N0').reason, /^Removed/);
-  assert.equal(r.ready, 5);
-  const capped = buildLineup({ members, wars: [], teamSize: 10, dropped: new Set(['#N0']) });
-  assert.equal(capped.lineup.length, 5); // never used to fill a bigger size
-  const pinned = buildLineup({ members, wars: [], teamSize: 5, dropped: new Set(['#N0']), pinned: new Set(['#N0']) });
-  assert.ok(pinned.lineup.some((p) => p.tag === '#N0')); // set in wins
+  const plain = buildLineup({ members, wars: [], teamSize: 5 });
+  const gone = plain.lineup[0].tag;
+  const r = buildLineup({ members, wars: [], teamSize: 5, dropped: new Set([gone]) });
+  assert.equal(r.lineup.length, 4);
+  assert.ok(!r.lineup.some((p) => p.tag === gone));
+  assert.match(r.bench.find((p) => p.tag === gone).reason, /^Removed/);
+  assert.equal(r.ready, 6);
+  assert.equal(r.waiting, 1); // the sixth, still ready, left out only by the size
+  const pinned = buildLineup({ members, wars: [], teamSize: 5, dropped: new Set([gone]), pinned: new Set([gone]) });
+  assert.ok(pinned.lineup.some((p) => p.tag === gone)); // set in wins
 });

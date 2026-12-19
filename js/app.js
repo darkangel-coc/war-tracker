@@ -1,11 +1,11 @@
-import { CONFIG } from './config.js?v=0ee0f518';
-import { hashPassphrase } from './hash.js?v=0ee0f518';
-import { isClanMember, normalizeTag } from './gate.js?v=0ee0f518';
-import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=0ee0f518';
-import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=0ee0f518';
-import { buildLineup, livePins, activityUsable, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=0ee0f518';
-import { checkInList, lastActive, lastActiveText } from './checkin.js?v=0ee0f518';
-import { joinInfo, membershipText, playerWars } from './players.js?v=0ee0f518';
+import { CONFIG } from './config.js?v=12323db2';
+import { hashPassphrase } from './hash.js?v=12323db2';
+import { isClanMember, normalizeTag } from './gate.js?v=12323db2';
+import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=12323db2';
+import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=12323db2';
+import { buildLineup, livePins, activityUsable, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=12323db2';
+import { checkInList, lastActive, lastActiveText } from './checkin.js?v=12323db2';
+import { joinInfo, membershipText, playerWars } from './players.js?v=12323db2';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -765,7 +765,7 @@ function renderLineup() {
 
   const build = () => buildLineup({
     inactive: lineupView.inactive, pinned: new Set(lineupView.pinned.keys()), added: new Set(lineupView.added.keys()), dropped: new Set(lineupView.dropped.keys()), members: available, wars: lineupView.wars, teamSize: lineupView.teamSize, roster: lineupView.roster,
-    rotateAfter: lineupView.rotate ? ROTATE_AFTER : 0, uncapped: !lineupView.sizeManual,
+    rotateAfter: lineupView.rotate ? ROTATE_AFTER : 0,
   });
   let result = build();
   // Follow the suggested war size until someone picks a size by hand
@@ -774,8 +774,8 @@ function renderLineup() {
     $('lineup-size').value = String(result.suggestedSize);
     result = build();
   }
-  const { lineup, bench, windowWars, rotated, ready, suggestedSize } = result;
-  renderSizeHint(ready, suggestedSize, lineup.length);
+  const { lineup, bench, windowWars, rotated, ready, waiting, suggestedSize } = result;
+  renderSizeHint(ready, suggestedSize, lineup.length, waiting);
   const notes = [
     !lineupView.members.length ? 'No members yet' : windowWars ? `Based on the last ${windowWars} war${windowWars === 1 ? '' : 's'}` : 'Ranked by town hall and heroes until wars finish',
     lineup.length < lineupView.teamSize ? `only ${available.length} available` : '',
@@ -846,7 +846,7 @@ function renderMatchup(box, ours, theirs) {
     h('div', { class: 'matchup-ends' }, h('span', {}, `Them ${m.them.toFixed(1)}`), h('span', {}, `Us ${m.us.toFixed(1)}`)));
 }
 
-function renderSizeHint(ready, suggested, inLineup) {
+function renderSizeHint(ready, suggested, inLineup, waiting) {
   const box = $('size-hint-main');
   if (!lineupView.members.length) { box.replaceChildren(); return; }
   // "20 vs 20 · 20 ready"; "Suggested" only when the size picked is not the suggested one
@@ -854,18 +854,15 @@ function renderSizeHint(ready, suggested, inLineup) {
   // The same card as the CWL lock notice: a gold edge only when something needs a look (another size is suggested, or nearly everyone is set in)
   $('size-hint').classList.toggle('attn', differs || lineupView.pinned.size >= 0.8 * lineupView.teamSize);
   const parts = [h('span', {}, h('b', {}, differs ? `Suggested: ${suggested} vs ${suggested}` : `${suggested} vs ${suggested}`), ` · ${ready} ready`)];
-  // Ready players beyond the size are benched without being marked out: warn, the planner decides
-  const left = Math.min(ready, lineupView.members.length) - inLineup;
-  // Back to the automatic size (every ready player in). Also offered when a hand-picked size equals the suggested one
-  // but still leaves ready players out, or there would be no way back short of reloading the page.
-  if (differs || (lineupView.sizeManual && left > 0)) {
+  if (differs) {
     parts.push(h('button', { class: 'btn small', type: 'button', on: { click: () => {
       lineupView.sizeManual = false;
       renderLineup();
-    } } }, differs ? `Use ${suggested}` : `Put all ${inLineup + left} in`));
+    } } }, `Use ${suggested}`));
   }
-  if (left > 0) parts.push(h('span', { class: 'warn-text' }, `${left} ready player${left === 1 ? '' : 's'} left out of the ${inLineup}`));
-  else if (inLineup % 5) parts.push(h('span', { class: 'warn-text' }, `${inLineup} in the lineup: remove ${inLineup % 5} or add ${5 - inLineup % 5} for a valid war size`));
+  // Ticks can leave the lineup off a war size: warn. Otherwise ready players beyond the size are expected: a plain note.
+  if (inLineup % 5) parts.push(h('span', { class: 'warn-text' }, `${inLineup} in the lineup: remove ${inLineup % 5} or add ${5 - inLineup % 5} for a valid war size`));
+  else if (waiting > 0) parts.push(h('span', { class: 'muted' }, `${waiting} more ready in next in line`));
   box.replaceChildren(...parts);
 }
 

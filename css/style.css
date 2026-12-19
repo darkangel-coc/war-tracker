@@ -398,6 +398,9 @@ td.setin { color: var(--table-good); }
   :is(#lineup-table, #bench-table) :is(td.why, td.active-col) { font-size: .85rem; }
   .mb-at { font-size: .72rem; }
   #bench-table :is(th.why-col, td.why) { width: 6rem; } /* Next in line has the Active column too: give Why a little less */
+  /* A set width, or a narrow screen squeezes them to nothing and their one-line text spills past the table's edge */
+  :is(#lineup-table, #bench-table) :is(th, td).active-col { width: 7.5rem; }
+  :is(#lineup-table, #bench-table) :is(th, td).marked-by { width: 7.5rem; }
 }
 @media (min-width: 1001px) { /* desktop: Active and Marked by get a set width and Why takes the rest, so Marked by never swallows the row */
   :is(#lineup-table, #bench-table) :is(th, td):nth-child(2) { width: 11rem; }
@@ -414,8 +417,10 @@ td.setin { color: var(--table-good); }
   :is(#lineup-table, #bench-table) :is(th, td):nth-child(3) { width: 4rem; }
   :is(#lineup-table, #bench-table) :is(th, td).spot { width: 5.5rem; }
   :is(#lineup-table, #bench-table) :is(th, td).in-col { width: 2.75rem; }
-  :is(#lineup-table, #bench-table) :is(th.why-col, td.why) { width: 11rem; } /* off to the right: scroll sideways to read it */
-  :is(#lineup-table, #bench-table) td.why { white-space: nowrap; }
+  /* Off to the right: scroll sideways to read them. Each column is wide enough for its text: a fixed-layout cell never
+     grows, so text wider than it ran past the table's edge. Most reasons fit on one line; a rare long one wraps. */
+  :is(#lineup-table, #bench-table) :is(th.why-col, td.why) { width: 17rem; }
+  :is(#lineup-table, #bench-table) :is(th, td).active-col { width: 8.5rem; }
 }
 .survey { display: inline-flex; gap: .15rem; }
 .key-item { white-space: nowrap; } /* the key wraps between items, never inside one */
