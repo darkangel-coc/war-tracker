@@ -1,6 +1,22 @@
 {
   "wars": [
     {
+      "id": "20261220T150006",
+      "state": "preparation",
+      "startTime": "2026-12-20T15:00:06Z",
+      "endTime": "2026-12-21T15:00:06Z",
+      "teamSize": 25,
+      "attacksPerMember": 2,
+      "opponentName": "urikzor",
+      "clanStars": 0,
+      "opponentStars": 0,
+      "clanDestruction": 0,
+      "opponentDestruction": 0,
+      "opponentBadge": "https://api-assets.clashofclans.com/badges/200/kfTSLlFSLsIqT4pU-aIzLV6b6MMGlei0EkYCcsA61Io.png",
+      "attacksUsed": 0,
+      "attacksAvailable": 50
+    },
+    {
       "id": "20261218T150604",
       "state": "warEnded",
       "startTime": "2026-12-18T15:06:04Z",
