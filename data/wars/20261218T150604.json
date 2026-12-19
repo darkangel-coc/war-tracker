@@ -11,16 +11,31 @@
     "name": "*Dark Angel 2™",
     "clanLevel": 22,
     "badge": "https://api-assets.clashofclans.com/badges/200/9gu7ZfUljm0fX4EftXljEz2w3cvSqH68XTvkKSjjtqk.png",
-    "stars": 54,
-    "destructionPercentage": 93.9,
-    "attacks": 24,
+    "stars": 58,
+    "destructionPercentage": 99.3,
+    "attacks": 26,
     "members": [
       {
         "tag": "#2UYY8JYPP",
         "name": "Ecyor <3",
         "townhallLevel": 19,
         "mapPosition": 2,
-        "attacks": [],
+        "attacks": [
+          {
+            "defenderTag": "#P2P9R00JU",
+            "stars": 3,
+            "destructionPercentage": 100,
+            "order": 41,
+            "duration": 110
+          },
+          {
+            "defenderTag": "#JG82VL",
+            "stars": 3,
+            "destructionPercentage": 100,
+            "order": 43,
+            "duration": 142
+          }
+        ],
         "opponentAttacks": 1
       },
       {
@@ -144,7 +159,7 @@
             "duration": 109
           }
         ],
-        "opponentAttacks": 2
+        "opponentAttacks": 3
       },
       {
         "tag": "#GPJQ80RQV",
@@ -238,7 +253,7 @@
             "duration": 128
           }
         ],
-        "opponentAttacks": 0
+        "opponentAttacks": 1
       },
       {
         "tag": "#CQP0G0CJ",
@@ -364,9 +379,9 @@
     "name": "Oms Avengers",
     "clanLevel": 25,
     "badge": "https://api-assets.clashofclans.com/badges/200/Z8NigXzoxdvA8ppFLa0Mu5kvYEdU46AcEkrgbq4CBNQ.png",
-    "stars": 31,
-    "destructionPercentage": 57.45,
-    "attacks": 15,
+    "stars": 34,
+    "destructionPercentage": 63.45,
+    "attacks": 17,
     "members": [
       {
         "tag": "#2UQJJYG9R",
