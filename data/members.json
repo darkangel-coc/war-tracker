@@ -306,10 +306,10 @@
       "name": "ChLoBeNa",
       "role": "admin",
       "townHallLevel": 18,
-      "warStars": 1045,
+      "warStars": 1048,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 2209,
+      "donations": 2257,
       "donationsReceived": 3343,
       "heroes": [
         {
@@ -349,7 +349,7 @@
       "name": "jhelbeth",
       "role": "admin",
       "townHallLevel": 16,
-      "warStars": 1734,
+      "warStars": 1737,
       "warPreference": "in",
       "attackWins": 0,
       "donations": 3,
@@ -567,7 +567,7 @@
       "warStars": 1981,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 492,
+      "donations": 569,
       "donationsReceived": 601,
       "heroes": [
         {
@@ -697,7 +697,7 @@
       "warPreference": "in",
       "attackWins": 0,
       "donations": 672,
-      "donationsReceived": 518,
+      "donationsReceived": 566,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -950,7 +950,7 @@
       "warPreference": "in",
       "attackWins": 0,
       "donations": 30,
-      "donationsReceived": 603,
+      "donationsReceived": 680,
       "heroes": [
         {
           "name": "Barbarian King",
