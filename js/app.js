@@ -1,11 +1,11 @@
-import { CONFIG } from './config.js?v=5b504634';
-import { hashPassphrase } from './hash.js?v=5b504634';
-import { isClanMember, normalizeTag } from './gate.js?v=5b504634';
-import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=5b504634';
-import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=5b504634';
-import { buildLineup, livePins, activityUsable, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=5b504634';
-import { checkInList, lastActive, lastActiveText, activityIsMinimum } from './checkin.js?v=5b504634';
-import { joinInfo, membershipText, playerWars } from './players.js?v=5b504634';
+import { CONFIG } from './config.js?v=1197002b';
+import { hashPassphrase } from './hash.js?v=1197002b';
+import { isClanMember, normalizeTag } from './gate.js?v=1197002b';
+import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=1197002b';
+import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=1197002b';
+import { buildLineup, livePins, activityUsable, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=1197002b';
+import { checkInList, lastActive, lastActiveText, activityIsMinimum } from './checkin.js?v=1197002b';
+import { joinInfo, membershipText, playerWars } from './players.js?v=1197002b';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -298,7 +298,7 @@ function renderWar(war, p) {
   const byTag = new Map(playerView.members.map((m) => [m.tag, m]));
   const left = (planned ? planCheck(war.plan, war.clan.members)?.left ?? [] : []).map((t) => byTag.get(t) ?? { tag: t, name: t });
   const leftRows = left.length ? [
-    h('tr', { class: 'sep' }, h('td', { colspan: 3 + cols.length }, `Suggested, not in the ${p === 'cwlactive' ? 'round' : 'war'}`)),
+    h('tr', { class: 'sep' }, h('td', { colspan: 3 + cols.length }, 'Dropped from lineup')),
     ...left.map((m) => h('tr', { class: 'rest' },
       h('td', { class: 'num dim' }, ''),
       nameCell(m.name, m.townHallLevel, m.tag),
