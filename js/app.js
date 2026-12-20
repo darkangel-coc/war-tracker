@@ -1,11 +1,11 @@
-import { CONFIG } from './config.js?v=1197002b';
-import { hashPassphrase } from './hash.js?v=1197002b';
-import { isClanMember, normalizeTag } from './gate.js?v=1197002b';
-import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=1197002b';
-import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=1197002b';
-import { buildLineup, livePins, activityUsable, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=1197002b';
-import { checkInList, lastActive, lastActiveText, activityIsMinimum } from './checkin.js?v=1197002b';
-import { joinInfo, membershipText, playerWars } from './players.js?v=1197002b';
+import { CONFIG } from './config.js?v=3da57e10';
+import { hashPassphrase } from './hash.js?v=3da57e10';
+import { isClanMember, normalizeTag } from './gate.js?v=3da57e10';
+import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=3da57e10';
+import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=3da57e10';
+import { buildLineup, livePins, activityUsable, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=3da57e10';
+import { checkInList, lastActive, lastActiveText, activityIsMinimum } from './checkin.js?v=3da57e10';
+import { joinInfo, membershipText, playerWars } from './players.js?v=3da57e10';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -958,7 +958,7 @@ function setupLineup(wars, members, roster, activity) {
   // Set ins and set outs are who is available, not edits to the suggestion: they stay.
   $('reset-suggested').addEventListener('click', async () => {
     const ticks = lineupView.added.size || lineupView.dropped.size;
-    if (ticks && !confirm('Reset the lineup to the suggestion? This clears every tick and untick for everyone. Set ins and set outs stay.')) return;
+    if (ticks && !confirm('Reset the lineup? This clears every tick and untick for everyone. Set ins and set outs stay.')) return;
     lineupView.sizeManual = false;
     if (lineupView.added.size) await changeOut('/availability/clear', { kind: 'add' });
     if (lineupView.dropped.size) await changeOut('/availability/clear', { kind: 'drop' });
