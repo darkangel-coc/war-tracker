@@ -271,22 +271,40 @@ export function updateRoster(roster, items, nowIso) {
 // The API has no "last online", so we watch numbers that only change when someone plays, and note the time of the
 // fetch where one changed. Home village trophies are left out: they also drop when others attack you offline.
 // Donations going down (season reset) is not activity.
-const activitySig = (m, player) => ({
+// war attacks count too: `w` is the number of war attacks they have made in the saved wars
+const activitySig = (m, player, warAttacks = 0) => ({
   d: m.donations ?? null, r: m.donationsReceived ?? null, b: m.builderBaseTrophies ?? null,
-  x: m.expLevel ?? null, a: player?.attackWins ?? null,
+  x: m.expLevel ?? null, a: player?.attackWins ?? null, w: warAttacks,
 });
 const went = (now, before, up = true) => now != null && before != null && (up ? now > before : now !== before);
 
-export function updateActivity(activity, items, players, nowIso) {
+/**
+ * `wars` are the saved wars. A new war attack is activity at the time we see it. Attacks from before we saw them have no
+ * time of their own, so the war's start counts: they attacked at some point after it (a lower bound, never too recent).
+ */
+export function updateActivity(activity, items, players, nowIso, wars = []) {
   const out = activity ? structuredClone(activity) : { players: {} };
   const byTag = new Map((players ?? []).map((p) => [p.tag, p]));
+  const warAttacks = new Map(); // tag -> { n: attacks made, since: start of the latest war they attacked in }
+  for (const w of wars) {
+    for (const m of w.clan?.members ?? []) {
+      if (!m.attacks?.length) continue;
+      const cur = warAttacks.get(m.tag) ?? { n: 0, since: null };
+      cur.n += m.attacks.length;
+      if (w.startTime && (!cur.since || w.startTime > cur.since)) cur.since = w.startTime;
+      warAttacks.set(m.tag, cur);
+    }
+  }
   for (const m of items) {
-    const sig = activitySig(m, byTag.get(m.tag));
+    const war = warAttacks.get(m.tag);
+    const sig = activitySig(m, byTag.get(m.tag), war?.n ?? 0);
     const prev = out.players[m.tag];
-    if (!prev) { out.players[m.tag] = { watchingSince: nowIso, lastActive: null, sig }; continue; }
+    if (!prev) { out.players[m.tag] = { watchingSince: nowIso, lastActive: war?.since ?? null, sig }; continue; }
     const p = prev.sig ?? {};
-    if (went(sig.d, p.d) || went(sig.r, p.r) || went(sig.b, p.b, false) || went(sig.x, p.x) || went(sig.a, p.a)) {
+    if (went(sig.d, p.d) || went(sig.r, p.r) || went(sig.b, p.b, false) || went(sig.x, p.x) || went(sig.a, p.a) || went(sig.w, p.w)) {
       prev.lastActive = nowIso;
+    } else if (war?.since && (!prev.lastActive || war.since > prev.lastActive)) {
+      prev.lastActive = war.since;
     }
     prev.sig = sig;
   }
@@ -297,7 +315,7 @@ export function updateActivity(activity, items, players, nowIso) {
 async function saveActivity({ dataDir, items, players, now, log }) {
   if (!items.length) return;
   const file = path.join(dataDir, 'activity.json');
-  const next = updateActivity(await readJson(file), items, players, new Date(now).toISOString().replace(/\.\d{3}Z$/, 'Z'));
+  const next = updateActivity(await readJson(file), items, players, new Date(now).toISOString().replace(/\.\d{3}Z$/, 'Z'), await readAllWars(dataDir));
   const changed = await writeIfChanged(file, toJson(next));
   log(`Activity: ${changed ? 'updated' : 'unchanged'}.`);
 }

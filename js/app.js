@@ -1,11 +1,11 @@
-import { CONFIG } from './config.js?v=a421720f';
-import { hashPassphrase } from './hash.js?v=a421720f';
-import { isClanMember, normalizeTag } from './gate.js?v=a421720f';
-import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=a421720f';
-import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=a421720f';
-import { buildLineup, livePins, activityUsable, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=a421720f';
-import { checkInList, lastActive, lastActiveText } from './checkin.js?v=a421720f';
-import { joinInfo, membershipText, playerWars } from './players.js?v=a421720f';
+import { CONFIG } from './config.js?v=beadca2e';
+import { hashPassphrase } from './hash.js?v=beadca2e';
+import { isClanMember, normalizeTag } from './gate.js?v=beadca2e';
+import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=beadca2e';
+import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=beadca2e';
+import { buildLineup, livePins, activityUsable, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=beadca2e';
+import { checkInList, lastActive, lastActiveText, activityIsMinimum } from './checkin.js?v=beadca2e';
+import { joinInfo, membershipText, playerWars } from './players.js?v=beadca2e';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -795,7 +795,14 @@ function lineupBox(p, inLineup) {
 }
 
 // The game has no "last online": Active is the last change we saw in numbers that only move when someone plays
-const ACTIVE_TIP = 'The game has no last online: this is the last time their donations, builder trophies, XP or attack wins changed. 3d+ ago means no change since we started watching, so at least that long';
+const ACTIVE_TIP = 'The game has no last online: this is the last time their donations, builder trophies, XP, attack wins or war attacks changed. 3d+ ago means no change since we started watching, so at least that long';
+// The key under the tables, for leaders (the column is theirs only)
+function showActivityNote(id) {
+  const el = $(id);
+  el.hidden = !iAmLeader(lineupView.members);
+  const plus = lineupView.members.some((m) => activityIsMinimum(lastActive(lineupView.activity, m.tag))); // "3d+ ago" only needs a key while someone shows it
+  el.replaceChildren(...(el.hidden ? [] : [h('b', {}, 'Last activity: '), 'donations, builder battles, XP or war attacks.', ...(plus ? [' ', h('b', {}, '3d+ ago: '), 'none seen since we started watching.'] : [])]));
+}
 
 function lineupTable(rows, { withPosition = false, inLineup = false } = {}) {
   const showActive = iAmLeader(lineupView.members);
@@ -853,6 +860,7 @@ function renderLineup() {
   ].filter(Boolean);
   $('lineup-note').replaceChildren(...notes.flatMap((n, i) => (i ? [' · ', n] : [n])));
 
+  showActivityNote('lineup-activity-note');
   for (const id of ['lineup-table', 'bench-table']) $(id).classList.toggle('no-leader-cols', !iAmLeader(lineupView.members)); // members: the columns spread out (style.css)
   $('lineup-table').replaceChildren(...lineupTable(lineup, { withPosition: true, inLineup: true }));
   $('bench-title').hidden = !bench.length;
@@ -1250,6 +1258,7 @@ function renderCwl() {
     active: (m) => { const a = lastActive(lineupView.activity, m.tag); return a ? Date.parse(a.at ?? a.watchingSince) : null; }, // oldest first = quietest first
   }[ss.key];
   const showActive = iAmLeader(members); // leaders only, like the lineup tables
+  showActivityNote('cwl-activity-note');
   $('cwl-signup').replaceChildren(
     h('thead', {}, h('tr', {},
       h('th', { class: 'num' }, '#'),

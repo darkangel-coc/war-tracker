@@ -277,6 +277,19 @@ test('activity: season reset (donations back to 0) is not activity; leavers are 
   assert.equal(a.players['#R'].lastActive, 'T3');
 });
 
+test('activity: war attacks count, from the war start for old ones and from the fetch time for new ones', () => {
+  const war = (attacks) => ({ startTime: '2026-12-18T15:06:04Z', clan: { members: [{ tag: '#J', attacks: Array(attacks).fill({}) }, { tag: '#K', attacks: [] }] } });
+  // Attacked in a war we saw only afterwards: the war's start is the best we know
+  let a = updateActivity(null, [mi('#J'), mi('#K')], [], 'T1', [war(2)]);
+  assert.equal(a.players['#J'].lastActive, '2026-12-18T15:06:04Z');
+  assert.equal(a.players['#K'].lastActive, null);
+  // Same attacks next run: nothing new. A new attack: now.
+  a = updateActivity(a, [mi('#J'), mi('#K')], [], 'T2', [war(2)]);
+  assert.equal(a.players['#J'].lastActive, '2026-12-18T15:06:04Z');
+  a = updateActivity(a, [mi('#J'), mi('#K')], [], 'T3', [war(3)]);
+  assert.equal(a.players['#J'].lastActive, 'T3');
+});
+
 // ---------- Clan War League ----------
 const OURS = '#2J9R2R2PP';
 const cwlSide = (tag, name, members = []) => ({ tag, name, stars: 0, destructionPercentage: 0, attacks: 0, badgeUrls: { medium: 'https://api-assets.clashofclans.com/badges/200/' + name + '.png' }, members });

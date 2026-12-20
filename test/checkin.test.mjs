@@ -66,7 +66,7 @@ test('unknown season numbers never count against anyone', () => {
 });
 
 test('no activity for 7+ days is a sign, and shows as last active', async () => {
-  const { lastActiveText } = await import('../js/checkin.js');
+  const { lastActiveText, activityIsMinimum } = await import('../js/checkin.js');
   const activity = { players: {
     '#S': { watchingSince: '2026-12-01T00:00:00Z', lastActive: '2026-12-10T00:00:00Z' }, // 10 days idle
     '#F': { watchingSince: '2026-12-01T00:00:00Z', lastActive: '2026-12-19T12:00:00Z' }, // active yesterday-ish
@@ -79,6 +79,10 @@ test('no activity for 7+ days is a sign, and shows as last active', async () => 
   assert.equal(lastActiveText({ at: '2026-12-19T21:00:00Z' }, NOW), '3h ago');
   assert.equal(lastActiveText({ at: null, watchingSince: '2026-12-17T00:00:00Z' }, NOW), '3d+ ago');
   assert.equal(lastActiveText({ at: null, watchingSince: '2026-12-20T00:00:00Z' }, NOW), '—'); // watched for under a day
+  assert.equal(activityIsMinimum({ at: null, watchingSince: '2026-12-17T00:00:00Z' }, NOW), true);
+  assert.equal(activityIsMinimum({ at: null, watchingSince: '2026-12-20T00:00:00Z' }, NOW), false); // shows —, no plus
+  assert.equal(activityIsMinimum({ at: '2026-12-19T21:00:00Z', watchingSince: '2026-12-17T00:00:00Z' }, NOW), false);
+  assert.equal(activityIsMinimum(null, NOW), false);
 });
 
 test('never seen active only counts after 7 days of watching', () => {
