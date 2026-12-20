@@ -11,9 +11,9 @@
     "name": "*Dark Angel 2™",
     "clanLevel": 22,
     "badge": "https://api-assets.clashofclans.com/badges/200/9gu7ZfUljm0fX4EftXljEz2w3cvSqH68XTvkKSjjtqk.png",
-    "stars": 50,
-    "destructionPercentage": 70.8,
-    "attacks": 21,
+    "stars": 56,
+    "destructionPercentage": 79.68,
+    "attacks": 25,
     "members": [
       {
         "tag": "#2UYY8JYPP",
@@ -90,7 +90,22 @@
         "name": ".eng-galing.",
         "townhallLevel": 15,
         "mapPosition": 15,
-        "attacks": [],
+        "attacks": [
+          {
+            "defenderTag": "#2J29YP2R2",
+            "stars": 2,
+            "destructionPercentage": 99,
+            "order": 32,
+            "duration": 180
+          },
+          {
+            "defenderTag": "#GVLULLQRQ",
+            "stars": 3,
+            "destructionPercentage": 100,
+            "order": 33,
+            "duration": 156
+          }
+        ],
         "opponentAttacks": 0
       },
       {
@@ -230,7 +245,22 @@
         "name": ".PENGGAPLUK.",
         "townhallLevel": 15,
         "mapPosition": 18,
-        "attacks": [],
+        "attacks": [
+          {
+            "defenderTag": "#2R0LYY0CV",
+            "stars": 3,
+            "destructionPercentage": 100,
+            "order": 30,
+            "duration": 122
+          },
+          {
+            "defenderTag": "#GVLULLQRQ",
+            "stars": 1,
+            "destructionPercentage": 83,
+            "order": 31,
+            "duration": 163
+          }
+        ],
         "opponentAttacks": 0
       },
       {
