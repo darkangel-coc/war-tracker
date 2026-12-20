@@ -412,6 +412,16 @@ td.setin { color: var(--table-good); }
   :is(#lineup-table, #bench-table) :is(th.why-col, td.why),
   #bench-table :is(th.why-col, td.why) { width: auto; }
 }
+@media (min-width: 1001px) { /* desktop, members: no Last activity or Marked by, so the columns share the width instead of leaving it all to Why */
+  :is(#lineup-table, #bench-table).no-leader-cols :is(th, td):nth-child(1) { width: 5%; }
+  :is(#lineup-table, #bench-table).no-leader-cols :is(th, td):nth-child(2) { width: 20%; }
+  :is(#lineup-table, #bench-table).no-leader-cols :is(th, td):nth-child(3) { width: 10%; }
+  :is(#lineup-table, #bench-table).no-leader-cols :is(th, td):nth-child(4) { width: 9%; }
+  :is(#lineup-table, #bench-table).no-leader-cols :is(th, td):nth-child(5) { width: 10%; }
+  :is(#lineup-table, #bench-table).no-leader-cols :is(th, td).spot { width: 10%; }
+  :is(#lineup-table, #bench-table).no-leader-cols :is(th, td).in-col { width: 7%; }
+  :is(#lineup-table, #bench-table).no-leader-cols :is(th.why-col, td.why) { width: 29%; } /* the widest share: a long reason must still fit on one line */
+}
 @media (max-width: 640px) { /* after the rules above, so they win */
   :is(#lineup-table, #bench-table) :is(th, td):nth-child(1) { width: 2.5rem; }
   :is(#lineup-table, #bench-table) :is(th, td):nth-child(2) { width: 9.5rem; }

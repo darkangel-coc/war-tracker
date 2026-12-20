@@ -1,11 +1,11 @@
-import { CONFIG } from './config.js?v=2a8753b0';
-import { hashPassphrase } from './hash.js?v=2a8753b0';
-import { isClanMember, normalizeTag } from './gate.js?v=2a8753b0';
-import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=2a8753b0';
-import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=2a8753b0';
-import { buildLineup, livePins, activityUsable, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=2a8753b0';
-import { checkInList, lastActive, lastActiveText } from './checkin.js?v=2a8753b0';
-import { joinInfo, membershipText, playerWars } from './players.js?v=2a8753b0';
+import { CONFIG } from './config.js?v=9d372398';
+import { hashPassphrase } from './hash.js?v=9d372398';
+import { isClanMember, normalizeTag } from './gate.js?v=9d372398';
+import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=9d372398';
+import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=9d372398';
+import { buildLineup, livePins, activityUsable, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=9d372398';
+import { checkInList, lastActive, lastActiveText } from './checkin.js?v=9d372398';
+import { joinInfo, membershipText, playerWars } from './players.js?v=9d372398';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -853,6 +853,7 @@ function renderLineup() {
   ].filter(Boolean);
   $('lineup-note').replaceChildren(...notes.flatMap((n, i) => (i ? [' · ', n] : [n])));
 
+  for (const id of ['lineup-table', 'bench-table']) $(id).classList.toggle('no-leader-cols', !iAmLeader(lineupView.members)); // members: the columns spread out (style.css)
   $('lineup-table').replaceChildren(...lineupTable(lineup, { withPosition: true, inLineup: true }));
   $('bench-title').hidden = !bench.length;
   $('bench-table').parentElement.hidden = !bench.length;
