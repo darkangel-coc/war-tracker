@@ -1,11 +1,11 @@
-import { CONFIG } from './config.js?v=8012bb0c';
-import { hashPassphrase } from './hash.js?v=8012bb0c';
-import { isClanMember, normalizeTag } from './gate.js?v=8012bb0c';
-import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=8012bb0c';
-import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=8012bb0c';
-import { buildLineup, livePins, activityUsable, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=8012bb0c';
-import { checkInList, lastActive, lastActiveText, activityIsMinimum } from './checkin.js?v=8012bb0c';
-import { joinInfo, membershipText, playerWars } from './players.js?v=8012bb0c';
+import { CONFIG } from './config.js?v=5b504634';
+import { hashPassphrase } from './hash.js?v=5b504634';
+import { isClanMember, normalizeTag } from './gate.js?v=5b504634';
+import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=5b504634';
+import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=5b504634';
+import { buildLineup, livePins, activityUsable, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=5b504634';
+import { checkInList, lastActive, lastActiveText, activityIsMinimum } from './checkin.js?v=5b504634';
+import { joinInfo, membershipText, playerWars } from './players.js?v=5b504634';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -810,7 +810,7 @@ function lineupTable(rows, { withPosition = false, inLineup = false } = {}) {
     h('th', { class: 'num', title: 'Attacks used in the last wars' }, 'Attacks'),
     h('th', { class: 'num hide-sm', title: 'Average stars per attack in the last wars' }, 'Avg ★'),
     h('th', { class: 'hide-sm' }, `Last ${FORM_WARS}`),
-    h('th', { class: 'num spot', title: 'Survey: gets a spot or no spot. Blank: as suggested.' }, 'Spot'),
+    h('th', { class: 'num spot', title: 'Survey: gets a spot or no spot.' }, 'Spot'),
     h('th', { class: 'in-col', title: 'In this lineup. Leaders tick to add, untick to remove.' }, 'In'),
     h('th', { class: 'why-col' }, 'Why'),
     showActive ? h('th', { class: 'active-col', title: ACTIVE_TIP }, 'Last activity') : null, // leaders only
