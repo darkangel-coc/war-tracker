@@ -290,6 +290,24 @@ test('activity: war attacks count, from the war start for old ones and from the 
   assert.equal(a.players['#J'].lastActive, 'T3');
 });
 
+test('activity: raid attacks count, a new weekend starts again from 0, no raid data keeps the baseline', () => {
+  const raid = (start, ...pairs) => ({ start, attacks: new Map(pairs) });
+  // Raided in a weekend we saw only afterwards: the weekend's start is the best we know
+  let a = updateActivity(null, [mi('#R'), mi('#S')], [], 'T1', [], raid('2026-12-19T07:00:00Z', ['#R', 5], ['#S', 0]));
+  assert.equal(a.players['#R'].lastActive, '2026-12-19T07:00:00Z');
+  assert.equal(a.players['#S'].lastActive, null);
+  // Same weekend, one more attack: now. Raid API down: nothing new, baseline kept.
+  a = updateActivity(a, [mi('#R'), mi('#S')], [], 'T2', [], raid('2026-12-19T07:00:00Z', ['#R', 6], ['#S', 0]));
+  assert.equal(a.players['#R'].lastActive, 'T2');
+  a = updateActivity(a, [mi('#R'), mi('#S')], [], 'T3', [], null);
+  assert.equal(a.players['#R'].lastActive, 'T2');
+  assert.equal(a.players['#R'].sig.c, 6);
+  // New weekend: #S's first attack is activity even though 1 < the 6 of the weekend before
+  a = updateActivity(a, [mi('#R'), mi('#S')], [], 'T4', [], raid('2026-12-26T07:00:00Z', ['#R', 0], ['#S', 1]));
+  assert.equal(a.players['#S'].lastActive, 'T4');
+  assert.equal(a.players['#R'].lastActive, 'T2');
+});
+
 // ---------- Clan War League ----------
 const OURS = '#2J9R2R2PP';
 const cwlSide = (tag, name, members = []) => ({ tag, name, stars: 0, destructionPercentage: 0, attacks: 0, badgeUrls: { medium: 'https://api-assets.clashofclans.com/badges/200/' + name + '.png' }, members });

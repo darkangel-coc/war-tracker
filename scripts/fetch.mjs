@@ -13,7 +13,7 @@ import { buildRollup } from '../js/stats.js';
 import { buildLineup, livePins } from '../js/lineup.js';
 import { checkInList } from '../js/checkin.js';
 import { CONFIG } from '../js/config.js';
-import { normalizeWar, normalizeCwlWar, normalizePlayer, summarizeWar, toJson } from './lib.mjs';
+import { normalizeWar, normalizeCwlWar, normalizePlayer, summarizeWar, toJson, parseCocTime } from './lib.mjs';
 
 const DEFAULT_CLAN_TAG = '#2J9R2R2PP';
 const DEFAULT_BASE = 'https://cocproxy.royaleapi.dev/v1';
@@ -272,9 +272,11 @@ export function updateRoster(roster, items, nowIso) {
 // fetch where one changed. Home village trophies are left out: they also drop when others attack you offline.
 // Donations going down (season reset) is not activity.
 // war attacks count too: `w` is the number of war attacks they have made in the saved wars
-const activitySig = (m, player, warAttacks = 0) => ({
+// `c` is their Clan Capital raid attacks in the latest raid weekend, `cs` that weekend's start
+const activitySig = (m, player, warAttacks = 0, raid = null) => ({
   d: m.donations ?? null, r: m.donationsReceived ?? null, b: m.builderBaseTrophies ?? null,
   x: m.expLevel ?? null, a: player?.attackWins ?? null, w: warAttacks,
+  ...(raid ? { c: raid.attacks.get(m.tag) ?? 0, cs: raid.start } : {}),
 });
 const went = (now, before, up = true) => now != null && before != null && (up ? now > before : now !== before);
 
@@ -282,7 +284,7 @@ const went = (now, before, up = true) => now != null && before != null && (up ? 
  * `wars` are the saved wars. A new war attack is activity at the time we see it. Attacks from before we saw them have no
  * time of their own, so the war's start counts: they attacked at some point after it (a lower bound, never too recent).
  */
-export function updateActivity(activity, items, players, nowIso, wars = []) {
+export function updateActivity(activity, items, players, nowIso, wars = [], raid = null) {
   const out = activity ? structuredClone(activity) : { players: {} };
   const byTag = new Map((players ?? []).map((p) => [p.tag, p]));
   const warAttacks = new Map(); // tag -> { n: attacks made, since: start of the latest war they attacked in }
@@ -297,14 +299,19 @@ export function updateActivity(activity, items, players, nowIso, wars = []) {
   }
   for (const m of items) {
     const war = warAttacks.get(m.tag);
-    const sig = activitySig(m, byTag.get(m.tag), war?.n ?? 0);
+    const sig = activitySig(m, byTag.get(m.tag), war?.n ?? 0, raid);
+    const raided = sig.c > 0 ? raid.start : null; // attacked in the latest raid weekend: it started before they did
+    const since = [war?.since, raided].filter(Boolean).sort().pop() ?? null;
     const prev = out.players[m.tag];
-    if (!prev) { out.players[m.tag] = { watchingSince: nowIso, lastActive: war?.since ?? null, sig }; continue; }
+    if (!raid && prev?.sig?.cs != null) Object.assign(sig, { c: prev.sig.c, cs: prev.sig.cs }); // no raid data this run: keep what we had
+    if (!prev) { out.players[m.tag] = { watchingSince: nowIso, lastActive: since, sig }; continue; }
     const p = prev.sig ?? {};
-    if (went(sig.d, p.d) || went(sig.r, p.r) || went(sig.b, p.b, false) || went(sig.x, p.x) || went(sig.a, p.a) || went(sig.w, p.w)) {
+    // A new raid weekend starts counting from 0, so its first attack is a rise even when the old weekend had more
+    const newRaid = sig.c != null && p.cs != null && (p.cs === sig.cs ? went(sig.c, p.c) : sig.c > 0);
+    if (went(sig.d, p.d) || went(sig.r, p.r) || went(sig.b, p.b, false) || went(sig.x, p.x) || went(sig.a, p.a) || went(sig.w, p.w) || newRaid) {
       prev.lastActive = nowIso;
-    } else if (war?.since && (!prev.lastActive || war.since > prev.lastActive)) {
-      prev.lastActive = war.since;
+    } else if (since && (!prev.lastActive || since > prev.lastActive)) {
+      prev.lastActive = since;
     }
     prev.sig = sig;
   }
@@ -312,10 +319,27 @@ export function updateActivity(activity, items, players, nowIso, wars = []) {
   return out;
 }
 
-async function saveActivity({ dataDir, items, players, now, log }) {
+/**
+ * The latest Clan Capital raid weekend: { start, attacks: Map(tag -> raid attacks made) }, or null. Best effort, like the
+ * league: raids must never break the regular fetch.
+ */
+export async function fetchRaid({ fetchJson, clanTag, log }) {
+  try {
+    const { items = [] } = await fetchJson(`/clans/${encodeURIComponent(clanTag)}/capitalraidseasons?limit=1`);
+    const season = items[0];
+    const start = parseCocTime(season?.startTime);
+    if (!start) return null;
+    return { start, attacks: new Map((season.members ?? []).map((m) => [m.tag, m.attacks ?? 0])) };
+  } catch (e) {
+    log(`Raids skipped: ${e.message}`);
+    return null;
+  }
+}
+
+async function saveActivity({ dataDir, items, players, now, log, raid = null }) {
   if (!items.length) return;
   const file = path.join(dataDir, 'activity.json');
-  const next = updateActivity(await readJson(file), items, players, new Date(now).toISOString().replace(/\.\d{3}Z$/, 'Z'), await readAllWars(dataDir));
+  const next = updateActivity(await readJson(file), items, players, new Date(now).toISOString().replace(/\.\d{3}Z$/, 'Z'), await readAllWars(dataDir), raid);
   const changed = await writeIfChanged(file, toJson(next));
   log(`Activity: ${changed ? 'updated' : 'unchanged'}.`);
 }
@@ -351,7 +375,7 @@ async function saveMembers({ fetchJson, clanTag, dataDir, log, refreshProfiles, 
   const changed = await writeIfChanged(file, toJson({ members: players }));
   log(`Members: ${players.length}, ${fetched} profile(s) fetched, ${changed ? 'updated' : 'unchanged'}.`);
   await saveRoster({ dataDir, items, now, log });
-  await saveActivity({ dataDir, items, players, now, log });
+  await saveActivity({ dataDir, items, players, now, log, raid: await fetchRaid({ fetchJson, clanTag, log }) });
 }
 
 export async function run({
