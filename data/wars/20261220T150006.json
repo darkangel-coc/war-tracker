@@ -11,9 +11,9 @@
     "name": "*Dark Angel 2™",
     "clanLevel": 22,
     "badge": "https://api-assets.clashofclans.com/badges/200/9gu7ZfUljm0fX4EftXljEz2w3cvSqH68XTvkKSjjtqk.png",
-    "stars": 36,
-    "destructionPercentage": 51.88,
-    "attacks": 14,
+    "stars": 47,
+    "destructionPercentage": 64.92,
+    "attacks": 19,
     "members": [
       {
         "tag": "#2UYY8JYPP",
@@ -136,6 +136,13 @@
             "destructionPercentage": 100,
             "order": 16,
             "duration": 156
+          },
+          {
+            "defenderTag": "#QGULQVV8",
+            "stars": 3,
+            "destructionPercentage": 100,
+            "order": 19,
+            "duration": 179
           }
         ],
         "opponentAttacks": 0
@@ -161,7 +168,15 @@
         "name": "Zoe",
         "townhallLevel": 14,
         "mapPosition": 19,
-        "attacks": [],
+        "attacks": [
+          {
+            "defenderTag": "#YYRLRJRC9",
+            "stars": 3,
+            "destructionPercentage": 100,
+            "order": 20,
+            "duration": 151
+          }
+        ],
         "opponentAttacks": 0
       },
       {
@@ -216,7 +231,15 @@
         "name": "wayne",
         "townhallLevel": 19,
         "mapPosition": 1,
-        "attacks": [],
+        "attacks": [
+          {
+            "defenderTag": "#2G8PVLQV9",
+            "stars": 3,
+            "destructionPercentage": 100,
+            "order": 22,
+            "duration": 142
+          }
+        ],
         "opponentAttacks": 1
       },
       {
@@ -232,7 +255,22 @@
         "name": "Robb",
         "townhallLevel": 19,
         "mapPosition": 3,
-        "attacks": [],
+        "attacks": [
+          {
+            "defenderTag": "#GPV22P02G",
+            "stars": 3,
+            "destructionPercentage": 100,
+            "order": 21,
+            "duration": 148
+          },
+          {
+            "defenderTag": "#LLUR0PCP",
+            "stars": 3,
+            "destructionPercentage": 100,
+            "order": 23,
+            "duration": 153
+          }
+        ],
         "opponentAttacks": 1
       },
       {
