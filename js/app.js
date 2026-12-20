@@ -1,11 +1,11 @@
-import { CONFIG } from './config.js?v=9d372398';
-import { hashPassphrase } from './hash.js?v=9d372398';
-import { isClanMember, normalizeTag } from './gate.js?v=9d372398';
-import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=9d372398';
-import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=9d372398';
-import { buildLineup, livePins, activityUsable, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=9d372398';
-import { checkInList, lastActive, lastActiveText } from './checkin.js?v=9d372398';
-import { joinInfo, membershipText, playerWars } from './players.js?v=9d372398';
+import { CONFIG } from './config.js?v=37ab5dff';
+import { hashPassphrase } from './hash.js?v=37ab5dff';
+import { isClanMember, normalizeTag } from './gate.js?v=37ab5dff';
+import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=37ab5dff';
+import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=37ab5dff';
+import { buildLineup, livePins, activityUsable, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=37ab5dff';
+import { checkInList, lastActive, lastActiveText } from './checkin.js?v=37ab5dff';
+import { joinInfo, membershipText, playerWars } from './players.js?v=37ab5dff';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -921,7 +921,7 @@ function setupLineup(wars, members, roster, activity) {
   lineupView.wars = wars;
   lineupView.members = members;
   lineupView.roster = roster;
-  lineupView.activity = activity; // last active, for the Last activity column of both lineup tables
+  lineupView.activity = activity; // last active, for the Last activity column (lineup tables and CWL sign-up)
   lineupView.inactive = new Set(checkInList({ members, wars, roster, activity }).list.map((p) => p.tag));
   lineupView.myTag = CONFIG.gate === 'tag' ? (localStorage.getItem(STORE_KEY) ?? '') : '';
   const me = members.find((m) => m.tag === lineupView.myTag);
@@ -1040,9 +1040,9 @@ async function changeCwl(path, body) {
 }
 
 // A table header that sorts: click to sort by `key`, again to flip. The arrow shows the current sort.
-function sortHead(label, key, sort, { cls = '', dir = 'desc' } = {}) {
+function sortHead(label, key, sort, { cls = '', dir = 'desc', tip = '' } = {}) {
   return h('th', {
-    class: `sortable ${cls}`, title: 'Click to sort',
+    class: `sortable ${cls}`, title: tip ? `${tip}. Click to sort` : 'Click to sort',
     on: { click: () => { sort.dir = sort.key === key ? (sort.dir === 'desc' ? 'asc' : 'desc') : dir; sort.key = key; renderCwl(); } },
   }, label + (sort.key === key ? (sort.dir === 'desc' ? ' ▾' : ' ▴') : ''));
 }
@@ -1247,7 +1247,9 @@ function renderCwl() {
     stars: (m) => (warOf(m)?.used ? warOf(m).avgStars : null),
     avg: (m) => (warOf(m)?.used ? warOf(m).avgDestruction : null),
     th: (m) => m.townHallLevel ?? 0,
+    active: (m) => { const a = lastActive(lineupView.activity, m.tag); return a ? Date.parse(a.at ?? a.watchingSince) : null; }, // oldest first = quietest first
   }[ss.key];
+  const showActive = iAmLeader(members); // leaders only, like the lineup tables
   $('cwl-signup').replaceChildren(
     h('thead', {}, h('tr', {},
       h('th', { class: 'num' }, '#'),
@@ -1257,6 +1259,7 @@ function renderCwl() {
       sortHead('Avg ★', 'stars', ss, { cls: 'num' }),
       sortHead('Avg %', 'avg', ss, { cls: 'num hide-sm' }),
       sortHead('TH', 'th', ss, { cls: 'num hide-sm' }),
+      showActive ? sortHead('Last activity', 'active', ss, { cls: 'active-col', dir: 'asc', tip: ACTIVE_TIP }) : null,
       lineupView.canEdit ? h('th', { class: 'hide-sm marked-by' }, 'Marked by') : null)), // who ticked is for leaders only
     h('tbody', {}, sortByValue(shown, signupValue, ss.dir).map((m) => h('tr', {},
       h('td', { class: 'num dim' }, cwlView.signed.has(m.tag) ? ++spot : ''), // counts the signed-up players: 1 to 30
@@ -1268,6 +1271,7 @@ function renderCwl() {
       })),
       ...warStatCells(warOf(m)),
       h('td', { class: 'num hide-sm' }, `TH${m.townHallLevel}`),
+      showActive ? activeCell(m.tag) : null,
       lineupView.canEdit ? markedByCell(cwlView.signed.get(m.tag)) : null))));
 
   const help = $('cwl-help');
