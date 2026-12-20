@@ -385,7 +385,7 @@
             "duration": 151
           }
         ],
-        "opponentAttacks": 0
+        "opponentAttacks": 1
       },
       {
         "tag": "#UCL2J2Y9",
@@ -433,9 +433,9 @@
     "name": "urikzor",
     "clanLevel": 28,
     "badge": "https://api-assets.clashofclans.com/badges/200/kfTSLlFSLsIqT4pU-aIzLV6b6MMGlei0EkYCcsA61Io.png",
-    "stars": 18,
-    "destructionPercentage": 25.92,
-    "attacks": 8,
+    "stars": 19,
+    "destructionPercentage": 28.48,
+    "attacks": 9,
     "members": [
       {
         "tag": "#QPLPJC99L",
