@@ -11,9 +11,9 @@
     "name": "*Dark Angel 2™",
     "clanLevel": 22,
     "badge": "https://api-assets.clashofclans.com/badges/200/9gu7ZfUljm0fX4EftXljEz2w3cvSqH68XTvkKSjjtqk.png",
-    "stars": 16,
-    "destructionPercentage": 23.8,
-    "attacks": 6,
+    "stars": 36,
+    "destructionPercentage": 51.88,
+    "attacks": 14,
     "members": [
       {
         "tag": "#2UYY8JYPP",
@@ -21,7 +21,7 @@
         "townhallLevel": 19,
         "mapPosition": 2,
         "attacks": [],
-        "opponentAttacks": 0
+        "opponentAttacks": 1
       },
       {
         "tag": "#YY9U2P90P",
@@ -35,6 +35,13 @@
             "destructionPercentage": 100,
             "order": 6,
             "duration": 131
+          },
+          {
+            "defenderTag": "#GVLULLQRQ",
+            "stars": 2,
+            "destructionPercentage": 77,
+            "order": 9,
+            "duration": 143
           }
         ],
         "opponentAttacks": 0
@@ -98,6 +105,13 @@
             "destructionPercentage": 100,
             "order": 5,
             "duration": 113
+          },
+          {
+            "defenderTag": "#GJ0UR9JG0",
+            "stars": 3,
+            "destructionPercentage": 100,
+            "order": 12,
+            "duration": 109
           }
         ],
         "opponentAttacks": 0
@@ -115,7 +129,15 @@
         "name": "ChLoBeNa",
         "townhallLevel": 18,
         "mapPosition": 7,
-        "attacks": [],
+        "attacks": [
+          {
+            "defenderTag": "#QJYQUPJU9",
+            "stars": 3,
+            "destructionPercentage": 100,
+            "order": 16,
+            "duration": 156
+          }
+        ],
         "opponentAttacks": 0
       },
       {
@@ -170,6 +192,13 @@
             "destructionPercentage": 100,
             "order": 8,
             "duration": 121
+          },
+          {
+            "defenderTag": "#GCCJ8P098",
+            "stars": 3,
+            "destructionPercentage": 100,
+            "order": 13,
+            "duration": 129
           }
         ],
         "opponentAttacks": 0
@@ -188,7 +217,7 @@
         "townhallLevel": 19,
         "mapPosition": 1,
         "attacks": [],
-        "opponentAttacks": 0
+        "opponentAttacks": 1
       },
       {
         "tag": "#YVRRVVU9J",
@@ -235,7 +264,22 @@
         "name": "--ampatuan--",
         "townhallLevel": 18,
         "mapPosition": 5,
-        "attacks": [],
+        "attacks": [
+          {
+            "defenderTag": "#QGULQVV8",
+            "stars": 2,
+            "destructionPercentage": 88,
+            "order": 15,
+            "duration": 180
+          },
+          {
+            "defenderTag": "#8VUC02G2L",
+            "stars": 3,
+            "destructionPercentage": 100,
+            "order": 17,
+            "duration": 151
+          }
+        ],
         "opponentAttacks": 0
       },
       {
@@ -243,7 +287,22 @@
         "name": "Chariray13",
         "townhallLevel": 15,
         "mapPosition": 16,
-        "attacks": [],
+        "attacks": [
+          {
+            "defenderTag": "#LQVC29QQ2",
+            "stars": 2,
+            "destructionPercentage": 51,
+            "order": 10,
+            "duration": 116
+          },
+          {
+            "defenderTag": "#YYRLRJRC9",
+            "stars": 2,
+            "destructionPercentage": 86,
+            "order": 11,
+            "duration": 140
+          }
+        ],
         "opponentAttacks": 0
       },
       {
@@ -269,9 +328,9 @@
     "name": "urikzor",
     "clanLevel": 28,
     "badge": "https://api-assets.clashofclans.com/badges/200/kfTSLlFSLsIqT4pU-aIzLV6b6MMGlei0EkYCcsA61Io.png",
-    "stars": 4,
-    "destructionPercentage": 6.24,
-    "attacks": 2,
+    "stars": 10,
+    "destructionPercentage": 14.24,
+    "attacks": 4,
     "members": [
       {
         "tag": "#QPLPJC99L",
