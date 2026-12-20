@@ -1,11 +1,11 @@
-import { CONFIG } from './config.js?v=564c5755';
-import { hashPassphrase } from './hash.js?v=564c5755';
-import { isClanMember, normalizeTag } from './gate.js?v=564c5755';
-import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=564c5755';
-import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=564c5755';
-import { buildLineup, livePins, activityUsable, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=564c5755';
-import { checkInList, lastActive, lastActiveText } from './checkin.js?v=564c5755';
-import { joinInfo, membershipText, playerWars } from './players.js?v=564c5755';
+import { CONFIG } from './config.js?v=2a8753b0';
+import { hashPassphrase } from './hash.js?v=2a8753b0';
+import { isClanMember, normalizeTag } from './gate.js?v=2a8753b0';
+import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=2a8753b0';
+import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=2a8753b0';
+import { buildLineup, livePins, activityUsable, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=2a8753b0';
+import { checkInList, lastActive, lastActiveText } from './checkin.js?v=2a8753b0';
+import { joinInfo, membershipText, playerWars } from './players.js?v=2a8753b0';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -459,7 +459,7 @@ function renderPlayer(tag) {
   const chips = [
     member ? h('span', { class: 'chip' }, ROLE_LABEL[member.role] ?? member.role) : h('span', { class: 'chip warn' }, 'Not in the clan now'),
     info && membershipText(info) ? h('span', { class: 'chip' }, membershipText(info)) : null,
-    member && lastActive(playerView.activity, tag) ? h('span', { class: 'chip' }, `Last activity: ${lastActiveText(lastActive(playerView.activity, tag))}`) : null,
+    member && iAmLeader(playerView.members) && lastActive(playerView.activity, tag) ? h('span', { class: 'chip' }, `Last activity: ${lastActiveText(lastActive(playerView.activity, tag))}`) : null,
     member?.warPreference ? h('span', { class: `chip ${member.warPreference === 'out' ? 'warn' : 'ok'}` }, member.warPreference === 'out' ? 'War off in game' : 'War on in game') : null,
     out ? h('span', { class: 'chip warn' }, `Marked out by ${out.byName ?? '?'}`) : null,
   ];
@@ -565,6 +565,11 @@ async function fillLeague(box, tag) {
 // Anyone can read it. Leaders and co-leaders (by the tag entered at the gate) can change it; the Worker
 // checks this too. Marks stay until someone ticks the player back in.
 const EDIT_ROLES = new Set(['leader', 'coLeader']);
+// A leader or co-leader on this device: they see the Inactive list and Last activity, which are not for the whole clan
+function iAmLeader(members) {
+  const me = members.find((m) => m.tag === localStorage.getItem(STORE_KEY));
+  return !!me && (EDIT_ROLES.has(me.role) || (CONFIG.extraEditors ?? []).includes(me.tag));
+}
 // Rotation (rest players who played the last 3 wars) is switched off and its checkbox hidden for now.
 // Set ROTATION_ON to true and remove `hidden` from the checkbox in index.html to bring it back.
 const ROTATION_ON = false;
@@ -793,6 +798,7 @@ function lineupBox(p, inLineup) {
 const ACTIVE_TIP = 'The game has no last online: this is the last time their donations, builder trophies, XP or attack wins changed';
 
 function lineupTable(rows, { withPosition = false, inLineup = false } = {}) {
+  const showActive = iAmLeader(lineupView.members);
   const head = h('tr', {},
     withPosition ? h('th', { class: 'num' }, '#') : null,
     h('th', { class: 'sticky-col' }, 'Player'),
@@ -802,7 +808,7 @@ function lineupTable(rows, { withPosition = false, inLineup = false } = {}) {
     h('th', { class: 'num spot', title: 'Survey: gets a spot or no spot. Blank: as suggested.' }, 'Spot'),
     h('th', { class: 'in-col', title: 'In this lineup. Leaders tick to add, untick to remove.' }, 'In'),
     h('th', { class: 'why-col' }, 'Why'),
-    h('th', { class: 'active-col', title: ACTIVE_TIP }, 'Last activity'),
+    showActive ? h('th', { class: 'active-col', title: ACTIVE_TIP }, 'Last activity') : null, // leaders only
     lineupView.canEdit ? h('th', { class: 'hide-sm marked-by' }, 'Marked by') : null); // who marked is for leaders only
   const body = rows.map((p) => h('tr', { class: p.out ? 'marked-out' : '' },
     withPosition ? h('td', { class: 'num dim' }, p.position) : null,
@@ -813,7 +819,7 @@ function lineupTable(rows, { withPosition = false, inLineup = false } = {}) {
     h('td', { class: 'num spot' }, surveyButtons(p)),
     h('td', { class: 'in-col' }, lineupBox(p, inLineup)),
     h('td', { class: 'why' }, p.reason),
-    activeCell(p.tag),
+    showActive ? activeCell(p.tag) : null,
     lineupView.canEdit ? markedByCell(lineupView.pinned.get(p.tag) ?? lineupView.added.get(p.tag) ?? lineupView.dropped.get(p.tag) ?? lineupView.out.get(p.tag)) : null));
   // Marked out come last: a divider row above them, like "Resting this round" on the league plan
   const firstOut = rows.findIndex((p) => p.out);
@@ -1412,8 +1418,7 @@ function setupRefresh(members) {
 
 // ---------- Inactive members (leaders only) ----------
 function setupCheckIn(wars, members, roster, activity) {
-  const me = members.find((m) => m.tag === localStorage.getItem(STORE_KEY));
-  const isLeader = !!me && (EDIT_ROLES.has(me.role) || (CONFIG.extraEditors ?? []).includes(me.tag));
+  const isLeader = iAmLeader(members);
   $('checkin').hidden = !isLeader;
   if (!isLeader) return;
 
