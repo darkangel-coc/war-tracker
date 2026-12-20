@@ -137,7 +137,7 @@
       "warStars": 2458,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 8646,
+      "donations": 8696,
       "donationsReceived": 5199,
       "heroes": [
         {
@@ -180,7 +180,7 @@
       "warStars": 1718,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 5675,
+      "donations": 5679,
       "donationsReceived": 6786,
       "heroes": [
         {
@@ -693,11 +693,11 @@
       "name": "danlaps23",
       "role": "member",
       "townHallLevel": 18,
-      "warStars": 1975,
+      "warStars": 1981,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 727,
-      "donationsReceived": 625,
+      "donations": 808,
+      "donationsReceived": 679,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -988,7 +988,7 @@
       "warPreference": "in",
       "attackWins": 0,
       "donations": 199,
-      "donationsReceived": 1617,
+      "donationsReceived": 1700,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -1030,7 +1030,7 @@
       "warStars": 545,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 371,
+      "donations": 373,
       "donationsReceived": 159,
       "heroes": [
         {
@@ -1040,7 +1040,7 @@
         },
         {
           "name": "Archer Queen",
-          "level": 78,
+          "level": 79,
           "maxLevel": 115
         },
         {

@@ -11,9 +11,9 @@
     "name": "*Dark Angel 2™",
     "clanLevel": 22,
     "badge": "https://api-assets.clashofclans.com/badges/200/9gu7ZfUljm0fX4EftXljEz2w3cvSqH68XTvkKSjjtqk.png",
-    "stars": 57,
-    "destructionPercentage": 82.64,
-    "attacks": 26,
+    "stars": 63,
+    "destructionPercentage": 90.64,
+    "attacks": 28,
     "members": [
       {
         "tag": "#2UYY8JYPP",
@@ -59,7 +59,22 @@
         "name": "danlaps23",
         "townhallLevel": 18,
         "mapPosition": 6,
-        "attacks": [],
+        "attacks": [
+          {
+            "defenderTag": "#QVRRCVRC8",
+            "stars": 3,
+            "destructionPercentage": 100,
+            "order": 35,
+            "duration": 74
+          },
+          {
+            "defenderTag": "#YLP9QJ00J",
+            "stars": 3,
+            "destructionPercentage": 100,
+            "order": 36,
+            "duration": 111
+          }
+        ],
         "opponentAttacks": 0
       },
       {
