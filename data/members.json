@@ -984,7 +984,7 @@
       "name": "marc",
       "role": "member",
       "townHallLevel": 15,
-      "warStars": 494,
+      "warStars": 495,
       "warPreference": "in",
       "attackWins": 0,
       "donations": 199,
@@ -1245,7 +1245,7 @@
         },
         {
           "name": "Grand Warden",
-          "level": 40,
+          "level": 41,
           "maxLevel": 90
         },
         {
