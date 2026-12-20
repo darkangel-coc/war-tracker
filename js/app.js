@@ -1,11 +1,11 @@
-import { CONFIG } from './config.js?v=b62ff760';
-import { hashPassphrase } from './hash.js?v=b62ff760';
-import { isClanMember, normalizeTag } from './gate.js?v=b62ff760';
-import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=b62ff760';
-import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=b62ff760';
-import { buildLineup, livePins, activityUsable, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=b62ff760';
-import { checkInList, lastActive, lastActiveText, activityIsMinimum } from './checkin.js?v=b62ff760';
-import { joinInfo, membershipText, playerWars } from './players.js?v=b62ff760';
+import { CONFIG } from './config.js?v=13473678';
+import { hashPassphrase } from './hash.js?v=13473678';
+import { isClanMember, normalizeTag } from './gate.js?v=13473678';
+import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=13473678';
+import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=13473678';
+import { buildLineup, livePins, activityUsable, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=13473678';
+import { checkInList, lastActive, lastActiveText, activityIsMinimum } from './checkin.js?v=13473678';
+import { joinInfo, membershipText, playerWars } from './players.js?v=13473678';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -801,7 +801,7 @@ function showActivityNote(id) {
   const el = $(id);
   el.hidden = !iAmLeader(lineupView.members);
   const plus = lineupView.members.some((m) => activityIsMinimum(lastActive(lineupView.activity, m.tag))); // "3d+ ago" only needs a key while someone shows it
-  el.replaceChildren(...(el.hidden ? [] : [h('b', {}, 'Last activity: '), 'donations, builder battles, XP, war or raid attacks.', ...(plus ? [' ', h('b', {}, '3d+ ago: '), 'none seen since we started watching.'] : [])]));
+  el.replaceChildren(...(el.hidden ? [] : [h('b', {}, 'Last activity: '), 'donations, XP, regular or builder battles, war or raid attacks.', ...(plus ? [' ', h('b', {}, '3d+ ago: '), 'none seen since we started watching.'] : [])]));
 }
 
 function lineupTable(rows, { withPosition = false, inLineup = false } = {}) {
