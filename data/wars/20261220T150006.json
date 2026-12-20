@@ -11,9 +11,9 @@
     "name": "*Dark Angel 2™",
     "clanLevel": 22,
     "badge": "https://api-assets.clashofclans.com/badges/200/9gu7ZfUljm0fX4EftXljEz2w3cvSqH68XTvkKSjjtqk.png",
-    "stars": 47,
-    "destructionPercentage": 64.92,
-    "attacks": 19,
+    "stars": 50,
+    "destructionPercentage": 70.8,
+    "attacks": 21,
     "members": [
       {
         "tag": "#2UYY8JYPP",
@@ -44,7 +44,7 @@
             "duration": 143
           }
         ],
-        "opponentAttacks": 0
+        "opponentAttacks": 1
       },
       {
         "tag": "#2Q0LVCYV0",
@@ -145,7 +145,7 @@
             "duration": 179
           }
         ],
-        "opponentAttacks": 0
+        "opponentAttacks": 1
       },
       {
         "tag": "#R0JQQ9UUJ",
@@ -175,9 +175,16 @@
             "destructionPercentage": 100,
             "order": 20,
             "duration": 151
+          },
+          {
+            "defenderTag": "#LQVC29QQ2",
+            "stars": 2,
+            "destructionPercentage": 98,
+            "order": 25,
+            "duration": 180
           }
         ],
-        "opponentAttacks": 0
+        "opponentAttacks": 1
       },
       {
         "tag": "#2LQ9CVCY9",
@@ -185,7 +192,7 @@
         "townhallLevel": 19,
         "mapPosition": 4,
         "attacks": [],
-        "opponentAttacks": 1
+        "opponentAttacks": 2
       },
       {
         "tag": "#G0VJQJ2VQ",
@@ -237,6 +244,13 @@
             "stars": 3,
             "destructionPercentage": 100,
             "order": 22,
+            "duration": 142
+          },
+          {
+            "defenderTag": "#2U9U9U08P",
+            "stars": 3,
+            "destructionPercentage": 100,
+            "order": 24,
             "duration": 142
           }
         ],
@@ -366,9 +380,9 @@
     "name": "urikzor",
     "clanLevel": 28,
     "badge": "https://api-assets.clashofclans.com/badges/200/kfTSLlFSLsIqT4pU-aIzLV6b6MMGlei0EkYCcsA61Io.png",
-    "stars": 10,
-    "destructionPercentage": 14.24,
-    "attacks": 4,
+    "stars": 18,
+    "destructionPercentage": 25.92,
+    "attacks": 8,
     "members": [
       {
         "tag": "#QPLPJC99L",

@@ -5,7 +5,7 @@
       "name": "wayne",
       "role": "coLeader",
       "townHallLevel": 19,
-      "warStars": 2532,
+      "warStars": 2535,
       "warPreference": "in",
       "attackWins": 30,
       "donations": 4077,
@@ -51,8 +51,8 @@
       "warStars": 1569,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 112,
-      "donationsReceived": 364,
+      "donations": 152,
+      "donationsReceived": 424,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -740,7 +740,7 @@
       "warPreference": "out",
       "attackWins": 0,
       "donations": 20,
-      "donationsReceived": 1874,
+      "donationsReceived": 1922,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -987,7 +987,7 @@
       "warStars": 494,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 131,
+      "donations": 199,
       "donationsReceived": 1534,
       "heroes": [
         {
