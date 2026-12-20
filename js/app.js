@@ -1,11 +1,11 @@
-import { CONFIG } from './config.js?v=13473678';
-import { hashPassphrase } from './hash.js?v=13473678';
-import { isClanMember, normalizeTag } from './gate.js?v=13473678';
-import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=13473678';
-import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=13473678';
-import { buildLineup, livePins, activityUsable, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=13473678';
-import { checkInList, lastActive, lastActiveText, activityIsMinimum } from './checkin.js?v=13473678';
-import { joinInfo, membershipText, playerWars } from './players.js?v=13473678';
+import { CONFIG } from './config.js?v=8012bb0c';
+import { hashPassphrase } from './hash.js?v=8012bb0c';
+import { isClanMember, normalizeTag } from './gate.js?v=8012bb0c';
+import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=8012bb0c';
+import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=8012bb0c';
+import { buildLineup, livePins, activityUsable, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=8012bb0c';
+import { checkInList, lastActive, lastActiveText, activityIsMinimum } from './checkin.js?v=8012bb0c';
+import { joinInfo, membershipText, playerWars } from './players.js?v=8012bb0c';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -329,7 +329,6 @@ const PLAYER_COLS = [
   { key: 'wars', label: 'Wars', num: true, cls: 'hide-sm' },
   { key: 'reliability', label: 'Attacks used', num: true },
   { key: 'form', label: `Last ${FORM_WARS}`, sortable: false },
-  { key: 'missed', label: 'Missed', num: true, cls: 'hide-sm' },
   { key: 'avgStars', label: 'Avg ★', num: true },
   { key: 'avgDestruction', label: 'Avg %', num: true, cls: 'hide-sm' },
   { key: 'threeStarRate', label: '3★ rate', num: true, cls: 'hide-sm' },
@@ -383,7 +382,6 @@ function renderPlayers() {
       h('span', { class: 'bar' }, h('span', { style: `width:${roundPct(r.reliability * 100)}%` })),
       `${r.used}/${r.available}`),
     h('td', {}, formDots(r.tag)),
-    h('td', { class: `num hide-sm ${r.missed ? 'missed' : 'dim'}` }, r.missed),
     h('td', { class: 'num' }, r.avgStars.toFixed(2)),
     h('td', { class: 'num hide-sm' }, pct(r.avgDestruction, 1)),
     h('td', { class: 'num hide-sm' }, pct(r.threeStarRate * 100, 1))));
