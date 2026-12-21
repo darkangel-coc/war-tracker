@@ -36,7 +36,7 @@ test('reliability beats strength when there are more members than slots', () => 
   const r = buildLineup({ members: [member('#S', 'StrongSkipper', 19), member('#W', 'WeakReliable', 12)], wars, teamSize: 1 });
   assert.equal(r.lineup[0].name, 'WeakReliable');
   assert.match(r.lineup[0].reason, /^Reliable · heroes/);
-  assert.match(r.bench[0].reason, /^Shaky · heroes/);
+  assert.match(r.bench[0].reason, /^Shaky · skipped last war · heroes/);
 });
 
 test('picked players are listed strongest first with positions', () => {
@@ -371,4 +371,17 @@ test('shaky fill-ins: recent attackers come first, one who skipped their latest 
   assert.ok(!one.lineup.some((p) => p.name === 'Hitter'));
   const set = buildLineup({ members, wars, teamSize: 3, rotateAfter: 0, pinned: new Set(['#S1']) });
   assert.ok(set.lineup.some((p) => p.name === 'Skipper')); // a leader's set-in still wins
+});
+
+test('a shaky player in the lineup is labelled Fill-in, on the bench Shaky', () => {
+  const wars = [
+    war('2', [['#A', 'A', 2], ['#H', 'Hitter', 1], ['#K', 'Skipper', 0]]),
+    war('1', [['#A', 'A', 2], ['#H', 'Hitter', 0], ['#K', 'Skipper', 0]]),
+  ];
+  const members = [member('#A', 'A', 15), member('#H', 'Hitter', 14), member('#K', 'Skipper', 13)];
+  const r = buildLineup({ members, wars, teamSize: 3, rotateAfter: 0 });
+  assert.match(r.lineup.find((p) => p.name === 'Hitter').reason, /^Fill-in/);
+  assert.match(r.lineup.find((p) => p.name === 'Skipper').reason, /^Fill-in · skipped last war/);
+  const bench = buildLineup({ members, wars, teamSize: 1, rotateAfter: 0 }).bench;
+  assert.match(bench.find((p) => p.name === 'Skipper').reason, /^Shaky · skipped last war/);
 });

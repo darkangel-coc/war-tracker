@@ -40,8 +40,8 @@
 //  4. The picked players are listed strongest first, which is the suggested map order.
 //  5. Everyone else is "next in line", in the same order.
 
-import { statsFromWars, isEnded, newStarsByOrder, roundPct } from './stats.js?v=527aefdd';
-import { joinInfo, fmtDay } from './players.js?v=527aefdd';
+import { statsFromWars, isEnded, newStarsByOrder, roundPct } from './stats.js?v=6eb00115';
+import { joinInfo, fmtDay } from './players.js?v=6eb00115';
 
 export const WINDOW = 8;
 export const RELIABLE_AT = 0.8;
@@ -193,7 +193,8 @@ function explainParts(p, windowWars, picked) {
   switch (p.status) {
     case 'reliable': return join('Reliable', hitText(p), strength);
     case 'fine': return join(hitText(p), strength);
-    default: return join('Shaky', hitText(p), strength);
+    // In the lineup a shaky player is a fill-in (picked only to reach the war size); on the bench they stay "Shaky"
+    default: return join(picked ? 'Fill-in' : 'Shaky', p.lastUsed === 0 ? 'skipped last war' : '', hitText(p), strength);
   }
 }
 
