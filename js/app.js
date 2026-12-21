@@ -1,11 +1,11 @@
-import { CONFIG } from './config.js?v=fea1cdd9';
-import { hashPassphrase } from './hash.js?v=fea1cdd9';
-import { isClanMember, normalizeTag } from './gate.js?v=fea1cdd9';
-import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck, defenseInfo, estimateDefense } from './stats.js?v=fea1cdd9';
-import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=fea1cdd9';
-import { buildLineup, livePins, activityUsable, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=fea1cdd9';
-import { checkInList, lastActive, lastActiveText, activityIsMinimum } from './checkin.js?v=fea1cdd9';
-import { joinInfo, membershipText, thUpgrades, fmtDay, playerWars } from './players.js?v=fea1cdd9';
+import { CONFIG } from './config.js?v=691e3935';
+import { hashPassphrase } from './hash.js?v=691e3935';
+import { isClanMember, normalizeTag } from './gate.js?v=691e3935';
+import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck, defenseInfo, estimateDefense } from './stats.js?v=691e3935';
+import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=691e3935';
+import { buildLineup, livePins, activityUsable, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=691e3935';
+import { checkInList, lastActive, lastActiveText, activityIsMinimum } from './checkin.js?v=691e3935';
+import { joinInfo, membershipText, thUpgrades, fmtDay, playerWars } from './players.js?v=691e3935';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -1496,7 +1496,7 @@ function setupCheckIn(wars, members, roster, activity) {
 // Current members' upgrades since tracking started, newest first, from the town hall history the hourly fetch keeps.
 function setupUpgrades(members, roster) {
   const list = thUpgrades(roster, members);
-  $('upgrades').hidden = !list.length;
+  $('upgrades').hidden = !CONFIG.showUpgrades || !list.length;
   $('upgrades-table').replaceChildren(
     h('thead', {}, h('tr', {}, h('th', { class: 'num' }, '#'), h('th', { class: 'sticky-col' }, 'Player'), h('th', {}, 'Town hall'), h('th', { title: 'When the hourly check first saw the new level' }, 'Date'))),
     h('tbody', {}, list.map((u, i) => h('tr', {},

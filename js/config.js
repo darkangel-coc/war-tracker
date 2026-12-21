@@ -21,4 +21,6 @@ export const CONFIG = {
   // Clan War League: stars over the season for a player's full league medal share. Sites disagree or are unofficial;
   // check the in-game league screen. Used only for the "stars left" column.
   cwlFullStars: 8,
+  // Upgrades list (town hall upgrades) at the bottom of Stats. The hourly fetch records the history either way.
+  showUpgrades: false,
 };
