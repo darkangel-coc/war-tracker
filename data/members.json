@@ -7,7 +7,7 @@
       "townHallLevel": 19,
       "warStars": 2535,
       "warPreference": "in",
-      "attackWins": 0,
+      "attackWins": 2,
       "donations": 4077,
       "donationsReceived": 1727,
       "heroes": [
@@ -1326,7 +1326,7 @@
         },
         {
           "name": "Archer Queen",
-          "level": 65,
+          "level": 66,
           "maxLevel": 115
         },
         {
