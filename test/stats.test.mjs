@@ -199,6 +199,15 @@ test('withNewMembers lists a member with no finished war yet, with empty totals'
   assert.equal(rows.find((r) => r.tag === '#A').used, 4); // existing rows are untouched
 });
 
+test('withNewMembers uses the current town hall for members, the last war one for players who left', async () => {
+  const { withNewMembers } = await import('../js/stats.js');
+  const base = [{ tag: '#A', name: 'Ann', townhallLevel: 17, totalWars: 3 }, { tag: '#L', name: 'Left', townhallLevel: 14, totalWars: 3 }];
+  const rows = withNewMembers(base, [{ tag: '#A', name: 'Ann', townHallLevel: 18 }]);
+  assert.equal(rows.find((r) => r.tag === '#A').townhallLevel, 18);
+  assert.equal(rows.find((r) => r.tag === '#L').townhallLevel, 14);
+  assert.equal(base[0].townhallLevel, 17); // the input is not changed
+});
+
 test('defenseInfo: unknown for old wars, none when nobody got to the base, hit with the best attack', () => {
   assert.deepEqual(defenseInfo({ opponentAttacks: 2 }), { kind: 'unknown' }); // saved before defense was kept
   assert.deepEqual(defenseInfo({ opponentAttacks: 0, defense: null }), { kind: 'none', attacked: false });

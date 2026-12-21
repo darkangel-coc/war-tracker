@@ -74,8 +74,12 @@ export function buildRollup(wars, keep) {
 /**
  * A current member who has not been in a finished war yet has no row in the totals. Add an empty one, so a new
  * player is listed (with nothing to show yet) instead of missing from the table.
+ * Rows of current members also take their town hall from the member list, so an upgrade shows before their next
+ * war ends (a war keeps the town hall a player had when it started). Players who left keep their last war's.
  */
 export function withNewMembers(stats, members) {
+  const th = new Map(members.map((m) => [m.tag, m.townHallLevel]));
+  stats = stats.map((r) => (th.get(r.tag) ? { ...r, townhallLevel: th.get(r.tag) } : r));
   const seen = new Set(stats.map((r) => r.tag));
   const totalWars = stats[0]?.totalWars ?? 0;
   const fresh = members.filter((m) => !seen.has(m.tag)).map((m) => ({
