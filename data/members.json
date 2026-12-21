@@ -1228,44 +1228,6 @@
       ]
     },
     {
-      "tag": "#YY9U2P90P",
-      "name": "BozxMapagMahaL",
-      "role": "admin",
-      "townHallLevel": 13,
-      "warStars": 567,
-      "warPreference": "in",
-      "attackWins": 0,
-      "donations": 0,
-      "donationsReceived": 308,
-      "heroes": [
-        {
-          "name": "Barbarian King",
-          "level": 75,
-          "maxLevel": 115
-        },
-        {
-          "name": "Archer Queen",
-          "level": 75,
-          "maxLevel": 115
-        },
-        {
-          "name": "Grand Warden",
-          "level": 50,
-          "maxLevel": 90
-        },
-        {
-          "name": "Royal Champion",
-          "level": 25,
-          "maxLevel": 60
-        },
-        {
-          "name": "Minion Prince",
-          "level": 50,
-          "maxLevel": 100
-        }
-      ]
-    },
-    {
       "tag": "#R0JQQ9UUJ",
       "name": "Justine",
       "role": "member",
