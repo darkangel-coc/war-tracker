@@ -151,7 +151,7 @@
             "duration": 156
           }
         ],
-        "opponentAttacks": 0
+        "opponentAttacks": 1
       },
       {
         "tag": "#Y9LRU2C9",
@@ -260,7 +260,7 @@
         "townhallLevel": 16,
         "mapPosition": 12,
         "attacks": [],
-        "opponentAttacks": 0
+        "opponentAttacks": 1
       },
       {
         "tag": "#CQP0G0CJ",
@@ -283,7 +283,7 @@
             "duration": 129
           }
         ],
-        "opponentAttacks": 0
+        "opponentAttacks": 1
       },
       {
         "tag": "#80YU9R89C",
@@ -352,7 +352,7 @@
             "duration": 112
           }
         ],
-        "opponentAttacks": 0
+        "opponentAttacks": 1
       },
       {
         "tag": "#PCYCVCCUU",
@@ -375,7 +375,7 @@
             "duration": 153
           }
         ],
-        "opponentAttacks": 2
+        "opponentAttacks": 3
       },
       {
         "tag": "#GQ0QLU9YQ",
@@ -399,7 +399,7 @@
         "townhallLevel": 16,
         "mapPosition": 13,
         "attacks": [],
-        "opponentAttacks": 0
+        "opponentAttacks": 1
       },
       {
         "tag": "#GULL8GRVV",
@@ -422,7 +422,7 @@
             "duration": 140
           }
         ],
-        "opponentAttacks": 0
+        "opponentAttacks": 1
       },
       {
         "tag": "#2Y9CVVLU0",
@@ -445,7 +445,7 @@
             "duration": 151
           }
         ],
-        "opponentAttacks": 3
+        "opponentAttacks": 4
       },
       {
         "tag": "#UCL2J2Y9",
@@ -468,7 +468,7 @@
             "duration": 140
           }
         ],
-        "opponentAttacks": 1
+        "opponentAttacks": 3
       },
       {
         "tag": "#LGRJVJLUV",
@@ -493,9 +493,9 @@
     "name": "urikzor",
     "clanLevel": 28,
     "badge": "https://api-assets.clashofclans.com/badges/200/kfTSLlFSLsIqT4pU-aIzLV6b6MMGlei0EkYCcsA61Io.png",
-    "stars": 49,
-    "destructionPercentage": 72.28,
-    "attacks": 27,
+    "stars": 70,
+    "destructionPercentage": 97.84,
+    "attacks": 37,
     "members": [
       {
         "tag": "#QPLPJC99L",
