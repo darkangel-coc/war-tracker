@@ -1,11 +1,11 @@
-import { CONFIG } from './config.js?v=fc28c502';
-import { hashPassphrase } from './hash.js?v=fc28c502';
-import { isClanMember, normalizeTag } from './gate.js?v=fc28c502';
-import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck, defenseInfo, estimateDefense } from './stats.js?v=fc28c502';
-import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=fc28c502';
-import { buildLineup, livePins, activityUsable, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=fc28c502';
-import { checkInList, lastActive, lastActiveText, activityIsMinimum } from './checkin.js?v=fc28c502';
-import { joinInfo, membershipText, playerWars } from './players.js?v=fc28c502';
+import { CONFIG } from './config.js?v=7146942b';
+import { hashPassphrase } from './hash.js?v=7146942b';
+import { isClanMember, normalizeTag } from './gate.js?v=7146942b';
+import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck, defenseInfo, estimateDefense } from './stats.js?v=7146942b';
+import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=7146942b';
+import { buildLineup, livePins, activityUsable, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=7146942b';
+import { checkInList, lastActive, lastActiveText, activityIsMinimum } from './checkin.js?v=7146942b';
+import { joinInfo, membershipText, playerWars } from './players.js?v=7146942b';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -289,7 +289,9 @@ function renderWar(war, p) {
     stat('Attacks used', `${used} / ${avail}`,
       war.endedInferred ? 'from the last check before the end, late attacks may be missing'
         : ended ? (avail - used ? `${avail - used} unused` : 'everyone used all attacks') : 'war not finished'),
-    stat(ended ? 'Ended' : 'Ends', fmtShort(war.endTime), `${war.teamSize} vs ${war.teamSize}`),
+    war.state === 'preparation'
+      ? stat('Starts', fmtShort(war.startTime), `${war.teamSize} vs ${war.teamSize}`)
+      : stat(ended ? 'Ended' : 'Ends', fmtShort(war.endTime), `${war.teamSize} vs ${war.teamSize}`),
   );
 
   const planned = war.plan?.tags && p !== 'past' ? new Set(war.plan.tags) : null; // the plan saved during preparation, shown on the active war only
