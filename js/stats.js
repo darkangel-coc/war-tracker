@@ -173,6 +173,29 @@ export function defenseInfo(m) {
 }
 
 /**
+ * A guess at each base's best enemy attack for a war saved before `defense` was kept (local trying only). The total is
+ * exact: the enemy's stars (`war.opponent.stars`) over the bases they attacked (`opponentAttacks` > 0). Which bases held is
+ * a guess: bases attacked the fewest times lose a star first. `known` is { tag: stars } for bases we remember.
+ * Returns a Map tag -> { stars, destructionPercentage } | null (null: not attacked).
+ */
+export function estimateDefense(war, known = {}) {
+  const attacked = war.clan.members.filter((m) => (m.opponentAttacks ?? 0) > 0);
+  const stars = new Map(attacked.map((m) => [m.tag, known[m.tag] ?? 3]));
+  // stars already taken off by `known` count towards the missing total
+  let missing = attacked.length * 3 - (war.opponent.stars ?? 0) - attacked.reduce((n, m) => n + (3 - stars.get(m.tag)), 0);
+  const order = attacked.filter((m) => !(m.tag in known)).sort((a, b) => a.opponentAttacks - b.opponentAttacks || b.mapPosition - a.mapPosition);
+  while (missing > 0 && order.some((m) => stars.get(m.tag) > 0)) {
+    for (const m of order) {
+      if (missing > 0 && stars.get(m.tag) > 0) { stars.set(m.tag, stars.get(m.tag) - 1); missing -= 1; }
+    }
+  }
+  return new Map(war.clan.members.map((m) => {
+    const s = stars.get(m.tag);
+    return [m.tag, s === undefined ? null : { stars: s, destructionPercentage: s === 3 ? 100 : [38, 56, 83][s] }];
+  }));
+}
+
+/**
  * Was the saved plan followed? `plan` is { tags } saved while the war (or league round) was in preparation, `members`
  * the war roster that played. followed = suggested players who are in the roster; added = roster players who were not
  * suggested; left = suggested players who are not in it. Null when there is no plan.

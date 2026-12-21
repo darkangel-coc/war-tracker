@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { defenseInfo, statsFromWars, sortStats, starsText, roundPct, buildRollup, summaryResult } from '../js/stats.js';
+import { defenseInfo, estimateDefense, statsFromWars, sortStats, starsText, roundPct, buildRollup, summaryResult } from '../js/stats.js';
 import { hashPassphrase } from '../js/hash.js';
 
 const atk = (stars, pct, order) => ({ defenderTag: '#X', stars, destructionPercentage: pct, order });
@@ -204,4 +204,19 @@ test('defenseInfo: unknown for old wars, none when nobody got to the base, hit w
   assert.deepEqual(defenseInfo({ opponentAttacks: 0, defense: null }), { kind: 'none', attacked: false });
   assert.deepEqual(defenseInfo({ opponentAttacks: 1, defense: null }), { kind: 'none', attacked: true });
   assert.deepEqual(defenseInfo({ opponentAttacks: 2, defense: { stars: 3, destructionPercentage: 100 } }), { kind: 'hit', stars: 3, destruction: 100 });
+});
+
+test('estimateDefense: the total matches the enemy stars, untouched bases stay null, known bases are kept', () => {
+  const m = (tag, pos, hits) => ({ tag, mapPosition: pos, opponentAttacks: hits });
+  const war = { opponent: { stars: 8 }, clan: { members: [m('#A', 1, 3), m('#B', 2, 1), m('#C', 3, 2), m('#D', 4, 0)] } };
+  const sum = (g) => [...g.values()].reduce((n, d) => n + (d?.stars ?? 0), 0);
+  const g = estimateDefense(war);
+  assert.equal(sum(g), 8); // 3 attacked bases = 9 stars, one missing
+  assert.equal(g.get('#D'), null);
+  assert.equal(g.get('#B').stars, 2); // attacked the fewest times: it held
+  const k = estimateDefense({ ...war, opponent: { stars: 7 } }, { '#C': 2 });
+  assert.equal(sum(k), 7);
+  assert.equal(k.get('#C').stars, 2); // remembered, not moved
+  const wiped = estimateDefense({ ...war, opponent: { stars: 9 } });
+  assert.deepEqual([wiped.get('#A').stars, wiped.get('#B').stars, wiped.get('#C').stars], [3, 3, 3]);
 });

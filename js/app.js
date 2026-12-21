@@ -1,11 +1,11 @@
-import { CONFIG } from './config.js?v=bfe49c8c';
-import { hashPassphrase } from './hash.js?v=bfe49c8c';
-import { isClanMember, normalizeTag } from './gate.js?v=bfe49c8c';
-import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck, defenseInfo } from './stats.js?v=bfe49c8c';
-import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=bfe49c8c';
-import { buildLineup, livePins, activityUsable, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=bfe49c8c';
-import { checkInList, lastActive, lastActiveText, activityIsMinimum } from './checkin.js?v=bfe49c8c';
-import { joinInfo, membershipText, playerWars } from './players.js?v=bfe49c8c';
+import { CONFIG } from './config.js?v=f709bf55';
+import { hashPassphrase } from './hash.js?v=f709bf55';
+import { isClanMember, normalizeTag } from './gate.js?v=f709bf55';
+import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck, defenseInfo, estimateDefense } from './stats.js?v=f709bf55';
+import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=f709bf55';
+import { buildLineup, livePins, activityUsable, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=f709bf55';
+import { checkInList, lastActive, lastActiveText, activityIsMinimum } from './checkin.js?v=f709bf55';
+import { joinInfo, membershipText, playerWars } from './players.js?v=f709bf55';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -176,20 +176,20 @@ function addSampleWarPlans(wars, members) {
   }
 }
 
-// Local trying only: wars saved before the fetch kept the enemy's best attack have no Defense data, so on localhost make
-// some up (kept in memory, nothing is written) to see the column: every 3rd base 3-starred, the others held at 0-2 stars,
-// one not attacked. ?sample=off turns it off. Never active on the live site.
+// Local trying only: wars saved before the fetch kept the enemy's best attack have no Defense data, so on localhost
+// guess it from what is saved (estimateDefense: the enemy's total stars are exact, which bases held is a guess) plus what
+// is remembered for sure (SAMPLE_DEFENSE_KNOWN). Kept in memory, nothing is written. ?sample=off turns it off. Never active on the live site.
+const SAMPLE_DEFENSE_KNOWN = { '20261220T150006': { 'Flash⚡️': 2, Robb: 2 } }; // war id -> player name -> stars the enemy got
+const SAMPLE_DEFENSE_SKIP = new Set(['20261218T150604']); // not trusted: left blank
 function addSampleDefense(wars) {
   const local = ['localhost', '127.0.0.1'].includes(location.hostname) && new URLSearchParams(location.search).get('sample') !== 'off';
   if (!local) return;
   for (const war of wars) {
-    if (war.clan.members.some((m) => m.defense !== undefined)) continue;
-    war.clan.members.forEach((m, i) => {
-      if (i % 7 === 6) { m.opponentAttacks = 0; m.defense = null; return; }
-      const stars = i % 3 === 2 ? 3 : i % 3;
-      m.opponentAttacks = Math.max(m.opponentAttacks ?? 0, 1);
-      m.defense = { stars, destructionPercentage: stars === 3 ? 100 : 25 + ((i * 17) % 60) };
-    });
+    if (SAMPLE_DEFENSE_SKIP.has(war.id) || war.clan.members.some((m) => m.defense !== undefined)) continue;
+    const names = SAMPLE_DEFENSE_KNOWN[war.id] ?? {};
+    const known = Object.fromEntries(war.clan.members.filter((m) => m.name in names).map((m) => [m.tag, names[m.name]]));
+    const guess = estimateDefense(war, known);
+    war.clan.members.forEach((m) => { m.defense = guess.get(m.tag); });
   }
 }
 
@@ -847,9 +847,8 @@ function lineupTable(rows, { withPosition = false, inLineup = false } = {}) {
   const head = h('tr', {},
     withPosition ? h('th', { class: 'num' }, '#') : null,
     h('th', { class: 'sticky-col' }, 'Player'),
-    h('th', { class: 'num', title: 'Attacks used in the last wars' }, 'Attacks'),
     h('th', { class: 'num hide-sm', title: 'Average stars per attack in the last wars' }, 'Avg ★'),
-    h('th', { class: 'hide-sm' }, `Last ${FORM_WARS}`),
+    h('th', {}, `Last ${FORM_WARS}`),
     h('th', { class: 'num spot', title: 'Survey: gets a spot or no spot.' }, 'Spot'),
     h('th', { class: 'in-col', title: 'In this lineup. Leaders tick to add, untick to remove.' }, 'In'),
     h('th', { class: 'why-col' }, 'Why'),
@@ -858,9 +857,8 @@ function lineupTable(rows, { withPosition = false, inLineup = false } = {}) {
   const body = rows.map((p) => h('tr', { class: p.out ? 'marked-out' : '' },
     withPosition ? h('td', { class: 'num dim' }, p.position) : null,
     nameCell(p.name, p.townHallLevel, p.tag),
-    h('td', { class: 'num' }, p.stat?.available ? `${p.stat.used}/${p.stat.available}` : '—'),
     h('td', { class: 'num hide-sm' }, p.stat?.used ? p.stat.avgStars.toFixed(1) : '—'),
-    h('td', { class: 'hide-sm' }, formDots(p.tag)),
+    h('td', {}, formDots(p.tag)),
     h('td', { class: 'num spot' }, surveyButtons(p)),
     h('td', { class: 'in-col' }, lineupBox(p, inLineup)),
     h('td', { class: 'why' }, p.reason),
