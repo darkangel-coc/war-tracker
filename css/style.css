@@ -411,13 +411,13 @@ td.setin { color: var(--table-good); }
   :is(#lineup-table, #bench-table) :is(th, td).active-col { width: 7.5rem; }
   :is(#lineup-table, #bench-table) :is(th, td).marked-by { width: 7.5rem; }
 }
-@media (min-width: 1001px) { /* desktop: Player, Why and the data columns keep set widths; Marked by (last, mostly empty) takes the spare width */
-  :is(#lineup-table, #bench-table) :is(th, td).marked-by { width: auto; }
-  :is(#lineup-table, #bench-table) :is(th, td).active-col { width: 7.5rem; }
+@media (min-width: 1001px) { /* desktop: every column has a set width, so the spare width is shared a little each and none looks stretched */
+  :is(#lineup-table, #bench-table) :is(th, td).marked-by { width: 8.5rem; }
+  :is(#lineup-table, #bench-table) :is(th, td).active-col { width: 8.5rem; }
   :is(#lineup-table, #bench-table) :is(th, td).form-col { width: 5.5rem; } /* the by-position widths above moved when Attacks went */
-  :is(#lineup-table, #bench-table) :is(th, td):nth-child(2) { width: 11rem; }
+  :is(#lineup-table, #bench-table) :is(th, td):nth-child(2) { width: 13rem; }
   :is(#lineup-table, #bench-table) :is(th.why-col, td.why),
-  #bench-table :is(th.why-col, td.why) { width: 8rem; }
+  #bench-table :is(th.why-col, td.why) { width: 9.5rem; }
 }
 @media (min-width: 1001px) { /* desktop, members: no Last activity or Marked by, so the columns share the width instead of leaving it all to Why */
   :is(#lineup-table, #bench-table).no-leader-cols :is(th, td):nth-child(1) { width: 5%; }

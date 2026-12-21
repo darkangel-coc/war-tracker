@@ -41,8 +41,8 @@
 //  4. The picked players are listed strongest first, which is the suggested map order.
 //  5. Everyone else is "next in line", in the same order.
 
-import { statsFromWars, isEnded, newStarsByOrder, roundPct } from './stats.js?v=b4900b64';
-import { joinInfo, fmtDay } from './players.js?v=b4900b64';
+import { statsFromWars, isEnded, newStarsByOrder, roundPct } from './stats.js?v=cc80005d';
+import { joinInfo, fmtDay } from './players.js?v=cc80005d';
 
 export const WINDOW = 8;
 export const RELIABLE_AT = 0.8;
@@ -196,8 +196,8 @@ export function explain(p, windowWars, picked) {
   return capitalize(parts.join(' · '));
 }
 
-export const MAX_REASON_PARTS = 3;
-// How much a part of the reason matters: heroes least, then season activity, then the hit score; the rest (the status, set in, skipped, war off) stay
+export const MAX_REASON_PARTS = 2;
+// How much a part of the reason matters: heroes least, then season activity, then the hit score; the rest (the status, set in, skipped, war off) stay, the last of them goes when two are still too many
 const partWeight = (t) => (/^heroes /.test(t) ? 1 : /^(active|inactive)/.test(t) ? 2 : /^hit /i.test(t) ? 3 : 5);
 
 function explainParts(p, windowWars, picked) {
