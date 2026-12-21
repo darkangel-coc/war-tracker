@@ -82,7 +82,7 @@
             "duration": 129
           }
         ],
-        "opponentAttacks": 0
+        "opponentAttacks": 1
       },
       {
         "tag": "#QCYJJYLUJ",
@@ -128,7 +128,7 @@
             "duration": 180
           }
         ],
-        "opponentAttacks": 0
+        "opponentAttacks": 1
       },
       {
         "tag": "#2JP2QRLUY",
@@ -174,7 +174,7 @@
             "duration": 109
           }
         ],
-        "opponentAttacks": 0
+        "opponentAttacks": 1
       },
       {
         "tag": "#22VVY228V",
@@ -182,7 +182,7 @@
         "townhallLevel": 17,
         "mapPosition": 9,
         "attacks": [],
-        "opponentAttacks": 0
+        "opponentAttacks": 1
       },
       {
         "tag": "#QUJV9UGYP",
@@ -205,7 +205,7 @@
             "duration": 179
           }
         ],
-        "opponentAttacks": 1
+        "opponentAttacks": 3
       },
       {
         "tag": "#R0JQQ9UUJ",
@@ -221,7 +221,7 @@
             "duration": 119
           }
         ],
-        "opponentAttacks": 1
+        "opponentAttacks": 2
       },
       {
         "tag": "#R0YG008YV",
@@ -244,7 +244,7 @@
             "duration": 180
           }
         ],
-        "opponentAttacks": 1
+        "opponentAttacks": 2
       },
       {
         "tag": "#2LQ9CVCY9",
@@ -306,7 +306,7 @@
             "duration": 163
           }
         ],
-        "opponentAttacks": 0
+        "opponentAttacks": 1
       },
       {
         "tag": "#RJVYJYGY",
@@ -368,7 +368,7 @@
             "duration": 153
           }
         ],
-        "opponentAttacks": 1
+        "opponentAttacks": 2
       },
       {
         "tag": "#GQ0QLU9YQ",
@@ -430,7 +430,7 @@
             "duration": 151
           }
         ],
-        "opponentAttacks": 2
+        "opponentAttacks": 3
       },
       {
         "tag": "#UCL2J2Y9",
@@ -461,7 +461,7 @@
         "townhallLevel": 15,
         "mapPosition": 17,
         "attacks": [],
-        "opponentAttacks": 0
+        "opponentAttacks": 1
       },
       {
         "tag": "#GCVG0JPLL",
@@ -469,7 +469,7 @@
         "townhallLevel": 13,
         "mapPosition": 23,
         "attacks": [],
-        "opponentAttacks": 0
+        "opponentAttacks": 1
       }
     ]
   },
@@ -478,9 +478,9 @@
     "name": "urikzor",
     "clanLevel": 28,
     "badge": "https://api-assets.clashofclans.com/badges/200/kfTSLlFSLsIqT4pU-aIzLV6b6MMGlei0EkYCcsA61Io.png",
-    "stars": 26,
-    "destructionPercentage": 39.64,
-    "attacks": 13,
+    "stars": 48,
+    "destructionPercentage": 68.32,
+    "attacks": 26,
     "members": [
       {
         "tag": "#QPLPJC99L",
