@@ -162,6 +162,17 @@ export function playerForm(endedWarsOldestFirst, tag) {
 }
 
 /**
+ * How the enemy did against one of our bases, from the war member's `defense` (their best attack on it).
+ * kind 'unknown': the war was saved before this was kept (no `defense` field); 'none': nobody (or no recorded attack)
+ * got to it, `attacked` says whether the enemy attacked at all; 'hit': `stars` and `destruction` of their best attack.
+ */
+export function defenseInfo(m) {
+  if (m.defense === undefined) return { kind: 'unknown' };
+  if (!m.defense) return { kind: 'none', attacked: (m.opponentAttacks ?? 0) > 0 };
+  return { kind: 'hit', stars: m.defense.stars, destruction: m.defense.destructionPercentage };
+}
+
+/**
  * Was the saved plan followed? `plan` is { tags } saved while the war (or league round) was in preparation, `members`
  * the war roster that played. followed = suggested players who are in the roster; added = roster players who were not
  * suggested; left = suggested players who are not in it. Null when there is no plan.

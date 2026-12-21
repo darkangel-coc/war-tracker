@@ -29,6 +29,8 @@ function normalizeMember(m, withAttacks) {
       duration: a.duration ?? null,
     })),
     opponentAttacks: m.opponentAttacks ?? 0,
+    // The best attack the enemy made on this base (null = not attacked). Wars saved before Dec 22 have no `defense` at all.
+    defense: m.bestOpponentAttack ? { stars: m.bestOpponentAttack.stars, destructionPercentage: m.bestOpponentAttack.destructionPercentage } : null,
   };
 }
 

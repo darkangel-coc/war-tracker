@@ -447,3 +447,13 @@ test('a war whose end was missed counts in the next plan (it is marked ended bef
   const plan = JSON.parse(await readFile(path.join(dataDir, 'wars', '20261218T120000.json'), 'utf8')).plan;
   assert.deepEqual(plan.tags, ['#B']); // with the old war counted, Bob (2 attacks) beats Alice (none); uncounted, Alice's town hall would win
 });
+
+test('the enemy\'s best attack on each of our bases is kept as defense (null when nobody attacked it)', () => {
+  const raw = rawWar('inWar');
+  raw.clan.members[0].bestOpponentAttack = { attackerTag: '#X', defenderTag: '#A', stars: 3, destructionPercentage: 100, order: 5, duration: 90 };
+  raw.clan.members[0].opponentAttacks = 1;
+  const war = normalizeWar(raw);
+  assert.deepEqual(war.clan.members[0].defense, { stars: 3, destructionPercentage: 100 });
+  assert.equal(war.clan.members[1].defense, null);
+  assert.equal(war.opponent.members[0].defense, undefined); // the opponent side is kept small
+});

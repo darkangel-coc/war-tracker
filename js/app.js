@@ -1,11 +1,11 @@
-import { CONFIG } from './config.js?v=b0c4e25d';
-import { hashPassphrase } from './hash.js?v=b0c4e25d';
-import { isClanMember, normalizeTag } from './gate.js?v=b0c4e25d';
-import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=b0c4e25d';
-import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=b0c4e25d';
-import { buildLineup, livePins, activityUsable, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=b0c4e25d';
-import { checkInList, lastActive, lastActiveText, activityIsMinimum } from './checkin.js?v=b0c4e25d';
-import { joinInfo, membershipText, playerWars } from './players.js?v=b0c4e25d';
+import { CONFIG } from './config.js?v=bfe49c8c';
+import { hashPassphrase } from './hash.js?v=bfe49c8c';
+import { isClanMember, normalizeTag } from './gate.js?v=bfe49c8c';
+import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck, defenseInfo } from './stats.js?v=bfe49c8c';
+import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=bfe49c8c';
+import { buildLineup, livePins, activityUsable, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=bfe49c8c';
+import { checkInList, lastActive, lastActiveText, activityIsMinimum } from './checkin.js?v=bfe49c8c';
+import { joinInfo, membershipText, playerWars } from './players.js?v=bfe49c8c';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -176,6 +176,23 @@ function addSampleWarPlans(wars, members) {
   }
 }
 
+// Local trying only: wars saved before the fetch kept the enemy's best attack have no Defense data, so on localhost make
+// some up (kept in memory, nothing is written) to see the column: every 3rd base 3-starred, the others held at 0-2 stars,
+// one not attacked. ?sample=off turns it off. Never active on the live site.
+function addSampleDefense(wars) {
+  const local = ['localhost', '127.0.0.1'].includes(location.hostname) && new URLSearchParams(location.search).get('sample') !== 'off';
+  if (!local) return;
+  for (const war of wars) {
+    if (war.clan.members.some((m) => m.defense !== undefined)) continue;
+    war.clan.members.forEach((m, i) => {
+      if (i % 7 === 6) { m.opponentAttacks = 0; m.defense = null; return; }
+      const stars = i % 3 === 2 ? 3 : i % 3;
+      m.opponentAttacks = Math.max(m.opponentAttacks ?? 0, 1);
+      m.defense = { stars, destructionPercentage: stars === 3 ? 100 : 25 + ((i * 17) % 60) };
+    });
+  }
+}
+
 // Local trying only: ?war=prep|battle|end (or none) shows the newest war in preparation, on battle day, or finished,
 // to see every page in each state. In memory only. Never active on the live site.
 function forceWarState(wars, summaries) {
@@ -203,6 +220,7 @@ async function loadAll() {
   const toLoad = index.wars.filter((w) => !isEnded(w) || room-- > 0);
   const wars = await Promise.all(toLoad.map((w) => getJson(`data/wars/${w.id}.json`)));
   addSampleWarPlans(wars, membersFile.members);
+  addSampleDefense(wars);
   forceWarState(wars, index.wars);
   return { wars: wars.sort((a, b) => b.id.localeCompare(a.id)), summaries: index.wars, rollup, members: membersFile.members, roster, activity };
 }
@@ -291,19 +309,21 @@ function renderWar(war, p) {
       h('td', { class: 'num dim' }, m.mapPosition),
       nameCell(m.name, m.townhallLevel, m.tag),
       planned ? h('td', { class: 'fl-col hide-sm' }, fromIcon(setIn.has(m.tag) ? 'in' : planned.has(m.tag) ? 'suggested' : setOut.has(m.tag) ? 'out' : 'added')) : null,
-      ...cells);
+      ...cells,
+      defenseCell(m));
   });
 
   // Players the plan suggested who are not in the war, below the roster like "Resting this round" in the CWL plan
   const byTag = new Map(playerView.members.map((m) => [m.tag, m]));
   const left = (planned ? planCheck(war.plan, war.clan.members)?.left ?? [] : []).map((t) => byTag.get(t) ?? { tag: t, name: t });
   const leftRows = left.length ? [
-    h('tr', { class: 'sep' }, h('td', { colspan: 3 + cols.length }, 'Dropped from lineup')),
+    h('tr', { class: 'sep' }, h('td', { colspan: 4 + cols.length }, 'Dropped from lineup')),
     ...left.map((m) => h('tr', { class: 'rest' },
       h('td', { class: 'num dim' }, ''),
       nameCell(m.name, m.townHallLevel, m.tag),
       h('td', { class: 'fl-col hide-sm' }, fromIcon('suggested')),
-      ...cols.map(() => h('td', { class: 'dim' }, '—')))),
+      ...cols.map(() => h('td', { class: 'dim' }, '—')),
+      h('td', { class: 'dim' }, '—'))),
   ] : [];
 
   const key = $(`${p}-key`); // the legend for the icons, only while there is a plan to compare with
@@ -316,7 +336,8 @@ function renderWar(war, p) {
     h('thead', {}, h('tr', {},
       h('th', { class: 'num' }, '#'), h('th', { class: 'sticky-col' }, 'Player'),
       planned ? h('th', { class: 'fl-col hide-sm', title: 'Set in by a leader, suggested by the rules, or added after the plan' }, 'From lineup') : null,
-      ...cols.map((c) => h('th', {}, c)))),
+      ...cols.map((c) => h('th', {}, c)),
+      h('th', { title: 'The best attack the enemy made on this base' }, 'Defense'))),
     h('tbody', {}, rows, leftRows));
 }
 
@@ -422,6 +443,16 @@ function starsEl(stars, fresh = stars) {
 function attackBody(stars, fresh, destruction, target) {
   return [starsEl(stars, fresh), ' ', h('span', { class: 'atk-pct' }, pct(destruction),
     target ? h('span', { class: 'target', title: `Hit base #${target}` }, `#${target}`) : null)];
+}
+
+// How the enemy did against this base (see defenseInfo): their best attack, muted when they 3-starred it so the bases that held stand out
+function defenseCell(m) {
+  const d = defenseInfo(m);
+  if (d.kind === 'unknown') return h('td', { class: 'dim', title: 'Not saved for this war' }, '—');
+  if (d.kind === 'none') return h('td', { class: 'dim' }, d.attacked ? '—' : 'not hit');
+  const title = d.stars === 3 ? 'Enemy 3-starred this base' : `Held: the enemy got ${d.stars} star${d.stars === 1 ? '' : 's'}`;
+  return h('td', { class: d.stars === 3 ? 'def-wiped' : '', title },
+    h('span', { class: 'stars' }, '★'.repeat(d.stars), h('span', { class: 'off' }, '☆'.repeat(3 - d.stars))), ' ', h('span', { class: 'atk-pct' }, pct(d.destruction)));
 }
 
 function attackCell(a) {

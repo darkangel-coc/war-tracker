@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { statsFromWars, sortStats, starsText, roundPct, buildRollup, summaryResult } from '../js/stats.js';
+import { defenseInfo, statsFromWars, sortStats, starsText, roundPct, buildRollup, summaryResult } from '../js/stats.js';
 import { hashPassphrase } from '../js/hash.js';
 
 const atk = (stars, pct, order) => ({ defenderTag: '#X', stars, destructionPercentage: pct, order });
@@ -197,4 +197,11 @@ test('withNewMembers lists a member with no finished war yet, with empty totals'
   const n = rows.find((r) => r.tag === '#N');
   assert.deepEqual([n.name, n.townhallLevel, n.wars, n.totalWars, n.available, n.missed], ['New', 16, 0, 3, 0, 0]);
   assert.equal(rows.find((r) => r.tag === '#A').used, 4); // existing rows are untouched
+});
+
+test('defenseInfo: unknown for old wars, none when nobody got to the base, hit with the best attack', () => {
+  assert.deepEqual(defenseInfo({ opponentAttacks: 2 }), { kind: 'unknown' }); // saved before defense was kept
+  assert.deepEqual(defenseInfo({ opponentAttacks: 0, defense: null }), { kind: 'none', attacked: false });
+  assert.deepEqual(defenseInfo({ opponentAttacks: 1, defense: null }), { kind: 'none', attacked: true });
+  assert.deepEqual(defenseInfo({ opponentAttacks: 2, defense: { stars: 3, destructionPercentage: 100 } }), { kind: 'hit', stars: 3, destruction: 100 });
 });
