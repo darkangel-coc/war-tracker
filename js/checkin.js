@@ -17,9 +17,9 @@
 // Unknown values (not fetched yet) never count against anyone.
 // There is no "last online" in the API, so attacks and donations stand in for it.
 
-import { isEnded } from './stats.js?v=33ffa9f8';
-import { activityUsable } from './lineup.js?v=33ffa9f8';
-import { joinInfo } from './players.js?v=33ffa9f8';
+import { isEnded } from './stats.js?v=b0c4e25d';
+import { activityUsable } from './lineup.js?v=b0c4e25d';
+import { joinInfo } from './players.js?v=b0c4e25d';
 
 export const MIN_DAYS_IN_CLAN = 14;
 export const MIN_SEASON_DAYS = 7;
@@ -63,7 +63,7 @@ export function activityIsMinimum(info, now = new Date()) {
   return !!info && !info.at && now - Date.parse(info.watchingSince) >= DAY;
 }
 
-/** "2h ago", "5d ago"; or "3d+ ago" when nothing changed since we started watching 3 days ago (at least that long: we can't see further back). */
+/** "2h ago", "5d ago"; or "Nd+ ago" when nothing changed since we started watching N days ago (at least that long: we can't see further back). */
 export function lastActiveText(info, now = new Date()) {
   if (!info) return '—';
   if (!info.at) { const days = Math.floor((now - Date.parse(info.watchingSince)) / DAY); return days >= 1 ? `${days}d+ ago` : '—'; } // under a day of watching: nothing to say yet

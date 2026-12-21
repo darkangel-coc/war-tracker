@@ -1,11 +1,11 @@
-import { CONFIG } from './config.js?v=33ffa9f8';
-import { hashPassphrase } from './hash.js?v=33ffa9f8';
-import { isClanMember, normalizeTag } from './gate.js?v=33ffa9f8';
-import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=33ffa9f8';
-import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=33ffa9f8';
-import { buildLineup, livePins, activityUsable, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=33ffa9f8';
-import { checkInList, lastActive, lastActiveText, activityIsMinimum } from './checkin.js?v=33ffa9f8';
-import { joinInfo, membershipText, playerWars } from './players.js?v=33ffa9f8';
+import { CONFIG } from './config.js?v=b0c4e25d';
+import { hashPassphrase } from './hash.js?v=b0c4e25d';
+import { isClanMember, normalizeTag } from './gate.js?v=b0c4e25d';
+import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=b0c4e25d';
+import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=b0c4e25d';
+import { buildLineup, livePins, activityUsable, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=b0c4e25d';
+import { checkInList, lastActive, lastActiveText, activityIsMinimum } from './checkin.js?v=b0c4e25d';
+import { joinInfo, membershipText, playerWars } from './players.js?v=b0c4e25d';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -761,7 +761,7 @@ function markedByCell(o, cls = 'hide-sm') {
     o ? h('span', { class: 'mb-name' }, o.byName ?? '?') : null,
     o?.at ? h('span', { class: 'mb-at' }, fmtShort(o.at)) : null);
 }
-// "2h ago", "5d ago" or "3d+ ago" from the hourly activity file
+// "2h ago", "5d ago" or "Nd+ ago" from the hourly activity file
 const activeCell = (tag) => h('td', { class: 'dim active-col' }, lastActiveText(lastActive(lineupView.activity, tag)));
 
 // A thumb for the In / Out headers: green up, red down (drawn, so the colour is the same on every device)
@@ -802,13 +802,13 @@ function lineupBox(p, inLineup) {
 }
 
 // The game has no "last online": Active is the last change we saw in numbers that only move when someone plays
-const ACTIVE_TIP = 'The game has no last online: this is the last time their donations, builder trophies, XP, attack wins, war attacks or raid attacks changed. 3d+ ago means no change since we started watching, so at least that long';
+const ACTIVE_TIP = 'The game has no last online: this is the last time their donations, builder trophies, XP, attack wins, war attacks or raid attacks changed. Nd+ ago (4d+, 5d+, …) means no change since we started watching, so at least that long';
 // The key under the tables, for leaders (the column is theirs only)
 function showActivityNote(id) {
   const el = $(id);
   el.hidden = !iAmLeader(lineupView.members);
-  const plus = lineupView.members.some((m) => activityIsMinimum(lastActive(lineupView.activity, m.tag))); // "3d+ ago" only needs a key while someone shows it
-  el.replaceChildren(...(el.hidden ? [] : [h('b', {}, 'Last activity: '), 'donations, XP, regular or builder battles, war or raid attacks.', ...(plus ? [' ', h('b', {}, '3d+ ago: '), 'none seen since we started watching.'] : [])]));
+  const plus = lineupView.members.some((m) => activityIsMinimum(lastActive(lineupView.activity, m.tag))); // "Nd+ ago" only needs a key while someone shows it
+  el.replaceChildren(...(el.hidden ? [] : [h('b', {}, 'Last activity: '), 'donations, XP, regular or builder battles, war or raid attacks.', ...(plus ? [' ', h('b', {}, 'Nd+ ago: '), 'none seen since we started watching, so at least N days.'] : [])]));
 }
 
 function lineupTable(rows, { withPosition = false, inLineup = false } = {}) {
