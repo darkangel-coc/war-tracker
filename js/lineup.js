@@ -28,8 +28,8 @@
 //     the game), where a hit on a stronger base counts more and a hit on a weaker base less
 //     (HIT_WEIGHT). Players with no hits to judge count as an average hitter (NEUTRAL_HIT).
 //  3a. Shaky players (tier 2) are only fill-ins: among them, the ones who used attacks in their latest war come
-//     first (more attacks first). A shaky player who used none in their latest war is never picked to fill a spot
-//     (set-in and ticked-in players still are); they wait in next in line.
+//     first (more attacks first). One who used none in their latest war comes last of them: picked only when
+//     nobody else is left to fill the war size.
 //  3b. Rotation (casual daily wars): a picked player who played the last ROTATE_AFTER+ wars in a row rests,
 //     if a reliable/fine/new player is waiting on the bench. Longest streak rests first; ties rest the
 //     weaker player first, so the war stays as strong as possible.
@@ -40,8 +40,8 @@
 //  4. The picked players are listed strongest first, which is the suggested map order.
 //  5. Everyone else is "next in line", in the same order.
 
-import { statsFromWars, isEnded, newStarsByOrder, roundPct } from './stats.js?v=07cc595b';
-import { joinInfo, fmtDay } from './players.js?v=07cc595b';
+import { statsFromWars, isEnded, newStarsByOrder, roundPct } from './stats.js?v=527aefdd';
+import { joinInfo, fmtDay } from './players.js?v=527aefdd';
 
 export const WINDOW = 8;
 export const RELIABLE_AT = 0.8;
@@ -240,9 +240,7 @@ export function buildLineup({ members, wars, teamSize, window = WINDOW, roster =
   const readyCount = natural.filter((p) => p.tier <= 1 || p.pinned).length; // the rules' count: ticks never move the suggested size
   const size = Math.max(0, Math.min(teamSize, natural.length));
   // A leader's ticks then change the count: a player ticked in joins on top, one unticked leaves and nobody fills the spot
-  // A shaky player who skipped every attack in their latest war is not used to fill a spot (set-in and ticked-in still count)
-  const skipper = (p) => p.status === 'shaky' && p.lastUsed === 0 && !p.pinned && !p.added;
-  let picks = [...natural.slice(0, size).filter((p) => !p.dropped && !skipper(p)), ...natural.slice(size).filter((p) => p.added)];
+  let picks = [...natural.slice(0, size).filter((p) => !p.dropped), ...natural.slice(size).filter((p) => p.added)];
   const pickedTags = new Set(picks.map((p) => p.tag));
   let rest = [...natural.filter((p) => !pickedTags.has(p.tag) && !p.dropped), ...natural.filter((p) => p.dropped)];
   let rested = [];

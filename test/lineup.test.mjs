@@ -354,7 +354,7 @@ test('why: heroes only when there is no hit score', () => {
 });
 
 // ---- shaky fill-ins ----
-test('shaky fill-ins: recent attackers come first, one who skipped their latest war is never picked', () => {
+test('shaky fill-ins: recent attackers come first, one who skipped their latest war fills last', () => {
   const wars = [
     war('3', [['#A', 'A', 2], ['#S1', 'Skipper', 0], ['#S2', 'Hitter', 1], ['#S3', 'Hitter2', 2]]),
     war('2', [['#A', 'A', 2], ['#S1', 'Skipper', 2], ['#S2', 'Hitter', 0], ['#S3', 'Hitter2', 0]]),
@@ -364,6 +364,8 @@ test('shaky fill-ins: recent attackers come first, one who skipped their latest 
   const r = buildLineup({ members, wars, teamSize: 3, rotateAfter: 0 });
   assert.deepEqual(r.lineup.map((p) => p.name).sort(), ['A', 'Hitter', 'Hitter2']);
   assert.ok(r.bench.some((p) => p.name === 'Skipper'));
+  const all = buildLineup({ members, wars, teamSize: 4, rotateAfter: 0 });
+  assert.equal(all.lineup.length, 4); // nobody else left: the skipper fills the last spot
   const one = buildLineup({ members, wars, teamSize: 2, rotateAfter: 0 });
   assert.ok(one.lineup.some((p) => p.name === 'Hitter2')); // used 2 in the latest war, ahead of Hitter (1)
   assert.ok(!one.lineup.some((p) => p.name === 'Hitter'));

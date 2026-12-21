@@ -432,3 +432,18 @@ test('makeFetchMarks reads the war marks: thumbs and the lineup checkbox', async
   const marks = await makeFetchMarks('https://w.test', fetchImpl)();
   assert.deepEqual([marks.out, marks.in, marks.add, marks.drop].map((l) => l.map((m) => m.tag)), [['#O'], ['#I'], ['#A'], ['#D']]);
 });
+
+test('a war whose end was missed counts in the next plan (it is marked ended before the plan is built)', async () => {
+  const dataDir = await tmp();
+  const at = (tag, name, th, pos, n) => ({ tag, name, townhallLevel: th, mapPosition: pos,
+    attacks: Array.from({ length: n }, (_, i) => ({ attackerTag: tag, defenderTag: '#X', stars: 3, destructionPercentage: 100, order: pos * 10 + i })) });
+  const base = rawWar('inWar');
+  const old = { ...base, clan: { ...base.clan, members: [at('#A', 'Alice', 15, 1, 0), at('#B', 'Bob', 14, 2, 2)] } }; // Alice skipped, last seen on battle day
+  await run({ fetchJson: fakeApi({ war: old }), dataDir, log: quiet });
+  const next = rawWar('preparation', { teamSize: 1, startTime: '20261218T120000.000Z', endTime: '20261219T120000.000Z' });
+  const fetchMarks = async () => ({ out: [], in: [] });
+  await run({ fetchJson: fakeApi({ war: next }), dataDir, log: quiet, now: AFTER_END, fetchMarks }); // members saved on this run
+  await run({ fetchJson: fakeApi({ war: next }), dataDir, log: quiet, now: AFTER_END, fetchMarks });
+  const plan = JSON.parse(await readFile(path.join(dataDir, 'wars', '20261218T120000.json'), 'utf8')).plan;
+  assert.deepEqual(plan.tags, ['#B']); // with the old war counted, Bob (2 attacks) beats Alice (none); uncounted, Alice's town hall would win
+});

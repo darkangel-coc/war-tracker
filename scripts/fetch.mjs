@@ -384,6 +384,9 @@ export async function run({
 }) {
   const writesBefore = writes;
   const currentId = await saveWar({ fetchJson, clanTag, dataDir, log });
+  // Mark a war whose end was missed as ended first: the plan only counts ended wars, so one still saved as battle day
+  // would be left out and its attacks would not count
+  await finalizeStaleWars({ dataDir, currentId, now, log });
   // Plans must never break the regular war fetch either
   const marks = await Promise.resolve(fetchMarks ? fetchMarks() : { out: [], in: [] }).catch((e) => { log(`Marks skipped: ${e.message}`); return { out: [], in: [] }; });
   try {
@@ -391,7 +394,6 @@ export async function run({
   } catch (e) {
     log(`War plan skipped: ${e.message}`);
   }
-  await finalizeStaleWars({ dataDir, currentId, now, log });
   await rebuildIndex({ dataDir, log });
   await saveMembers({ fetchJson, clanTag, dataDir, log, refreshProfiles, now });
   // The league must never break the regular war fetch
