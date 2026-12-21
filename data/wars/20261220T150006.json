@@ -11,9 +11,9 @@
     "name": "*Dark Angel 2™",
     "clanLevel": 22,
     "badge": "https://api-assets.clashofclans.com/badges/200/9gu7ZfUljm0fX4EftXljEz2w3cvSqH68XTvkKSjjtqk.png",
-    "stars": 67,
-    "destructionPercentage": 91.88,
-    "attacks": 31,
+    "stars": 68,
+    "destructionPercentage": 91.92,
+    "attacks": 32,
     "members": [
       {
         "tag": "#2UYY8JYPP",
@@ -90,7 +90,7 @@
             "duration": 111
           }
         ],
-        "opponentAttacks": 0
+        "opponentAttacks": 1
       },
       {
         "tag": "#88QP9G9J8",
@@ -383,6 +383,13 @@
             "destructionPercentage": 100,
             "order": 40,
             "duration": 149
+          },
+          {
+            "defenderTag": "#2J29YP2R2",
+            "stars": 3,
+            "destructionPercentage": 100,
+            "order": 41,
+            "duration": 140
           }
         ],
         "opponentAttacks": 0
@@ -408,7 +415,7 @@
             "duration": 151
           }
         ],
-        "opponentAttacks": 1
+        "opponentAttacks": 2
       },
       {
         "tag": "#UCL2J2Y9",
@@ -456,9 +463,9 @@
     "name": "urikzor",
     "clanLevel": 28,
     "badge": "https://api-assets.clashofclans.com/badges/200/kfTSLlFSLsIqT4pU-aIzLV6b6MMGlei0EkYCcsA61Io.png",
-    "stars": 19,
-    "destructionPercentage": 28.48,
-    "attacks": 9,
+    "stars": 22,
+    "destructionPercentage": 32.28,
+    "attacks": 11,
     "members": [
       {
         "tag": "#QPLPJC99L",
