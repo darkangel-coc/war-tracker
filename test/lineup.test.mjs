@@ -220,16 +220,16 @@ test('ready count leaves out shaky and inactive players', () => {
   assert.equal(r.suggestedSize, 5);
 });
 
-test('hit score counts only new stars: a repeat 3-star on a 3-starred base earns nothing', () => {
+test('hit score counts only new stars, and a hit on an already 3-starred base is not judged at all', () => {
   const opp = [{ tag: '#T1', townhallLevel: 15 }, { tag: '#T2', townhallLevel: 15 }];
   const w = { id: '1', state: 'warEnded', attacksPerMember: 2, opponent: { members: opp }, clan: { members: [
     { tag: '#A', name: 'A', townhallLevel: 15, attacks: [{ defenderTag: '#T1', stars: 3, destructionPercentage: 100, order: 1 }] },
     { tag: '#B', name: 'B', townhallLevel: 15, attacks: [
-      { defenderTag: '#T1', stars: 3, destructionPercentage: 100, order: 2 }, // already 3-starred by A: 0 new
+      { defenderTag: '#T1', stars: 3, destructionPercentage: 100, order: 2 }, // already 3-starred by A: left out of the score
       { defenderTag: '#T2', stars: 2, destructionPercentage: 80, order: 3 }] },
   ] } };
   assert.equal(hitStats([w], '#A').score, 3);
-  assert.equal(hitStats([w], '#B').score, (0 + 2) / 2);
+  assert.equal(hitStats([w], '#B').score, 2); // only the 2-star hit counts
 });
 
 test('war off in game does not leave a player out; it is noted in the Why', () => {
@@ -384,4 +384,22 @@ test('a shaky player in the lineup is labelled Fill-in, on the bench Shaky', () 
   assert.match(r.lineup.find((p) => p.name === 'Skipper').reason, /^Fill-in · skipped last war/);
   const bench = buildLineup({ members, wars, teamSize: 1, rotateAfter: 0 }).bench;
   assert.match(bench.find((p) => p.name === 'Skipper').reason, /^Shaky · skipped last war/);
+});
+
+test('hitStats ignores hits on a base an earlier attack had already 3-starred', () => {
+  const a = (tag, stars, order, defenderTag = '#T1') => ({ attackerTag: tag, defenderTag, stars, destructionPercentage: stars * 33, order });
+  const w = {
+    id: '1', state: 'warEnded', attacksPerMember: 2,
+    clan: { members: [
+      { tag: '#E', name: 'Early', townhallLevel: 15, attacks: [a('#E', 3, 1)] },
+      { tag: '#L', name: 'Late', townhallLevel: 15, attacks: [a('#L', 3, 2), a('#L', 2, 3, '#T2')] },
+      { tag: '#M', name: 'OnlyLate', townhallLevel: 15, attacks: [a('#M', 3, 4)] },
+    ] },
+    opponent: { members: [{ tag: '#T1', townhallLevel: 15 }, { tag: '#T2', townhallLevel: 15 }] },
+  };
+  const late = hitStats([w], '#L');
+  assert.equal(late.hits, 1); // the hit on the already wiped base is left out
+  assert.equal(late.score, 2);
+  assert.equal(hitStats([w], '#M').score, null); // only a mop-up: no score, ranks as an average hitter
+  assert.equal(hitStats([w], '#E').hits, 1); // the first 3-star still counts
 });
