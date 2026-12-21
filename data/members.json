@@ -94,7 +94,7 @@
       "warStars": 5473,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 355,
+      "donations": 419,
       "donationsReceived": 0,
       "heroes": [
         {
@@ -560,49 +560,6 @@
       ]
     },
     {
-      "tag": "#UCL2J2Y9",
-      "name": "Chariray13",
-      "role": "member",
-      "townHallLevel": 15,
-      "warStars": 938,
-      "warPreference": "in",
-      "attackWins": 0,
-      "donations": 658,
-      "donationsReceived": 1388,
-      "heroes": [
-        {
-          "name": "Barbarian King",
-          "level": 85,
-          "maxLevel": 115
-        },
-        {
-          "name": "Archer Queen",
-          "level": 86,
-          "maxLevel": 115
-        },
-        {
-          "name": "Grand Warden",
-          "level": 60,
-          "maxLevel": 90
-        },
-        {
-          "name": "Royal Champion",
-          "level": 31,
-          "maxLevel": 60
-        },
-        {
-          "name": "Minion Prince",
-          "level": 60,
-          "maxLevel": 100
-        },
-        {
-          "name": "Dragon Duke",
-          "level": 10,
-          "maxLevel": 30
-        }
-      ]
-    },
-    {
       "tag": "#2J822Q20Q",
       "name": "LISTER#26",
       "role": "admin",
@@ -636,6 +593,49 @@
         {
           "name": "Minion Prince",
           "level": 47,
+          "maxLevel": 100
+        },
+        {
+          "name": "Dragon Duke",
+          "level": 10,
+          "maxLevel": 30
+        }
+      ]
+    },
+    {
+      "tag": "#UCL2J2Y9",
+      "name": "Chariray13",
+      "role": "member",
+      "townHallLevel": 15,
+      "warStars": 938,
+      "warPreference": "in",
+      "attackWins": 0,
+      "donations": 660,
+      "donationsReceived": 1388,
+      "heroes": [
+        {
+          "name": "Barbarian King",
+          "level": 85,
+          "maxLevel": 115
+        },
+        {
+          "name": "Archer Queen",
+          "level": 86,
+          "maxLevel": 115
+        },
+        {
+          "name": "Grand Warden",
+          "level": 60,
+          "maxLevel": 90
+        },
+        {
+          "name": "Royal Champion",
+          "level": 31,
+          "maxLevel": 60
+        },
+        {
+          "name": "Minion Prince",
+          "level": 60,
           "maxLevel": 100
         },
         {
@@ -696,8 +696,8 @@
       "warStars": 1981,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 808,
-      "donationsReceived": 679,
+      "donations": 891,
+      "donationsReceived": 743,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -988,7 +988,7 @@
       "warPreference": "in",
       "attackWins": 0,
       "donations": 199,
-      "donationsReceived": 1700,
+      "donationsReceived": 1785,
       "heroes": [
         {
           "name": "Barbarian King",

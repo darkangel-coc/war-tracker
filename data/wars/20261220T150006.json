@@ -206,7 +206,7 @@
             "duration": 119
           }
         ],
-        "opponentAttacks": 0
+        "opponentAttacks": 1
       },
       {
         "tag": "#R0YG008YV",
@@ -361,7 +361,7 @@
         "townhallLevel": 11,
         "mapPosition": 25,
         "attacks": [],
-        "opponentAttacks": 0
+        "opponentAttacks": 1
       },
       {
         "tag": "#2J822Q20Q",
@@ -463,9 +463,9 @@
     "name": "urikzor",
     "clanLevel": 28,
     "badge": "https://api-assets.clashofclans.com/badges/200/kfTSLlFSLsIqT4pU-aIzLV6b6MMGlei0EkYCcsA61Io.png",
-    "stars": 22,
-    "destructionPercentage": 32.28,
-    "attacks": 11,
+    "stars": 26,
+    "destructionPercentage": 39.64,
+    "attacks": 13,
     "members": [
       {
         "tag": "#QPLPJC99L",
