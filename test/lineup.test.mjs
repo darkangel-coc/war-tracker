@@ -201,6 +201,9 @@ test('rotation never brings in a shaky or inactive player', () => {
 test('suggestSize picks the largest size the ready players fill', async () => {
   const { suggestSize } = await import('../js/lineup.js');
   assert.equal(suggestSize(27), 25);
+  assert.equal(suggestSize(23), 25); // up to 2 short: the rest are fill-ins
+  assert.equal(suggestSize(22), 20);
+  assert.equal(suggestSize(28), 30);
   assert.equal(suggestSize(30), 30);
   assert.equal(suggestSize(3), 5);
   assert.equal(suggestSize(60), 50);
@@ -348,4 +351,22 @@ test('why: heroes only when there is no hit score', () => {
   assert.match(a.reason, /hit /);
   assert.doesNotMatch(a.reason, /heroes/);
   assert.match(n.reason, /heroes/);
+});
+
+// ---- shaky fill-ins ----
+test('shaky fill-ins: recent attackers come first, one who skipped their latest war is never picked', () => {
+  const wars = [
+    war('3', [['#A', 'A', 2], ['#S1', 'Skipper', 0], ['#S2', 'Hitter', 1], ['#S3', 'Hitter2', 2]]),
+    war('2', [['#A', 'A', 2], ['#S1', 'Skipper', 2], ['#S2', 'Hitter', 0], ['#S3', 'Hitter2', 0]]),
+    war('1', [['#A', 'A', 2], ['#S1', 'Skipper', 0], ['#S2', 'Hitter', 0], ['#S3', 'Hitter2', 0]]),
+  ];
+  const members = [member('#A', 'A', 15), member('#S1', 'Skipper', 19), member('#S2', 'Hitter', 14), member('#S3', 'Hitter2', 13)];
+  const r = buildLineup({ members, wars, teamSize: 3, rotateAfter: 0 });
+  assert.deepEqual(r.lineup.map((p) => p.name).sort(), ['A', 'Hitter', 'Hitter2']);
+  assert.ok(r.bench.some((p) => p.name === 'Skipper'));
+  const one = buildLineup({ members, wars, teamSize: 2, rotateAfter: 0 });
+  assert.ok(one.lineup.some((p) => p.name === 'Hitter2')); // used 2 in the latest war, ahead of Hitter (1)
+  assert.ok(!one.lineup.some((p) => p.name === 'Hitter'));
+  const set = buildLineup({ members, wars, teamSize: 3, rotateAfter: 0, pinned: new Set(['#S1']) });
+  assert.ok(set.lineup.some((p) => p.name === 'Skipper')); // a leader's set-in still wins
 });

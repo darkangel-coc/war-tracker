@@ -27,18 +27,21 @@
 //     Hit score = average NEW stars (stars an earlier attack had already taken on that base don't count, as in
 //     the game), where a hit on a stronger base counts more and a hit on a weaker base less
 //     (HIT_WEIGHT). Players with no hits to judge count as an average hitter (NEUTRAL_HIT).
+//  3a. Shaky players (tier 2) are only fill-ins: among them, the ones who used attacks in their latest war come
+//     first (more attacks first). A shaky player who used none in their latest war is never picked to fill a spot
+//     (set-in and ticked-in players still are); they wait in next in line.
 //  3b. Rotation (casual daily wars): a picked player who played the last ROTATE_AFTER+ wars in a row rests,
 //     if a reliable/fine/new player is waiting on the bench. Longest streak rests first; ties rest the
 //     weaker player first, so the war stays as strong as possible.
 //  3c. War size caps the lineup: the size picked by hand, or with none picked the suggested size, the largest standard
-//      size (SIZES) that the "ready" players fill. Ready players beyond it wait in next in line. A leader's ticks come on
+//      size (SIZES) that the "ready" players fill, or nearly fill: up to FILL_IN_MAX short, the rest are fill-ins (3a). Ready players beyond it wait in next in line. A leader's ticks come on
 //      top: ticking a player in adds them, unticking one removes them, and nobody else moves to make the size.
 //     Ready = reliable, fine, or new/returning and active (shaky and inactive players are not counted).
 //  4. The picked players are listed strongest first, which is the suggested map order.
 //  5. Everyone else is "next in line", in the same order.
 
-import { statsFromWars, isEnded, newStarsByOrder, roundPct } from './stats.js?v=e16392ad';
-import { joinInfo, fmtDay } from './players.js?v=e16392ad';
+import { statsFromWars, isEnded, newStarsByOrder, roundPct } from './stats.js?v=07cc595b';
+import { joinInfo, fmtDay } from './players.js?v=07cc595b';
 
 export const WINDOW = 8;
 export const RELIABLE_AT = 0.8;
@@ -48,10 +51,12 @@ const LITTLE_HISTORY = new Set(['new', 'absent', 'limited']);
 export const ROTATE_AFTER = 3;
 export const SIZES = [5, 10, 15, 20, 25, 30, 35, 40, 45, 50];
 
-/** Largest war size the ready players can fill; never below the smallest size. */
+export const FILL_IN_MAX = 2;
+
+/** Largest war size the ready players can nearly fill (up to FILL_IN_MAX short, the rest are fill-ins); never below the smallest size. */
 export function suggestSize(ready, sizes = SIZES) {
   const sorted = [...sizes].sort((a, b) => a - b);
-  return sorted.filter((n) => n <= ready).pop() ?? sorted[0];
+  return sorted.filter((n) => n - FILL_IN_MAX <= ready).pop() ?? sorted[0];
 }
 export const NEUTRAL_HIT = 2;
 /** Weight of a hit by target town hall minus own town hall. */
@@ -107,6 +112,15 @@ export function hitStats(wars, tag) {
   return { hits: n, score: n ? score / n : null, up, down };
 }
 
+/** Attacks the player used in the latest finished war they were in (null if none of the given wars had them). */
+export function lastWarAttacks(endedNewestFirst, tag) {
+  for (const w of endedNewestFirst) {
+    const me = w.clan.members.find((m) => m.tag === tag);
+    if (me) return me.attacks.length;
+  }
+  return null;
+}
+
 /** Wars in a row (newest first, finished wars only) the player was in the war roster. */
 export function playStreak(endedNewestFirst, tag) {
   let n = 0;
@@ -129,7 +143,7 @@ export function classify(stat, windowWars) {
 const byStrength = (a, b) =>
   b.townHallLevel - a.townHallLevel || b.heroPct - a.heroPct || b.warStars - a.warStars || a.name.localeCompare(b.name);
 const hitBand = (p) => Math.round((p.hit.score ?? NEUTRAL_HIT) * 2) / 2;
-const byPick = (a, b) => a.tier - b.tier || hitBand(b) - hitBand(a) || byStrength(a, b);
+const byPick = (a, b) => a.tier - b.tier || (a.tier === 2 ? (b.lastUsed ?? 0) - (a.lastUsed ?? 0) : 0) || hitBand(b) - hitBand(a) || byStrength(a, b);
 
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
@@ -207,6 +221,7 @@ export function buildLineup({ members, wars, teamSize, window = WINDOW, roster =
       warOff: isOptedOut(m),
       hit: hitStats(recent, m.tag),
       streak: playStreak(ended, m.tag),
+      lastUsed: lastWarAttacks(recent, m.tag),
       status,
       added: added.has(m.tag) && !pinned.has(m.tag),
       dropped: dropped.has(m.tag) && !pinned.has(m.tag), // unticked by a leader: never picked (a set-in still wins)
@@ -225,7 +240,9 @@ export function buildLineup({ members, wars, teamSize, window = WINDOW, roster =
   const readyCount = natural.filter((p) => p.tier <= 1 || p.pinned).length; // the rules' count: ticks never move the suggested size
   const size = Math.max(0, Math.min(teamSize, natural.length));
   // A leader's ticks then change the count: a player ticked in joins on top, one unticked leaves and nobody fills the spot
-  let picks = [...natural.slice(0, size).filter((p) => !p.dropped), ...natural.slice(size).filter((p) => p.added)];
+  // A shaky player who skipped every attack in their latest war is not used to fill a spot (set-in and ticked-in still count)
+  const skipper = (p) => p.status === 'shaky' && p.lastUsed === 0 && !p.pinned && !p.added;
+  let picks = [...natural.slice(0, size).filter((p) => !p.dropped && !skipper(p)), ...natural.slice(size).filter((p) => p.added)];
   const pickedTags = new Set(picks.map((p) => p.tag));
   let rest = [...natural.filter((p) => !pickedTags.has(p.tag) && !p.dropped), ...natural.filter((p) => p.dropped)];
   let rested = [];

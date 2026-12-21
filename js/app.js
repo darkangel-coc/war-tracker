@@ -1,11 +1,11 @@
-import { CONFIG } from './config.js?v=e16392ad';
-import { hashPassphrase } from './hash.js?v=e16392ad';
-import { isClanMember, normalizeTag } from './gate.js?v=e16392ad';
-import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=e16392ad';
-import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=e16392ad';
-import { buildLineup, livePins, activityUsable, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=e16392ad';
-import { checkInList, lastActive, lastActiveText, activityIsMinimum } from './checkin.js?v=e16392ad';
-import { joinInfo, membershipText, playerWars } from './players.js?v=e16392ad';
+import { CONFIG } from './config.js?v=07cc595b';
+import { hashPassphrase } from './hash.js?v=07cc595b';
+import { isClanMember, normalizeTag } from './gate.js?v=07cc595b';
+import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=07cc595b';
+import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=07cc595b';
+import { buildLineup, livePins, activityUsable, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=07cc595b';
+import { checkInList, lastActive, lastActiveText, activityIsMinimum } from './checkin.js?v=07cc595b';
+import { joinInfo, membershipText, playerWars } from './players.js?v=07cc595b';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -919,7 +919,7 @@ function renderSizeHint(ready, suggested, inLineup, waiting) {
   const differs = lineupView.teamSize !== suggested;
   // The same card as the CWL lock notice: a gold edge only when something needs a look (another size is suggested, or nearly everyone is set in)
   $('size-hint').classList.toggle('attn', differs || lineupView.pinned.size >= 0.8 * lineupView.teamSize);
-  const parts = [h('span', {}, h('b', {}, differs ? `Suggested: ${suggested} vs ${suggested}` : `${suggested} vs ${suggested}`), ` · ${ready} ready`)];
+  const parts = [h('span', {}, h('b', {}, differs ? `Suggested: ${suggested} vs ${suggested}` : `${suggested} vs ${suggested}`), ` · ${ready} ready${ready < suggested ? `, ${suggested - ready} fill-in${suggested - ready === 1 ? '' : 's'}` : ''}`)];
   if (differs) {
     parts.push(h('button', { class: 'btn small', type: 'button', on: { click: () => {
       lineupView.sizeManual = false;
