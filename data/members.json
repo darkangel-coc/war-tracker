@@ -94,8 +94,8 @@
       "warStars": 2458,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 9030,
-      "donationsReceived": 5474,
+      "donations": 9277,
+      "donationsReceived": 5703,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -180,8 +180,8 @@
       "warStars": 1718,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 5954,
-      "donationsReceived": 7123,
+      "donations": 6191,
+      "donationsReceived": 7295,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -603,6 +603,49 @@
       ]
     },
     {
+      "tag": "#UCL2J2Y9",
+      "name": "Chariray13",
+      "role": "admin",
+      "townHallLevel": 15,
+      "warStars": 938,
+      "warPreference": "in",
+      "attackWins": 0,
+      "donations": 660,
+      "donationsReceived": 1471,
+      "heroes": [
+        {
+          "name": "Barbarian King",
+          "level": 85,
+          "maxLevel": 115
+        },
+        {
+          "name": "Archer Queen",
+          "level": 86,
+          "maxLevel": 115
+        },
+        {
+          "name": "Grand Warden",
+          "level": 60,
+          "maxLevel": 90
+        },
+        {
+          "name": "Royal Champion",
+          "level": 31,
+          "maxLevel": 60
+        },
+        {
+          "name": "Minion Prince",
+          "level": 60,
+          "maxLevel": 100
+        },
+        {
+          "name": "Dragon Duke",
+          "level": 10,
+          "maxLevel": 30
+        }
+      ]
+    },
+    {
       "tag": "#GRQLL9G0Y",
       "name": "Breezy",
       "role": "admin",
@@ -689,52 +732,9 @@
       ]
     },
     {
-      "tag": "#UCL2J2Y9",
-      "name": "Chariray13",
-      "role": "member",
-      "townHallLevel": 15,
-      "warStars": 938,
-      "warPreference": "in",
-      "attackWins": 0,
-      "donations": 660,
-      "donationsReceived": 1471,
-      "heroes": [
-        {
-          "name": "Barbarian King",
-          "level": 85,
-          "maxLevel": 115
-        },
-        {
-          "name": "Archer Queen",
-          "level": 86,
-          "maxLevel": 115
-        },
-        {
-          "name": "Grand Warden",
-          "level": 60,
-          "maxLevel": 90
-        },
-        {
-          "name": "Royal Champion",
-          "level": 31,
-          "maxLevel": 60
-        },
-        {
-          "name": "Minion Prince",
-          "level": 60,
-          "maxLevel": 100
-        },
-        {
-          "name": "Dragon Duke",
-          "level": 10,
-          "maxLevel": 30
-        }
-      ]
-    },
-    {
       "tag": "#QCYJJYLUJ",
       "name": "danlaps23",
-      "role": "member",
+      "role": "admin",
       "townHallLevel": 18,
       "warStars": 1981,
       "warPreference": "in",
@@ -944,7 +944,7 @@
     {
       "tag": "#2JP2QRLUY",
       "name": ".eng-galing.",
-      "role": "member",
+      "role": "admin",
       "townHallLevel": 15,
       "warStars": 2736,
       "warPreference": "in",
@@ -1068,7 +1068,7 @@
     {
       "tag": "#88QP9G9J8",
       "name": "C9ll911",
-      "role": "member",
+      "role": "admin",
       "townHallLevel": 14,
       "warStars": 545,
       "warPreference": "in",
@@ -1106,13 +1106,13 @@
     {
       "tag": "#YVRRVVU9J",
       "name": "marc",
-      "role": "member",
+      "role": "admin",
       "townHallLevel": 15,
       "warStars": 498,
       "warPreference": "in",
       "attackWins": 0,
       "donations": 199,
-      "donationsReceived": 1836,
+      "donationsReceived": 1919,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -1485,6 +1485,39 @@
           "name": "Dragon Duke",
           "level": 13,
           "maxLevel": 30
+        }
+      ]
+    },
+    {
+      "tag": "#Q9UVLL0J8",
+      "name": "Jowrezz",
+      "role": "member",
+      "townHallLevel": 12,
+      "warStars": 155,
+      "warPreference": "in",
+      "attackWins": 0,
+      "donations": 0,
+      "donationsReceived": 0,
+      "heroes": [
+        {
+          "name": "Barbarian King",
+          "level": 55,
+          "maxLevel": 115
+        },
+        {
+          "name": "Archer Queen",
+          "level": 55,
+          "maxLevel": 115
+        },
+        {
+          "name": "Grand Warden",
+          "level": 23,
+          "maxLevel": 90
+        },
+        {
+          "name": "Minion Prince",
+          "level": 35,
+          "maxLevel": 100
         }
       ]
     },
