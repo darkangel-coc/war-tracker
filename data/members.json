@@ -94,8 +94,8 @@
       "warStars": 2458,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 8752,
-      "donationsReceived": 5254,
+      "donations": 8892,
+      "donationsReceived": 5474,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -180,8 +180,8 @@
       "warStars": 1718,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 5734,
-      "donationsReceived": 6842,
+      "donations": 5954,
+      "donationsReceived": 7068,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -567,7 +567,7 @@
       "warStars": 597,
       "warPreference": "out",
       "attackWins": 0,
-      "donations": 470,
+      "donations": 556,
       "donationsReceived": 0,
       "heroes": [
         {
@@ -582,7 +582,7 @@
         },
         {
           "name": "Grand Warden",
-          "level": 82,
+          "level": 83,
           "maxLevel": 90
         },
         {
@@ -851,6 +851,49 @@
         {
           "name": "Dragon Duke",
           "level": 14,
+          "maxLevel": 30
+        }
+      ]
+    },
+    {
+      "tag": "#LVJ9Y0JRP",
+      "name": "One Autumn Leaf",
+      "role": "member",
+      "townHallLevel": 16,
+      "warStars": 255,
+      "warPreference": "out",
+      "attackWins": 0,
+      "donations": 0,
+      "donationsReceived": 0,
+      "heroes": [
+        {
+          "name": "Barbarian King",
+          "level": 90,
+          "maxLevel": 115
+        },
+        {
+          "name": "Archer Queen",
+          "level": 90,
+          "maxLevel": 115
+        },
+        {
+          "name": "Grand Warden",
+          "level": 65,
+          "maxLevel": 90
+        },
+        {
+          "name": "Royal Champion",
+          "level": 40,
+          "maxLevel": 60
+        },
+        {
+          "name": "Minion Prince",
+          "level": 69,
+          "maxLevel": 100
+        },
+        {
+          "name": "Dragon Duke",
+          "level": 10,
           "maxLevel": 30
         }
       ]
@@ -1250,7 +1293,7 @@
         },
         {
           "name": "Royal Champion",
-          "level": 5,
+          "level": 6,
           "maxLevel": 60
         },
         {
