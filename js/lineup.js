@@ -41,8 +41,8 @@
 //  4. The picked players are listed strongest first, which is the suggested map order.
 //  5. Everyone else is "next in line", in the same order.
 
-import { statsFromWars, isEnded, newStarsByOrder, roundPct } from './stats.js?v=f709bf55';
-import { joinInfo, fmtDay } from './players.js?v=f709bf55';
+import { statsFromWars, isEnded, newStarsByOrder, roundPct } from './stats.js?v=b4900b64';
+import { joinInfo, fmtDay } from './players.js?v=b4900b64';
 
 export const WINDOW = 8;
 export const RELIABLE_AT = 0.8;
@@ -188,8 +188,17 @@ const capitalize = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 
 /** Short parts joined by " · ": why they are in, or why they are next in line. Starts with a capital, like the other lines. */
 export function explain(p, windowWars, picked) {
-  return capitalize(explainParts(p, windowWars, picked));
+  const parts = [...new Set(explainParts(p, windowWars, picked).split(' · '))]; // a part twice (rotated in repeats "war off") shows once
+  while (parts.length > MAX_REASON_PARTS) { // too many for the narrow Why column: drop the least useful part (the last of the lowest weight)
+    const weights = parts.map(partWeight);
+    parts.splice(weights.lastIndexOf(Math.min(...weights)), 1);
+  }
+  return capitalize(parts.join(' · '));
 }
+
+export const MAX_REASON_PARTS = 3;
+// How much a part of the reason matters: heroes least, then season activity, then the hit score; the rest (the status, set in, skipped, war off) stay
+const partWeight = (t) => (/^heroes /.test(t) ? 1 : /^(active|inactive)/.test(t) ? 2 : /^hit /i.test(t) ? 3 : 5);
 
 function explainParts(p, windowWars, picked) {
   // Heroes only when there is no hit score: then town hall and heroes decide the order; with one, they only break ties

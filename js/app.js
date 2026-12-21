@@ -1,11 +1,11 @@
-import { CONFIG } from './config.js?v=f709bf55';
-import { hashPassphrase } from './hash.js?v=f709bf55';
-import { isClanMember, normalizeTag } from './gate.js?v=f709bf55';
-import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck, defenseInfo, estimateDefense } from './stats.js?v=f709bf55';
-import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=f709bf55';
-import { buildLineup, livePins, activityUsable, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=f709bf55';
-import { checkInList, lastActive, lastActiveText, activityIsMinimum } from './checkin.js?v=f709bf55';
-import { joinInfo, membershipText, playerWars } from './players.js?v=f709bf55';
+import { CONFIG } from './config.js?v=b4900b64';
+import { hashPassphrase } from './hash.js?v=b4900b64';
+import { isClanMember, normalizeTag } from './gate.js?v=b4900b64';
+import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck, defenseInfo, estimateDefense } from './stats.js?v=b4900b64';
+import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=b4900b64';
+import { buildLineup, livePins, activityUsable, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=b4900b64';
+import { checkInList, lastActive, lastActiveText, activityIsMinimum } from './checkin.js?v=b4900b64';
+import { joinInfo, membershipText, playerWars } from './players.js?v=b4900b64';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -842,13 +842,18 @@ function showActivityNote(id) {
   el.replaceChildren(...(el.hidden ? [] : [h('b', {}, 'Last activity: '), 'donations, XP, regular or builder battles, war or raid attacks.', ...(plus ? [' ', h('b', {}, 'Nd+ ago: '), 'none seen since we started watching, so at least N days.'] : [])]));
 }
 
+// The reason's parts ("Fill-in · skipped last war · heroes 45%"), each in its own span: one line each on a phone, a " · " line on a wide screen
+function whyParts(reason) {
+  return String(reason ?? '').split(' · ').flatMap((part, i) => [i ? h('span', { class: 'why-sep' }, ' · ') : null, h('span', { class: 'why-part' }, part)]);
+}
+
 function lineupTable(rows, { withPosition = false, inLineup = false } = {}) {
   const showActive = iAmLeader(lineupView.members);
   const head = h('tr', {},
     withPosition ? h('th', { class: 'num' }, '#') : null,
     h('th', { class: 'sticky-col' }, 'Player'),
     h('th', { class: 'num hide-sm', title: 'Average stars per attack in the last wars' }, 'Avg ★'),
-    h('th', {}, `Last ${FORM_WARS}`),
+    h('th', { class: 'form-col' }, `Last ${FORM_WARS}`),
     h('th', { class: 'num spot', title: 'Survey: gets a spot or no spot.' }, 'Spot'),
     h('th', { class: 'in-col', title: 'In this lineup. Leaders tick to add, untick to remove.' }, 'In'),
     h('th', { class: 'why-col' }, 'Why'),
@@ -858,10 +863,10 @@ function lineupTable(rows, { withPosition = false, inLineup = false } = {}) {
     withPosition ? h('td', { class: 'num dim' }, p.position) : null,
     nameCell(p.name, p.townHallLevel, p.tag),
     h('td', { class: 'num hide-sm' }, p.stat?.used ? p.stat.avgStars.toFixed(1) : '—'),
-    h('td', {}, formDots(p.tag)),
+    h('td', { class: 'form-col' }, formDots(p.tag)),
     h('td', { class: 'num spot' }, surveyButtons(p)),
     h('td', { class: 'in-col' }, lineupBox(p, inLineup)),
-    h('td', { class: 'why' }, p.reason),
+    h('td', { class: 'why' }, whyParts(p.reason)),
     showActive ? activeCell(p.tag) : null,
     lineupView.canEdit ? markedByCell(lineupView.pinned.get(p.tag) ?? lineupView.added.get(p.tag) ?? lineupView.dropped.get(p.tag) ?? lineupView.out.get(p.tag)) : null));
   // Marked out come last: a divider row above them, like "Resting this round" on the league plan

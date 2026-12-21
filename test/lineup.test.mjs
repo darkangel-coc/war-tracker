@@ -403,3 +403,17 @@ test('hitStats ignores hits on a base an earlier attack had already 3-starred', 
   assert.equal(hitStats([w], '#M').score, null); // only a mop-up: no score, ranks as an average hitter
   assert.equal(hitStats([w], '#E').hits, 1); // the first 3-star still counts
 });
+
+test('the reason has at most 3 parts and never repeats one (rotated in, war off)', async () => {
+  const { explain, MAX_REASON_PARTS } = await import('../js/lineup.js');
+  const base = { status: 'absent', warOff: true, active: true, attackWins: 5, heroPct: 0.9, hit: { hits: 0 }, stat: null, join: null, rotatedIn: true };
+  const parts = explain(base, 3, true).split(' · ');
+  assert.equal(MAX_REASON_PARTS, 3);
+  assert.equal(parts.length, 3);
+  assert.equal(new Set(parts).size, parts.length); // "war off" once
+  assert.ok(parts.includes('war off') || parts.includes('War off'));
+  assert.ok(!parts.some((t) => /^heroes/.test(t))); // the least useful part goes first
+  // a fill-in who skipped: status, skipped last war, war off; the hit score goes
+  const fill = explain({ status: 'shaky', warOff: true, lastUsed: 0, hit: { hits: 2, score: 0.3, up: 1 }, heroPct: 0.4, stat: { wars: 3 } }, 3, true);
+  assert.equal(fill, 'Fill-in · skipped last war · war off');
+});

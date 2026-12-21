@@ -209,6 +209,8 @@ th.sticky-col, td.sticky-col { position: sticky; left: 0; z-index: 1; background
 th.sticky-col { background: var(--table-head-bg); z-index: 2; }
 td.sticky-col { box-shadow: 1px 0 0 rgba(0,0,0,.25); }
 td.why, th.why-col { white-space: normal; min-width: 11rem; }
+td.why .why-part { display: block; } /* one part per line, so Why can stay narrow */
+td.why .why-sep { display: none; }
 /* Who marked, and when: two short lines, never wrapped inside a line. A wrapping cell has almost no minimum width, so the
    table squeezed it to a sliver on a tablet and made every row tall. */
 td.marked-by, th.marked-by { white-space: nowrap; }
@@ -389,7 +391,8 @@ td.setin { color: var(--table-good); }
 :is(#lineup-table, #bench-table) :is(th, td):nth-child(5) { width: 6rem; }
 :is(#lineup-table, #bench-table) :is(th, td).spot { width: 6rem; } /* Spot, In and Why by class: a new column must not shift them */
 :is(#lineup-table, #bench-table) :is(th, td).in-col { width: 3rem; }
-:is(#lineup-table, #bench-table) :is(th.why-col, td.why) { width: 11rem; }
+:is(#lineup-table, #bench-table) :is(th.why-col, td.why) { width: 8rem; min-width: 0; }
+:is(#lineup-table, #bench-table) :is(th, td).form-col { width: 5.5rem; } /* the six dots; by class, the columns before it come and go */
 @media (min-width: 641px) { /* tablet and desktop (main is capped at 1000px, so desktop is no wider): tighter, so Active and Marked by fit without sideways scrolling */
   :is(#lineup-table, #bench-table) :is(th, td) { padding-left: .5rem; padding-right: .5rem; }
   :is(#lineup-table, #bench-table) :is(th, td) { box-sizing: border-box; }
@@ -400,30 +403,31 @@ td.setin { color: var(--table-good); }
   /* Spot, In and Why by class, not position: a column added before them must not shift their widths */
   :is(#lineup-table, #bench-table) :is(th, td).spot { width: 4.5rem; }
   :is(#lineup-table, #bench-table) :is(th, td).in-col { width: 2.75rem; }
-  :is(#lineup-table, #bench-table) :is(th.why-col, td.why) { width: 8rem; min-width: 0; }
+  :is(#lineup-table, #bench-table) :is(th.why-col, td.why) { width: 6.5rem; min-width: 0; }
   :is(#lineup-table, #bench-table) :is(td.why, td.active-col) { font-size: .85rem; }
   .mb-at { font-size: .72rem; }
-  #bench-table :is(th.why-col, td.why) { width: 6rem; } /* Next in line has the Active column too: give Why a little less */
+  #bench-table :is(th.why-col, td.why) { width: 5.5rem; } /* Next in line has the Active column too: give Why a little less */
   /* A set width, or a narrow screen squeezes them to nothing and their one-line text spills past the table's edge */
   :is(#lineup-table, #bench-table) :is(th, td).active-col { width: 7.5rem; }
   :is(#lineup-table, #bench-table) :is(th, td).marked-by { width: 7.5rem; }
 }
-@media (min-width: 1001px) { /* desktop: Active and Marked by get a set width and Why takes the rest, so Marked by never swallows the row */
-  :is(#lineup-table, #bench-table) :is(th, td):nth-child(2) { width: 11rem; }
-  :is(#lineup-table, #bench-table) :is(th, td).marked-by { width: 8.5rem; }
+@media (min-width: 1001px) { /* desktop: Player, Why and the data columns keep set widths; Marked by (last, mostly empty) takes the spare width */
+  :is(#lineup-table, #bench-table) :is(th, td).marked-by { width: auto; }
   :is(#lineup-table, #bench-table) :is(th, td).active-col { width: 7.5rem; }
+  :is(#lineup-table, #bench-table) :is(th, td).form-col { width: 5.5rem; } /* the by-position widths above moved when Attacks went */
+  :is(#lineup-table, #bench-table) :is(th, td):nth-child(2) { width: 11rem; }
   :is(#lineup-table, #bench-table) :is(th.why-col, td.why),
-  #bench-table :is(th.why-col, td.why) { width: auto; }
+  #bench-table :is(th.why-col, td.why) { width: 8rem; }
 }
 @media (min-width: 1001px) { /* desktop, members: no Last activity or Marked by, so the columns share the width instead of leaving it all to Why */
   :is(#lineup-table, #bench-table).no-leader-cols :is(th, td):nth-child(1) { width: 5%; }
-  :is(#lineup-table, #bench-table).no-leader-cols :is(th, td):nth-child(2) { width: 20%; }
+  :is(#lineup-table, #bench-table).no-leader-cols :is(th, td):nth-child(2) { width: 29%; }
   :is(#lineup-table, #bench-table).no-leader-cols :is(th, td):nth-child(3) { width: 10%; }
   :is(#lineup-table, #bench-table).no-leader-cols :is(th, td):nth-child(4) { width: 9%; }
   :is(#lineup-table, #bench-table).no-leader-cols :is(th, td):nth-child(5) { width: 10%; }
   :is(#lineup-table, #bench-table).no-leader-cols :is(th, td).spot { width: 10%; }
   :is(#lineup-table, #bench-table).no-leader-cols :is(th, td).in-col { width: 7%; }
-  :is(#lineup-table, #bench-table).no-leader-cols :is(th.why-col, td.why) { width: 29%; } /* the widest share: a long reason must still fit on one line */
+  :is(#lineup-table, #bench-table).no-leader-cols :is(th.why-col, td.why) { width: 20%; } /* one part of the reason per line, so a narrow share is enough */
 }
 @media (max-width: 640px) { /* after the rules above, so they win */
   :is(#lineup-table, #bench-table) :is(th, td):nth-child(1) { width: 2.5rem; }
@@ -435,7 +439,7 @@ td.setin { color: var(--table-good); }
   :is(#lineup-table, #bench-table) :is(th, td).in-col { width: 2.75rem; }
   /* Off to the right: scroll sideways to read them. Each column is wide enough for its text: a fixed-layout cell never
      grows, so text wider than it ran past the table's edge. Most reasons fit on one line; a rare long one wraps. */
-  :is(#lineup-table, #bench-table) :is(th.why-col, td.why) { width: 17rem; }
+  :is(#lineup-table, #bench-table) :is(th.why-col, td.why) { width: 8rem; } /* each part of the reason is on its own line, so it can be narrow */
   :is(#lineup-table, #bench-table) :is(th, td).active-col { width: 8.5rem; }
 }
 .survey { display: inline-flex; gap: .15rem; }
