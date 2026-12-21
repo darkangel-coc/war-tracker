@@ -2,7 +2,7 @@
   "wars": [
     {
       "id": "20261220T150006",
-      "state": "inWar",
+      "state": "warEnded",
       "startTime": "2026-12-20T15:00:06Z",
       "endTime": "2026-12-21T15:00:06Z",
       "teamSize": 25,
@@ -13,7 +13,7 @@
       "clanDestruction": 100,
       "opponentDestruction": 97.84,
       "opponentBadge": "https://api-assets.clashofclans.com/badges/200/kfTSLlFSLsIqT4pU-aIzLV6b6MMGlei0EkYCcsA61Io.png",
-      "attacksUsed": 37,
+      "attacksUsed": 42,
       "attacksAvailable": 50
     },
     {

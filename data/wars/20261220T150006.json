@@ -1,6 +1,6 @@
 {
   "id": "20261220T150006",
-  "state": "inWar",
+  "state": "warEnded",
   "teamSize": 25,
   "attacksPerMember": 2,
   "preparationStartTime": "2026-12-19T16:00:06Z",
@@ -13,7 +13,7 @@
     "badge": "https://api-assets.clashofclans.com/badges/200/9gu7ZfUljm0fX4EftXljEz2w3cvSqH68XTvkKSjjtqk.png",
     "stars": 75,
     "destructionPercentage": 100,
-    "attacks": 37,
+    "attacks": 42,
     "members": [
       {
         "tag": "#2UYY8JYPP",
@@ -181,7 +181,22 @@
         "name": "ClarkDevil14",
         "townhallLevel": 17,
         "mapPosition": 9,
-        "attacks": [],
+        "attacks": [
+          {
+            "defenderTag": "#2G8PVLQV9",
+            "stars": 0,
+            "destructionPercentage": 36,
+            "order": 76,
+            "duration": 112
+          },
+          {
+            "defenderTag": "#2U9U9U08P",
+            "stars": 2,
+            "destructionPercentage": 65,
+            "order": 77,
+            "duration": 163
+          }
+        ],
         "opponentAttacks": 1
       },
       {
@@ -219,6 +234,13 @@
             "destructionPercentage": 100,
             "order": 3,
             "duration": 119
+          },
+          {
+            "defenderTag": "#GUYJUUGJG",
+            "stars": 3,
+            "destructionPercentage": 100,
+            "order": 75,
+            "duration": 117
           }
         ],
         "opponentAttacks": 2
@@ -259,7 +281,22 @@
         "name": "jhelbeth",
         "townhallLevel": 16,
         "mapPosition": 12,
-        "attacks": [],
+        "attacks": [
+          {
+            "defenderTag": "#2U9U9U08P",
+            "stars": 2,
+            "destructionPercentage": 58,
+            "order": 78,
+            "duration": 170
+          },
+          {
+            "defenderTag": "#2G8PVLQV9",
+            "stars": 1,
+            "destructionPercentage": 60,
+            "order": 79,
+            "duration": 180
+          }
+        ],
         "opponentAttacks": 1
       },
       {
