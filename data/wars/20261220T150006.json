@@ -11,16 +11,31 @@
     "name": "*Dark Angel 2™",
     "clanLevel": 22,
     "badge": "https://api-assets.clashofclans.com/badges/200/9gu7ZfUljm0fX4EftXljEz2w3cvSqH68XTvkKSjjtqk.png",
-    "stars": 68,
-    "destructionPercentage": 91.92,
-    "attacks": 32,
+    "stars": 69,
+    "destructionPercentage": 92,
+    "attacks": 34,
     "members": [
       {
         "tag": "#2UYY8JYPP",
         "name": "Ecyor <3",
         "townhallLevel": 19,
         "mapPosition": 2,
-        "attacks": [],
+        "attacks": [
+          {
+            "defenderTag": "#LQVC29QQ2",
+            "stars": 3,
+            "destructionPercentage": 100,
+            "order": 46,
+            "duration": 153
+          },
+          {
+            "defenderTag": "#2U9U9U08P",
+            "stars": 2,
+            "destructionPercentage": 72,
+            "order": 47,
+            "duration": 94
+          }
+        ],
         "opponentAttacks": 1
       },
       {
