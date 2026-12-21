@@ -1,11 +1,11 @@
-import { CONFIG } from './config.js?v=cc80005d';
-import { hashPassphrase } from './hash.js?v=cc80005d';
-import { isClanMember, normalizeTag } from './gate.js?v=cc80005d';
-import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck, defenseInfo, estimateDefense } from './stats.js?v=cc80005d';
-import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=cc80005d';
-import { buildLineup, livePins, activityUsable, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=cc80005d';
-import { checkInList, lastActive, lastActiveText, activityIsMinimum } from './checkin.js?v=cc80005d';
-import { joinInfo, membershipText, playerWars } from './players.js?v=cc80005d';
+import { CONFIG } from './config.js?v=fc28c502';
+import { hashPassphrase } from './hash.js?v=fc28c502';
+import { isClanMember, normalizeTag } from './gate.js?v=fc28c502';
+import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck, defenseInfo, estimateDefense } from './stats.js?v=fc28c502';
+import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=fc28c502';
+import { buildLineup, livePins, activityUsable, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=fc28c502';
+import { checkInList, lastActive, lastActiveText, activityIsMinimum } from './checkin.js?v=fc28c502';
+import { joinInfo, membershipText, playerWars } from './players.js?v=fc28c502';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -348,7 +348,7 @@ const PLAYER_COLS = [
   { key: 'name', label: 'Player', sortDir: 'asc', cls: 'sticky-col' },
   { key: 'townhallLevel', label: 'TH', num: true, cls: 'hide-sm' }, // kept for sorting by town hall; the icon beside the name shows it too
   { key: 'wars', label: 'Wars', num: true, cls: 'hide-sm' },
-  { key: 'reliability', label: 'Attacks used', num: true },
+  { key: 'reliability', label: 'Attacks', num: true },
   { key: 'form', label: `Last ${FORM_WARS}`, sortable: false },
   { key: 'avgStars', label: 'Avg ★', num: true },
   { key: 'avgDestruction', label: 'Avg %', num: true, cls: 'hide-sm' },
@@ -1554,7 +1554,7 @@ function renderResults(past, pick) {
   });
   $('results-table').replaceChildren(
     h('thead', {}, h('tr', {}, h('th', { class: 'sticky-col' }, 'War'), h('th', {}, 'Opponent'), h('th', {}, 'Result'),
-      h('th', { class: 'num' }, 'Stars'), h('th', { class: 'num' }, 'Attacks used'))),
+      h('th', { class: 'num' }, 'Stars'), h('th', { class: 'num' }, 'Attacks'))),
     h('tbody', {}, rows));
 }
 
