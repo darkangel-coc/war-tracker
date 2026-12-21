@@ -1,6 +1,22 @@
 {
   "wars": [
     {
+      "id": "20261222T142829",
+      "state": "preparation",
+      "startTime": "2026-12-22T14:28:29Z",
+      "endTime": "2026-12-23T14:28:29Z",
+      "teamSize": 25,
+      "attacksPerMember": 2,
+      "opponentName": "بچه های نریمانی",
+      "clanStars": 0,
+      "opponentStars": 0,
+      "clanDestruction": 0,
+      "opponentDestruction": 0,
+      "opponentBadge": "https://api-assets.clashofclans.com/badges/200/OudaslGnfPKfi5RGvn9mNxUCs7Y425pefCUIqp-iPg8.png",
+      "attacksUsed": 0,
+      "attacksAvailable": 50
+    },
+    {
       "id": "20261220T150006",
       "state": "warEnded",
       "startTime": "2026-12-20T15:00:06Z",
