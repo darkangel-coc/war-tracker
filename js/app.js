@@ -1,11 +1,11 @@
-import { CONFIG } from './config.js?v=3da57e10';
-import { hashPassphrase } from './hash.js?v=3da57e10';
-import { isClanMember, normalizeTag } from './gate.js?v=3da57e10';
-import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=3da57e10';
-import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=3da57e10';
-import { buildLineup, livePins, activityUsable, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=3da57e10';
-import { checkInList, lastActive, lastActiveText, activityIsMinimum } from './checkin.js?v=3da57e10';
-import { joinInfo, membershipText, playerWars } from './players.js?v=3da57e10';
+import { CONFIG } from './config.js?v=e16392ad';
+import { hashPassphrase } from './hash.js?v=e16392ad';
+import { isClanMember, normalizeTag } from './gate.js?v=e16392ad';
+import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck } from './stats.js?v=e16392ad';
+import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=e16392ad';
+import { buildLineup, livePins, activityUsable, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=e16392ad';
+import { checkInList, lastActive, lastActiveText, activityIsMinimum } from './checkin.js?v=e16392ad';
+import { joinInfo, membershipText, playerWars } from './players.js?v=e16392ad';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -357,9 +357,10 @@ function filterChips(box, options, current, pick) {
 }
 
 function renderPlayers() {
-  let rows = view.stats;
-  if (!view.showFormer && view.currentTags.size) rows = rows.filter((r) => view.currentTags.has(r.tag));
-  rows = sortStats(filterStats(rows, view.filter), view.sortKey, view.sortDir);
+  const isFormer = (r) => view.currentTags.size > 0 && !view.currentTags.has(r.tag);
+  const sorted = (list) => sortStats(filterStats(list, view.filter), view.sortKey, view.sortDir);
+  const rows = sorted(view.stats.filter((r) => !isFormer(r)));
+  const formerRows = view.showFormer ? sorted(view.stats.filter(isFormer)) : []; // below the current members, under a divider
 
   filterChips($('players-filters'), PLAYER_FILTERS, view.filter, (key) => { view.filter = key; renderPlayers(); });
 
@@ -373,8 +374,8 @@ function renderPlayers() {
     } },
   }, c.label + (view.sortKey === c.key ? (view.sortDir === 'desc' ? ' ▾' : ' ▴') : ''))));
 
-  const body = rows.map((r, i) => h('tr', {},
-    h('td', { class: 'num dim' }, i + 1),
+  const statRow = (r, n, cls = '') => h('tr', { class: cls },
+    h('td', { class: 'num dim' }, n),
     nameCell(r.name, r.townhallLevel, r.tag),
     h('td', { class: 'num hide-sm' }, `TH${r.townhallLevel}`),
     h('td', { class: 'num hide-sm' }, `${r.wars}/${r.totalWars}`),
@@ -384,10 +385,18 @@ function renderPlayers() {
     h('td', {}, formDots(r.tag)),
     h('td', { class: 'num' }, r.avgStars.toFixed(2)),
     h('td', { class: 'num hide-sm' }, pct(r.avgDestruction, 1)),
-    h('td', { class: 'num hide-sm' }, pct(r.threeStarRate * 100, 1))));
+    h('td', { class: 'num hide-sm' }, pct(r.threeStarRate * 100, 1)));
+
+  const body = [
+    ...rows.map((r, i) => statRow(r, i + 1)),
+    ...(formerRows.length ? [
+      h('tr', { class: 'sep' }, h('td', { colspan: PLAYER_COLS.length }, 'Former members')),
+      ...formerRows.map((r, i) => statRow(r, rows.length + i + 1, 'rest')),
+    ] : []),
+  ];
 
   $('players-table').replaceChildren(h('thead', {}, head), h('tbody', {}, body));
-  if (!rows.length) $('players-table').append(h('caption', { class: 'empty' }, 'Nothing yet'));
+  if (!rows.length && !formerRows.length) $('players-table').append(h('caption', { class: 'empty' }, 'Nothing yet'));
 }
 
 // ---------- Player page ----------
