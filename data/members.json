@@ -438,7 +438,7 @@
       "warStars": 872,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 48,
+      "donations": 125,
       "donationsReceived": 0,
       "heroes": [
         {
@@ -468,7 +468,7 @@
         },
         {
           "name": "Dragon Duke",
-          "level": 17,
+          "level": 18,
           "maxLevel": 30
         }
       ]
@@ -946,11 +946,11 @@
       "name": "leafar",
       "role": "admin",
       "townHallLevel": 14,
-      "warStars": 4751,
+      "warStars": 4757,
       "warPreference": "in",
       "attackWins": 0,
       "donations": 77,
-      "donationsReceived": 680,
+      "donationsReceived": 757,
       "heroes": [
         {
           "name": "Barbarian King",
