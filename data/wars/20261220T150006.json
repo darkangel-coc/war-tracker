@@ -11,9 +11,9 @@
     "name": "*Dark Angel 2™",
     "clanLevel": 22,
     "badge": "https://api-assets.clashofclans.com/badges/200/9gu7ZfUljm0fX4EftXljEz2w3cvSqH68XTvkKSjjtqk.png",
-    "stars": 69,
-    "destructionPercentage": 92,
-    "attacks": 34,
+    "stars": 75,
+    "destructionPercentage": 100,
+    "attacks": 36,
     "members": [
       {
         "tag": "#2UYY8JYPP",
@@ -343,6 +343,13 @@
             "destructionPercentage": 74,
             "order": 34,
             "duration": 180
+          },
+          {
+            "defenderTag": "#GVR80Y8GQ",
+            "stars": 3,
+            "destructionPercentage": 100,
+            "order": 62,
+            "duration": 112
           }
         ],
         "opponentAttacks": 0
@@ -375,7 +382,15 @@
         "name": "kiffy",
         "townhallLevel": 11,
         "mapPosition": 25,
-        "attacks": [],
+        "attacks": [
+          {
+            "defenderTag": "#R2RLUGULJ",
+            "stars": 3,
+            "destructionPercentage": 100,
+            "order": 63,
+            "duration": 71
+          }
+        ],
         "opponentAttacks": 1
       },
       {
@@ -453,7 +468,7 @@
             "duration": 140
           }
         ],
-        "opponentAttacks": 0
+        "opponentAttacks": 1
       },
       {
         "tag": "#LGRJVJLUV",
@@ -478,9 +493,9 @@
     "name": "urikzor",
     "clanLevel": 28,
     "badge": "https://api-assets.clashofclans.com/badges/200/kfTSLlFSLsIqT4pU-aIzLV6b6MMGlei0EkYCcsA61Io.png",
-    "stars": 48,
-    "destructionPercentage": 68.32,
-    "attacks": 26,
+    "stars": 49,
+    "destructionPercentage": 72.28,
+    "attacks": 27,
     "members": [
       {
         "tag": "#QPLPJC99L",
