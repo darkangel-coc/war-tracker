@@ -1,5 +1,5 @@
 // Pure helpers for one player's history (no DOM), shared by the player page, the lineup and the tests.
-import { newStarsByOrder } from './stats.js?v=7f0b6c24';
+import { newStarsByOrder } from './stats.js?v=fea1cdd9';
 
 const DAY = { month: 'short', day: 'numeric' };
 export const fmtDay = (iso) => new Date(iso).toLocaleDateString('en-US', DAY);
@@ -32,6 +32,20 @@ export function membershipText(info) {
     case 'former': return `Left the clan ${fmtDay(info.left)}`;
     default: return info.trackingSince ? `Member since before ${fmtDay(info.trackingSince)}` : '';
   }
+}
+
+/**
+ * Town hall upgrades of current members from data/roster.json, newest first: [{ tag, name, from, to, at }], one per
+ * step. `at` is when the hourly check first saw the new level. A level a player already had when tracking started (or
+ * when they joined) is their baseline, not an upgrade.
+ */
+export function thUpgrades(roster, members) {
+  const list = [];
+  for (const m of members ?? []) {
+    const th = roster?.players?.[m.tag]?.th ?? [];
+    for (let i = 1; i < th.length; i++) list.push({ tag: m.tag, name: m.name, from: th[i - 1].level, to: th[i].level, at: th[i].at });
+  }
+  return list.sort((a, b) => String(b.at).localeCompare(String(a.at)));
 }
 
 /** Every saved war this player was in, newest first, with their attacks in order and the result. */

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { joinInfo, membershipText, playerWars } from '../js/players.js';
+import { joinInfo, membershipText, thUpgrades, playerWars } from '../js/players.js';
 
 const roster = { trackingSince: '2026-12-10T00:00:00Z', players: {
   '#O': { name: 'Old', stints: [{ joined: null, left: null }] },
@@ -48,4 +48,20 @@ test('new stars: only stars that beat the best earlier attack on the same base c
   assert.equal(fresh.get(3), 0); // X already 3-starred
   assert.equal(fresh.get(4), 3); // first hit on Y
   assert.equal(fresh.get(5), 0); // weaker than the earlier 3
+});
+
+test('thUpgrades: one row per step for current members, newest first', () => {
+  const roster = { players: {
+    '#S': { th: [{ level: 17, at: null }] },
+    '#U': { th: [{ level: 16, at: null }, { level: 17, at: '2026-12-18T05:00:00Z' }, { level: 18, at: '2026-12-21T12:00:00Z' }] },
+    '#J': { th: [{ level: 12, at: '2026-12-17T12:00:00Z' }, { level: 13, at: '2026-12-19T12:00:00Z' }] },
+    '#L': { th: [{ level: 9, at: null }, { level: 10, at: '2026-12-20T12:00:00Z' }] }, // left the clan
+  } };
+  const members = [{ tag: '#S', name: 'S' }, { tag: '#U', name: 'U' }, { tag: '#J', name: 'J' }, { tag: '#N', name: 'N' }];
+  assert.deepEqual(thUpgrades(roster, members), [
+    { tag: '#U', name: 'U', from: 17, to: 18, at: '2026-12-21T12:00:00Z' },
+    { tag: '#J', name: 'J', from: 12, to: 13, at: '2026-12-19T12:00:00Z' },
+    { tag: '#U', name: 'U', from: 16, to: 17, at: '2026-12-18T05:00:00Z' },
+  ]);
+  assert.deepEqual(thUpgrades(null, members), []);
 });

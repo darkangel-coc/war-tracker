@@ -1,11 +1,11 @@
-import { CONFIG } from './config.js?v=7f0b6c24';
-import { hashPassphrase } from './hash.js?v=7f0b6c24';
-import { isClanMember, normalizeTag } from './gate.js?v=7f0b6c24';
-import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck, defenseInfo, estimateDefense } from './stats.js?v=7f0b6c24';
-import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=7f0b6c24';
-import { buildLineup, livePins, activityUsable, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=7f0b6c24';
-import { checkInList, lastActive, lastActiveText, activityIsMinimum } from './checkin.js?v=7f0b6c24';
-import { joinInfo, membershipText, playerWars } from './players.js?v=7f0b6c24';
+import { CONFIG } from './config.js?v=fea1cdd9';
+import { hashPassphrase } from './hash.js?v=fea1cdd9';
+import { isClanMember, normalizeTag } from './gate.js?v=fea1cdd9';
+import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck, defenseInfo, estimateDefense } from './stats.js?v=fea1cdd9';
+import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=fea1cdd9';
+import { buildLineup, livePins, activityUsable, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=fea1cdd9';
+import { checkInList, lastActive, lastActiveText, activityIsMinimum } from './checkin.js?v=fea1cdd9';
+import { joinInfo, membershipText, thUpgrades, fmtDay, playerWars } from './players.js?v=fea1cdd9';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -1492,6 +1492,20 @@ function setupCheckIn(wars, members, roster, activity) {
       h('td', { class: 'dim' }, lastActiveText(p.seen))))));
 }
 
+// ---------- Town hall upgrades ----------
+// Current members' upgrades since tracking started, newest first, from the town hall history the hourly fetch keeps.
+function setupUpgrades(members, roster) {
+  const list = thUpgrades(roster, members);
+  $('upgrades').hidden = !list.length;
+  $('upgrades-table').replaceChildren(
+    h('thead', {}, h('tr', {}, h('th', { class: 'num' }, '#'), h('th', { class: 'sticky-col' }, 'Player'), h('th', {}, 'Town hall'), h('th', { title: 'When the hourly check first saw the new level' }, 'Date'))),
+    h('tbody', {}, list.map((u, i) => h('tr', {},
+      h('td', { class: 'num dim' }, i + 1),
+      nameCell(u.name, null, u.tag),
+      h('td', {}, h('span', { class: 'th-step' }, thIcon(u.from), `TH${u.from}`, h('span', { class: 'dim' }, '→'), thIcon(u.to), h('b', {}, `TH${u.to}`))),
+      h('td', { class: 'dim' }, fmtDay(u.at))))));
+}
+
 // ---------- Loading placeholders ----------
 // Gray shimmering shapes where the cards and tables will be, until the data arrives.
 // Each render replaces them, so nothing needs removing by hand.
@@ -1799,6 +1813,7 @@ async function main() {
     setupLineup(wars, members, roster, activity);
     setupCwl();
     setupCheckIn(wars, members, roster, activity);
+    setupUpgrades(members, roster);
     setupRefresh(members);
     setupSession(members);
     setupReminders(members);

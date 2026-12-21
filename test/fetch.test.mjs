@@ -227,6 +227,21 @@ test('roster: first run marks everyone as already a member; joins, leaves and re
   assert.deepEqual(same, r, 'no change when nobody joined or left');
 });
 
+test('roster: town hall history keeps a baseline and dates each change', () => {
+  const T0 = '2026-12-17T00:00:00Z', T1 = '2026-12-18T00:00:00Z', T2 = '2026-12-19T00:00:00Z';
+  let r = updateRoster(null, [{ tag: '#A', name: 'A', townHallLevel: 17 }], T0);
+  assert.deepEqual(r.players['#A'].th, [{ level: 17, at: null }]);
+  r = updateRoster(r, [{ tag: '#A', name: 'A', townHallLevel: 17 }, { tag: '#N', name: 'N', townHallLevel: 12 }], T1);
+  assert.deepEqual(r.players['#A'].th, [{ level: 17, at: null }], 'no change, no entry');
+  assert.deepEqual(r.players['#N'].th, [{ level: 12, at: T1 }], 'a new player starts from when they joined');
+  r = updateRoster(r, [{ tag: '#A', name: 'A', townHallLevel: 18 }, { tag: '#N', name: 'N' }], T2); // N's level missing: kept
+  assert.deepEqual(r.players['#A'].th, [{ level: 17, at: null }, { level: 18, at: T2 }]);
+  assert.deepEqual(r.players['#N'].th, [{ level: 12, at: T1 }]);
+
+  const old = { trackingSince: T0, players: { '#A': { name: 'A', stints: [{ joined: null, left: null }] } } }; // saved before th existed
+  assert.deepEqual(updateRoster(old, [{ tag: '#A', name: 'A', townHallLevel: 16 }], T1).players['#A'].th, [{ level: 16, at: null }]);
+});
+
 test('run writes roster.json, and a second identical run leaves it alone', async () => {
   const dataDir = await tmp();
   await run({ fetchJson: fakeApi(), dataDir, log: quiet, now: Date.parse('2026-12-17T05:05:30Z') });

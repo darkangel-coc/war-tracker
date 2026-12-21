@@ -244,9 +244,11 @@ async function mapLimit(items, limit, fn) {
  */
 /**
  * Who joined and left, and when. The API has no join date, so we record it ourselves from the member list:
- *   { trackingSince, players: { "#TAG": { name, stints: [{ joined, left }] } } }
+ *   { trackingSince, players: { "#TAG": { name, stints: [{ joined, left }], th: [{ level, at }] } } }
  * `joined: null` means "already a member when tracking started". A player who leaves and comes back gets a new
- * stint. The file only changes when someone joins, leaves or is renamed, so it causes few commits.
+ * stint. `th` is the town hall history: the first entry is the baseline (`at: null` when it was already that level
+ * when tracking started, or when this field was added), then one entry per change. The file only changes when
+ * someone joins, leaves, is renamed or upgrades their town hall, so it causes few commits.
  */
 export function updateRoster(roster, items, nowIso) {
   const out = roster ? structuredClone(roster) : { trackingSince: nowIso, players: {} };
@@ -254,10 +256,16 @@ export function updateRoster(roster, items, nowIso) {
   const current = new Set(items.map((m) => m.tag));
   for (const m of items) {
     const p = out.players[m.tag];
-    if (!p) out.players[m.tag] = { name: m.name, stints: [{ joined: first ? null : nowIso, left: null }] };
-    else {
+    if (!p) {
+      out.players[m.tag] = { name: m.name, stints: [{ joined: first ? null : nowIso, left: null }] };
+      if (m.townHallLevel) out.players[m.tag].th = [{ level: m.townHallLevel, at: first ? null : nowIso }];
+    } else {
       if (p.name !== m.name) p.name = m.name;
       if (p.stints.at(-1).left) p.stints.push({ joined: nowIso, left: null });
+      if (m.townHallLevel) {
+        if (!p.th) p.th = [{ level: m.townHallLevel, at: null }];
+        else if (p.th.at(-1).level !== m.townHallLevel) p.th.push({ level: m.townHallLevel, at: nowIso });
+      }
     }
   }
   for (const [tag, p] of Object.entries(out.players)) {
