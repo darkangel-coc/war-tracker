@@ -95,7 +95,7 @@
       "warPreference": "in",
       "attackWins": 0,
       "donations": 9508,
-      "donationsReceived": 5876,
+      "donationsReceived": 5934,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -180,7 +180,7 @@
       "warStars": 1718,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 6364,
+      "donations": 6422,
       "donationsReceived": 7526,
       "heroes": [
         {
@@ -335,49 +335,6 @@
         {
           "name": "Minion Prince",
           "level": 91,
-          "maxLevel": 100
-        },
-        {
-          "name": "Dragon Duke",
-          "level": 23,
-          "maxLevel": 30
-        }
-      ]
-    },
-    {
-      "tag": "#YUVCQGY99",
-      "name": "Zenkâ",
-      "role": "member",
-      "townHallLevel": 18,
-      "warStars": 1246,
-      "warPreference": "in",
-      "attackWins": 0,
-      "donations": 0,
-      "donationsReceived": 0,
-      "heroes": [
-        {
-          "name": "Barbarian King",
-          "level": 73,
-          "maxLevel": 115
-        },
-        {
-          "name": "Archer Queen",
-          "level": 100,
-          "maxLevel": 115
-        },
-        {
-          "name": "Grand Warden",
-          "level": 63,
-          "maxLevel": 90
-        },
-        {
-          "name": "Royal Champion",
-          "level": 47,
-          "maxLevel": 60
-        },
-        {
-          "name": "Minion Prince",
-          "level": 58,
           "maxLevel": 100
         },
         {
