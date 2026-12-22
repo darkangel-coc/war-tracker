@@ -432,8 +432,11 @@
         "townhallLevel": 13,
         "mapPosition": 24,
         "attacks": [],
-        "opponentAttacks": 0,
-        "defense": null
+        "opponentAttacks": 1,
+        "defense": {
+          "stars": 2,
+          "destructionPercentage": 71
+        }
       },
       {
         "tag": "#GCVG0JPLL",
@@ -451,9 +454,9 @@
     "name": "بچه های نریمانی",
     "clanLevel": 15,
     "badge": "https://api-assets.clashofclans.com/badges/200/OudaslGnfPKfi5RGvn9mNxUCs7Y425pefCUIqp-iPg8.png",
-    "stars": 58,
-    "destructionPercentage": 79.08,
-    "attacks": 23,
+    "stars": 60,
+    "destructionPercentage": 81.92,
+    "attacks": 24,
     "members": [
       {
         "tag": "#8CQLYYL0L",
