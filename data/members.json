@@ -8,7 +8,7 @@
       "warStars": 2535,
       "warPreference": "in",
       "attackWins": 2,
-      "donations": 4166,
+      "donations": 4251,
       "donationsReceived": 1727,
       "heroes": [
         {
@@ -94,8 +94,8 @@
       "warStars": 2458,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 9563,
-      "donationsReceived": 5934,
+      "donations": 9948,
+      "donationsReceived": 6278,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -119,7 +119,7 @@
         },
         {
           "name": "Minion Prince",
-          "level": 87,
+          "level": 88,
           "maxLevel": 100
         },
         {
@@ -180,8 +180,8 @@
       "warStars": 1718,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 6422,
-      "donationsReceived": 7581,
+      "donations": 6766,
+      "donationsReceived": 7933,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -224,7 +224,7 @@
       "warPreference": "in",
       "attackWins": 0,
       "donations": 2728,
-      "donationsReceived": 3432,
+      "donationsReceived": 3606,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -777,7 +777,7 @@
       "warStars": 2633,
       "warPreference": "out",
       "attackWins": 0,
-      "donations": 92,
+      "donations": 148,
       "donationsReceived": 0,
       "heroes": [
         {
