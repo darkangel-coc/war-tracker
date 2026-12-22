@@ -5,11 +5,11 @@
       "name": "wayne",
       "role": "coLeader",
       "townHallLevel": 19,
-      "warStars": 2535,
+      "warStars": 2538,
       "warPreference": "in",
-      "attackWins": 2,
-      "donations": 4251,
-      "donationsReceived": 1727,
+      "attackWins": 5,
+      "donations": 4299,
+      "donationsReceived": 1791,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -94,8 +94,8 @@
       "warStars": 2458,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 10108,
-      "donationsReceived": 6682,
+      "donations": 10172,
+      "donationsReceived": 6740,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -180,7 +180,7 @@
       "warStars": 1724,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 7134,
+      "donations": 7192,
       "donationsReceived": 7933,
       "heroes": [
         {
@@ -263,7 +263,7 @@
       "name": "ClarkDevil14",
       "role": "admin",
       "townHallLevel": 17,
-      "warStars": 2277,
+      "warStars": 2280,
       "warPreference": "in",
       "attackWins": 0,
       "donations": 47,
@@ -697,7 +697,7 @@
       "warPreference": "out",
       "attackWins": 0,
       "donations": 20,
-      "donationsReceived": 1970,
+      "donationsReceived": 2018,
       "heroes": [
         {
           "name": "Barbarian King",

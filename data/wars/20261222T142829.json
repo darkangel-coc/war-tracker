@@ -11,9 +11,9 @@
     "name": "*Dark Angel 2™",
     "clanLevel": 22,
     "badge": "https://api-assets.clashofclans.com/badges/200/9gu7ZfUljm0fX4EftXljEz2w3cvSqH68XTvkKSjjtqk.png",
-    "stars": 38,
-    "destructionPercentage": 51.24,
-    "attacks": 13,
+    "stars": 44,
+    "destructionPercentage": 59.24,
+    "attacks": 15,
     "members": [
       {
         "tag": "#2UYY8JYPP",
@@ -45,8 +45,11 @@
             "duration": 156
           }
         ],
-        "opponentAttacks": 0,
-        "defense": null
+        "opponentAttacks": 1,
+        "defense": {
+          "stars": 3,
+          "destructionPercentage": 100
+        }
       },
       {
         "tag": "#QCYJJYLUJ",
@@ -118,7 +121,15 @@
         "name": "ClarkDevil14",
         "townhallLevel": 17,
         "mapPosition": 9,
-        "attacks": [],
+        "attacks": [
+          {
+            "defenderTag": "#P02VYJYQP",
+            "stars": 3,
+            "destructionPercentage": 100,
+            "order": 30,
+            "duration": 144
+          }
+        ],
         "opponentAttacks": 1,
         "defense": {
           "stars": 2,
@@ -253,7 +264,15 @@
         "name": "wayne",
         "townhallLevel": 19,
         "mapPosition": 1,
-        "attacks": [],
+        "attacks": [
+          {
+            "defenderTag": "#2LLUL9URC",
+            "stars": 3,
+            "destructionPercentage": 100,
+            "order": 31,
+            "duration": 127
+          }
+        ],
         "opponentAttacks": 1,
         "defense": {
           "stars": 3,
@@ -393,9 +412,9 @@
     "name": "بچه های نریمانی",
     "clanLevel": 15,
     "badge": "https://api-assets.clashofclans.com/badges/200/OudaslGnfPKfi5RGvn9mNxUCs7Y425pefCUIqp-iPg8.png",
-    "stars": 45,
-    "destructionPercentage": 62.2,
-    "attacks": 16,
+    "stars": 48,
+    "destructionPercentage": 66.2,
+    "attacks": 17,
     "members": [
       {
         "tag": "#8CQLYYL0L",
