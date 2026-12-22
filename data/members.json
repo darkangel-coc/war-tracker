@@ -1233,44 +1233,6 @@
       ]
     },
     {
-      "tag": "#GPJQ80RQV",
-      "name": "NIGHT MARE",
-      "role": "member",
-      "townHallLevel": 14,
-      "warStars": 359,
-      "warPreference": "in",
-      "attackWins": 0,
-      "donations": 278,
-      "donationsReceived": 78,
-      "heroes": [
-        {
-          "name": "Barbarian King",
-          "level": 79,
-          "maxLevel": 115
-        },
-        {
-          "name": "Archer Queen",
-          "level": 85,
-          "maxLevel": 115
-        },
-        {
-          "name": "Grand Warden",
-          "level": 60,
-          "maxLevel": 90
-        },
-        {
-          "name": "Royal Champion",
-          "level": 30,
-          "maxLevel": 60
-        },
-        {
-          "name": "Minion Prince",
-          "level": 51,
-          "maxLevel": 100
-        }
-      ]
-    },
-    {
       "tag": "#LGRJVJLUV",
       "name": "OM3GA",
       "role": "member",
@@ -1310,6 +1272,44 @@
           "name": "Dragon Duke",
           "level": 4,
           "maxLevel": 30
+        }
+      ]
+    },
+    {
+      "tag": "#GPJQ80RQV",
+      "name": "NIGHT MARE",
+      "role": "member",
+      "townHallLevel": 14,
+      "warStars": 359,
+      "warPreference": "in",
+      "attackWins": 0,
+      "donations": 278,
+      "donationsReceived": 78,
+      "heroes": [
+        {
+          "name": "Barbarian King",
+          "level": 79,
+          "maxLevel": 115
+        },
+        {
+          "name": "Archer Queen",
+          "level": 85,
+          "maxLevel": 115
+        },
+        {
+          "name": "Grand Warden",
+          "level": 60,
+          "maxLevel": 90
+        },
+        {
+          "name": "Royal Champion",
+          "level": 30,
+          "maxLevel": 60
+        },
+        {
+          "name": "Minion Prince",
+          "level": 51,
+          "maxLevel": 100
         }
       ]
     },
