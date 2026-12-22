@@ -48,11 +48,11 @@
       "name": "Robb",
       "role": "admin",
       "townHallLevel": 19,
-      "warStars": 1569,
+      "warStars": 1575,
       "warPreference": "in",
       "attackWins": 0,
       "donations": 152,
-      "donationsReceived": 424,
+      "donationsReceived": 486,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -94,8 +94,8 @@
       "warStars": 2458,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 9949,
-      "donationsReceived": 6452,
+      "donations": 10026,
+      "donationsReceived": 6625,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -177,10 +177,10 @@
       "name": "kidflash⚡️",
       "role": "admin",
       "townHallLevel": 17,
-      "warStars": 1718,
+      "warStars": 1724,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 7018,
+      "donations": 7133,
       "donationsReceived": 7933,
       "heroes": [
         {
@@ -309,7 +309,7 @@
       "warStars": 3394,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 322,
+      "donations": 324,
       "donationsReceived": 0,
       "heroes": [
         {
@@ -564,11 +564,11 @@
       "name": "Chariray13",
       "role": "admin",
       "townHallLevel": 15,
-      "warStars": 938,
+      "warStars": 943,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 660,
-      "donationsReceived": 1471,
+      "donations": 793,
+      "donationsReceived": 1554,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -577,7 +577,7 @@
         },
         {
           "name": "Archer Queen",
-          "level": 86,
+          "level": 87,
           "maxLevel": 115
         },
         {
@@ -817,10 +817,10 @@
       "name": "One Autumn Leaf",
       "role": "member",
       "townHallLevel": 16,
-      "warStars": 255,
+      "warStars": 261,
       "warPreference": "out",
       "attackWins": 0,
-      "donations": 0,
+      "donations": 38,
       "donationsReceived": 0,
       "heroes": [
         {
@@ -989,11 +989,11 @@
       "name": "leafar",
       "role": "admin",
       "townHallLevel": 14,
-      "warStars": 4757,
+      "warStars": 4763,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 77,
-      "donationsReceived": 757,
+      "donations": 107,
+      "donationsReceived": 834,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -1336,7 +1336,7 @@
         },
         {
           "name": "Royal Champion",
-          "level": 6,
+          "level": 7,
           "maxLevel": 60
         },
         {
