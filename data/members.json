@@ -5,11 +5,11 @@
       "name": "wayne",
       "role": "coLeader",
       "townHallLevel": 19,
-      "warStars": 2538,
+      "warStars": 2541,
       "warPreference": "in",
       "attackWins": 5,
       "donations": 4299,
-      "donationsReceived": 1791,
+      "donationsReceived": 1853,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -91,11 +91,11 @@
       "name": "Flash⚡️",
       "role": "coLeader",
       "townHallLevel": 18,
-      "warStars": 2458,
+      "warStars": 2461,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 10172,
-      "donationsReceived": 6740,
+      "donations": 10275,
+      "donationsReceived": 6854,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -180,8 +180,8 @@
       "warStars": 1724,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 7192,
-      "donationsReceived": 7933,
+      "donations": 7353,
+      "donationsReceived": 8021,
       "heroes": [
         {
           "name": "Barbarian King",
