@@ -11,9 +11,9 @@
     "name": "*Dark Angel 2™",
     "clanLevel": 22,
     "badge": "https://api-assets.clashofclans.com/badges/200/9gu7ZfUljm0fX4EftXljEz2w3cvSqH68XTvkKSjjtqk.png",
-    "stars": 32,
-    "destructionPercentage": 43.24,
-    "attacks": 11,
+    "stars": 38,
+    "destructionPercentage": 51.24,
+    "attacks": 13,
     "members": [
       {
         "tag": "#2UYY8JYPP",
@@ -148,7 +148,22 @@
         "name": "ChLoBeNa",
         "townhallLevel": 18,
         "mapPosition": 7,
-        "attacks": [],
+        "attacks": [
+          {
+            "defenderTag": "#QP00GJ9PR",
+            "stars": 3,
+            "destructionPercentage": 100,
+            "order": 23,
+            "duration": 161
+          },
+          {
+            "defenderTag": "#GQ0UGPQLC",
+            "stars": 3,
+            "destructionPercentage": 100,
+            "order": 24,
+            "duration": 147
+          }
+        ],
         "opponentAttacks": 0,
         "defense": null
       },
@@ -287,8 +302,11 @@
         "townhallLevel": 16,
         "mapPosition": 14,
         "attacks": [],
-        "opponentAttacks": 0,
-        "defense": null
+        "opponentAttacks": 1,
+        "defense": {
+          "stars": 3,
+          "destructionPercentage": 100
+        }
       },
       {
         "tag": "#GULL8GRVV",
@@ -363,9 +381,9 @@
     "name": "بچه های نریمانی",
     "clanLevel": 15,
     "badge": "https://api-assets.clashofclans.com/badges/200/OudaslGnfPKfi5RGvn9mNxUCs7Y425pefCUIqp-iPg8.png",
-    "stars": 31,
-    "destructionPercentage": 42.76,
-    "attacks": 11,
+    "stars": 34,
+    "destructionPercentage": 46.76,
+    "attacks": 12,
     "members": [
       {
         "tag": "#8CQLYYL0L",
