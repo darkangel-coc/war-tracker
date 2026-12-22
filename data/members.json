@@ -567,7 +567,7 @@
       "warStars": 943,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 793,
+      "donations": 838,
       "donationsReceived": 1554,
       "heroes": [
         {
@@ -689,6 +689,44 @@
       ]
     },
     {
+      "tag": "#R0YG008YV",
+      "name": "Zoe",
+      "role": "coLeader",
+      "townHallLevel": 15,
+      "warStars": 199,
+      "warPreference": "out",
+      "attackWins": 0,
+      "donations": 20,
+      "donationsReceived": 1967,
+      "heroes": [
+        {
+          "name": "Barbarian King",
+          "level": 83,
+          "maxLevel": 115
+        },
+        {
+          "name": "Archer Queen",
+          "level": 85,
+          "maxLevel": 115
+        },
+        {
+          "name": "Grand Warden",
+          "level": 58,
+          "maxLevel": 90
+        },
+        {
+          "name": "Royal Champion",
+          "level": 30,
+          "maxLevel": 60
+        },
+        {
+          "name": "Minion Prince",
+          "level": 60,
+          "maxLevel": 100
+        }
+      ]
+    },
+    {
       "tag": "#QCYJJYLUJ",
       "name": "danlaps23",
       "role": "admin",
@@ -728,44 +766,6 @@
           "name": "Dragon Duke",
           "level": 17,
           "maxLevel": 30
-        }
-      ]
-    },
-    {
-      "tag": "#R0YG008YV",
-      "name": "Zoe",
-      "role": "coLeader",
-      "townHallLevel": 15,
-      "warStars": 199,
-      "warPreference": "out",
-      "attackWins": 0,
-      "donations": 20,
-      "donationsReceived": 1922,
-      "heroes": [
-        {
-          "name": "Barbarian King",
-          "level": 82,
-          "maxLevel": 115
-        },
-        {
-          "name": "Archer Queen",
-          "level": 85,
-          "maxLevel": 115
-        },
-        {
-          "name": "Grand Warden",
-          "level": 58,
-          "maxLevel": 90
-        },
-        {
-          "name": "Royal Champion",
-          "level": 30,
-          "maxLevel": 60
-        },
-        {
-          "name": "Minion Prince",
-          "level": 60,
-          "maxLevel": 100
         }
       ]
     },

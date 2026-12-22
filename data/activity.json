@@ -198,9 +198,9 @@
     },
     "#UCL2J2Y9": {
       "watchingSince": "2026-12-16T21:05:49Z",
-      "lastActive": "2026-12-22T16:05:56Z",
+      "lastActive": "2026-12-22T17:04:58Z",
       "sig": {
-        "d": 793,
+        "d": 838,
         "r": 1554,
         "b": 3001,
         "x": 174,
@@ -226,10 +226,10 @@
     },
     "#R0YG008YV": {
       "watchingSince": "2026-12-16T21:05:49Z",
-      "lastActive": "2026-12-21T06:05:54Z",
+      "lastActive": "2026-12-22T17:04:58Z",
       "sig": {
         "d": 20,
-        "r": 1922,
+        "r": 1967,
         "b": 3231,
         "x": 135,
         "a": 0,
@@ -506,7 +506,7 @@
     },
     "#Q9UVLL0J8": {
       "watchingSince": "2026-12-21T18:03:27Z",
-      "lastActive": null,
+      "lastActive": "2026-12-21T18:03:27Z",
       "sig": {
         "d": 0,
         "r": 0,
@@ -520,7 +520,7 @@
     },
     "#Q2UU920LQ": {
       "watchingSince": "2026-12-22T15:05:52Z",
-      "lastActive": null,
+      "lastActive": "2026-12-22T15:05:52Z",
       "sig": {
         "d": 0,
         "r": 0,
