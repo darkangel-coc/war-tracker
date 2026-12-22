@@ -180,7 +180,7 @@
       "warStars": 1718,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 6940,
+      "donations": 7018,
       "donationsReceived": 7933,
       "heroes": [
         {
@@ -1070,15 +1070,15 @@
       "name": "C9ll911",
       "role": "admin",
       "townHallLevel": 14,
-      "warStars": 545,
+      "warStars": 548,
       "warPreference": "in",
       "attackWins": 0,
       "donations": 373,
-      "donationsReceived": 159,
+      "donationsReceived": 237,
       "heroes": [
         {
           "name": "Barbarian King",
-          "level": 72,
+          "level": 73,
           "maxLevel": 115
         },
         {
@@ -1266,6 +1266,44 @@
         {
           "name": "Minion Prince",
           "level": 51,
+          "maxLevel": 100
+        }
+      ]
+    },
+    {
+      "tag": "#Q2UU920LQ",
+      "name": "CAROLINA REAPER",
+      "role": "member",
+      "townHallLevel": 13,
+      "warStars": 144,
+      "warPreference": "in",
+      "attackWins": 0,
+      "donations": 0,
+      "donationsReceived": 0,
+      "heroes": [
+        {
+          "name": "Barbarian King",
+          "level": 70,
+          "maxLevel": 115
+        },
+        {
+          "name": "Archer Queen",
+          "level": 75,
+          "maxLevel": 115
+        },
+        {
+          "name": "Grand Warden",
+          "level": 50,
+          "maxLevel": 90
+        },
+        {
+          "name": "Royal Champion",
+          "level": 25,
+          "maxLevel": 60
+        },
+        {
+          "name": "Minion Prince",
+          "level": 38,
           "maxLevel": 100
         }
       ]

@@ -1,6 +1,6 @@
 {
   "id": "20261222T142829",
-  "state": "preparation",
+  "state": "inWar",
   "teamSize": 25,
   "attacksPerMember": 2,
   "preparationStartTime": "2026-12-21T15:28:29Z",
@@ -11,9 +11,9 @@
     "name": "*Dark Angel 2™",
     "clanLevel": 22,
     "badge": "https://api-assets.clashofclans.com/badges/200/9gu7ZfUljm0fX4EftXljEz2w3cvSqH68XTvkKSjjtqk.png",
-    "stars": 0,
-    "destructionPercentage": 0,
-    "attacks": 0,
+    "stars": 6,
+    "destructionPercentage": 8,
+    "attacks": 2,
     "members": [
       {
         "tag": "#2UYY8JYPP",
@@ -48,15 +48,26 @@
         "townhallLevel": 16,
         "mapPosition": 12,
         "attacks": [],
-        "opponentAttacks": 0,
-        "defense": null
+        "opponentAttacks": 1,
+        "defense": {
+          "stars": 3,
+          "destructionPercentage": 100
+        }
       },
       {
         "tag": "#88QP9G9J8",
         "name": "C9ll911",
         "townhallLevel": 14,
         "mapPosition": 20,
-        "attacks": [],
+        "attacks": [
+          {
+            "defenderTag": "#R2P2Y9PP9",
+            "stars": 3,
+            "destructionPercentage": 100,
+            "order": 1,
+            "duration": 136
+          }
+        ],
         "opponentAttacks": 0,
         "defense": null
       },
@@ -66,13 +77,16 @@
         "townhallLevel": 15,
         "mapPosition": 18,
         "attacks": [],
-        "opponentAttacks": 0,
-        "defense": null
+        "opponentAttacks": 1,
+        "defense": {
+          "stars": 2,
+          "destructionPercentage": 75
+        }
       },
       {
         "tag": "#Y9LRU2C9",
         "name": "Flash⚡️",
-        "townhallLevel": 17,
+        "townhallLevel": 18,
         "mapPosition": 8,
         "attacks": [],
         "opponentAttacks": 0,
@@ -92,7 +106,15 @@
         "name": "One Autumn Leaf",
         "townhallLevel": 16,
         "mapPosition": 15,
-        "attacks": [],
+        "attacks": [
+          {
+            "defenderTag": "#Q902RYQ8U",
+            "stars": 3,
+            "destructionPercentage": 100,
+            "order": 6,
+            "duration": 179
+          }
+        ],
         "opponentAttacks": 0,
         "defense": null
       },
@@ -129,8 +151,11 @@
         "townhallLevel": 16,
         "mapPosition": 13,
         "attacks": [],
-        "opponentAttacks": 0,
-        "defense": null
+        "opponentAttacks": 1,
+        "defense": {
+          "stars": 3,
+          "destructionPercentage": 100
+        }
       },
       {
         "tag": "#CQP0G0CJ",
@@ -165,8 +190,11 @@
         "townhallLevel": 15,
         "mapPosition": 16,
         "attacks": [],
-        "opponentAttacks": 0,
-        "defense": null
+        "opponentAttacks": 1,
+        "defense": {
+          "stars": 3,
+          "destructionPercentage": 100
+        }
       },
       {
         "tag": "#PCYCVCCUU",
@@ -219,8 +247,11 @@
         "townhallLevel": 15,
         "mapPosition": 17,
         "attacks": [],
-        "opponentAttacks": 0,
-        "defense": null
+        "opponentAttacks": 1,
+        "defense": {
+          "stars": 3,
+          "destructionPercentage": 100
+        }
       },
       {
         "tag": "#R0QPU98CL",
@@ -247,9 +278,9 @@
     "name": "بچه های نریمانی",
     "clanLevel": 15,
     "badge": "https://api-assets.clashofclans.com/badges/200/OudaslGnfPKfi5RGvn9mNxUCs7Y425pefCUIqp-iPg8.png",
-    "stars": 0,
-    "destructionPercentage": 0,
-    "attacks": 0,
+    "stars": 14,
+    "destructionPercentage": 19,
+    "attacks": 5,
     "members": [
       {
         "tag": "#8CQLYYL0L",
