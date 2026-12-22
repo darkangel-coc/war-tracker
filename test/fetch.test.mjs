@@ -273,6 +273,16 @@ test('activity: first sighting starts watching, no activity yet', () => {
   assert.equal(a.players['#A'].lastActive, null);
 });
 
+test('activity: joining after watching began counts as activity, also for joiners saved before the fix', () => {
+  let a = updateActivity(null, [mi('#A')], [], 'T1');
+  a = updateActivity(a, [mi('#A'), mi('#N')], [], 'T2');
+  assert.equal(a.players['#N'].lastActive, 'T2');
+  assert.equal(a.players['#A'].lastActive, null);
+  a.players['#N'].lastActive = null; // as saved by the old code
+  a = updateActivity(a, [mi('#A'), mi('#N')], [], 'T3');
+  assert.equal(a.players['#N'].lastActive, 'T2');
+});
+
 test('activity: donating, builder battles, XP and attacks count; trophies alone do not', () => {
   let a = updateActivity(null, [mi('#D'), mi('#B'), mi('#X'), mi('#T'), mi('#Q'), mi('#W')], [{ tag: '#W', attackWins: 3 }], 'T1');
   a = updateActivity(a, [

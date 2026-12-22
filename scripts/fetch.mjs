@@ -294,6 +294,8 @@ const went = (now, before, up = true) => now != null && before != null && (up ? 
  */
 export function updateActivity(activity, items, players, nowIso, wars = [], raid = null) {
   const out = activity ? structuredClone(activity) : { players: {} };
+  // When watching began: anyone first seen after it joined the clan then, and joining is activity
+  const started = Object.values(out.players).map((p) => p.watchingSince).filter(Boolean).sort()[0] ?? null;
   const byTag = new Map((players ?? []).map((p) => [p.tag, p]));
   const warAttacks = new Map(); // tag -> { n: attacks made, since: start of the latest war they attacked in }
   for (const w of wars) {
@@ -312,7 +314,8 @@ export function updateActivity(activity, items, players, nowIso, wars = [], raid
     const since = [war?.since, raided].filter(Boolean).sort().pop() ?? null;
     const prev = out.players[m.tag];
     if (!raid && prev?.sig?.cs != null) Object.assign(sig, { c: prev.sig.c, cs: prev.sig.cs }); // no raid data this run: keep what we had
-    if (!prev) { out.players[m.tag] = { watchingSince: nowIso, lastActive: since, sig }; continue; }
+    if (!prev) { out.players[m.tag] = { watchingSince: nowIso, lastActive: started ? nowIso : since, sig }; continue; }
+    if (!prev.lastActive && started && prev.watchingSince > started) prev.lastActive = prev.watchingSince; // joined before this fix
     const p = prev.sig ?? {};
     // A new raid weekend starts counting from 0, so its first attack is a rise even when the old weekend had more
     const newRaid = sig.c != null && p.cs != null && (p.cs === sig.cs ? went(sig.c, p.c) : sig.c > 0);
