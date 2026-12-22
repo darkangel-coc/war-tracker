@@ -94,7 +94,7 @@
       "warStars": 2461,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 10275,
+      "donations": 10353,
       "donationsReceived": 6854,
       "heroes": [
         {
@@ -392,7 +392,7 @@
       "name": "jhelbeth",
       "role": "admin",
       "townHallLevel": 16,
-      "warStars": 1737,
+      "warStars": 1740,
       "warPreference": "in",
       "attackWins": 0,
       "donations": 3,
@@ -1070,11 +1070,11 @@
       "name": "C9ll911",
       "role": "admin",
       "townHallLevel": 14,
-      "warStars": 548,
+      "warStars": 549,
       "warPreference": "in",
       "attackWins": 0,
       "donations": 375,
-      "donationsReceived": 237,
+      "donationsReceived": 315,
       "heroes": [
         {
           "name": "Barbarian King",

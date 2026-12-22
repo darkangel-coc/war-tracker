@@ -11,9 +11,9 @@
     "name": "*Dark Angel 2™",
     "clanLevel": 22,
     "badge": "https://api-assets.clashofclans.com/badges/200/9gu7ZfUljm0fX4EftXljEz2w3cvSqH68XTvkKSjjtqk.png",
-    "stars": 50,
-    "destructionPercentage": 67.24,
-    "attacks": 17,
+    "stars": 54,
+    "destructionPercentage": 74.08,
+    "attacks": 19,
     "members": [
       {
         "tag": "#2UYY8JYPP",
@@ -90,6 +90,13 @@
             "destructionPercentage": 100,
             "order": 1,
             "duration": 136
+          },
+          {
+            "defenderTag": "#QQ89U22YQ",
+            "stars": 1,
+            "destructionPercentage": 71,
+            "order": 42,
+            "duration": 130
           }
         ],
         "opponentAttacks": 0,
@@ -227,7 +234,15 @@
         "name": "jhelbeth",
         "townhallLevel": 16,
         "mapPosition": 13,
-        "attacks": [],
+        "attacks": [
+          {
+            "defenderTag": "#LG9Y8P8J0",
+            "stars": 3,
+            "destructionPercentage": 100,
+            "order": 41,
+            "duration": 171
+          }
+        ],
         "opponentAttacks": 1,
         "defense": {
           "stars": 3,
@@ -366,8 +381,11 @@
         "townhallLevel": 17,
         "mapPosition": 10,
         "attacks": [],
-        "opponentAttacks": 0,
-        "defense": null
+        "opponentAttacks": 1,
+        "defense": {
+          "stars": 3,
+          "destructionPercentage": 100
+        }
       },
       {
         "tag": "#2Y9CVVLU0",
@@ -433,9 +451,9 @@
     "name": "بچه های نریمانی",
     "clanLevel": 15,
     "badge": "https://api-assets.clashofclans.com/badges/200/OudaslGnfPKfi5RGvn9mNxUCs7Y425pefCUIqp-iPg8.png",
-    "stars": 55,
-    "destructionPercentage": 75.08,
-    "attacks": 22,
+    "stars": 58,
+    "destructionPercentage": 79.08,
+    "attacks": 23,
     "members": [
       {
         "tag": "#8CQLYYL0L",
