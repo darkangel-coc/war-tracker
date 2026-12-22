@@ -107,8 +107,11 @@
         "townhallLevel": 18,
         "mapPosition": 8,
         "attacks": [],
-        "opponentAttacks": 0,
-        "defense": null
+        "opponentAttacks": 1,
+        "defense": {
+          "stars": 3,
+          "destructionPercentage": 100
+        }
       },
       {
         "tag": "#22VVY228V",
@@ -116,8 +119,11 @@
         "townhallLevel": 17,
         "mapPosition": 9,
         "attacks": [],
-        "opponentAttacks": 0,
-        "defense": null
+        "opponentAttacks": 1,
+        "defense": {
+          "stars": 2,
+          "destructionPercentage": 86
+        }
       },
       {
         "tag": "#LVJ9Y0JRP",
@@ -140,8 +146,11 @@
             "duration": 128
           }
         ],
-        "opponentAttacks": 0,
-        "defense": null
+        "opponentAttacks": 1,
+        "defense": {
+          "stars": 3,
+          "destructionPercentage": 100
+        }
       },
       {
         "tag": "#QUJV9UGYP",
@@ -164,8 +173,11 @@
             "duration": 147
           }
         ],
-        "opponentAttacks": 0,
-        "defense": null
+        "opponentAttacks": 1,
+        "defense": {
+          "stars": 3,
+          "destructionPercentage": 100
+        }
       },
       {
         "tag": "#R0JQQ9UUJ",
@@ -381,9 +393,9 @@
     "name": "بچه های نریمانی",
     "clanLevel": 15,
     "badge": "https://api-assets.clashofclans.com/badges/200/OudaslGnfPKfi5RGvn9mNxUCs7Y425pefCUIqp-iPg8.png",
-    "stars": 34,
-    "destructionPercentage": 46.76,
-    "attacks": 12,
+    "stars": 45,
+    "destructionPercentage": 62.2,
+    "attacks": 16,
     "members": [
       {
         "tag": "#8CQLYYL0L",
