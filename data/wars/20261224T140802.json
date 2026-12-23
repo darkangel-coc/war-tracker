@@ -1,0 +1,465 @@
+{
+  "id": "20261224T140802",
+  "state": "preparation",
+  "teamSize": 25,
+  "attacksPerMember": 2,
+  "preparationStartTime": "2026-12-23T15:08:02Z",
+  "startTime": "2026-12-24T14:08:02Z",
+  "endTime": "2026-12-25T14:08:02Z",
+  "clan": {
+    "tag": "#2J9R2R2PP",
+    "name": "*Dark Angel 2™",
+    "clanLevel": 22,
+    "badge": "https://api-assets.clashofclans.com/badges/200/9gu7ZfUljm0fX4EftXljEz2w3cvSqH68XTvkKSjjtqk.png",
+    "stars": 0,
+    "destructionPercentage": 0,
+    "attacks": 0,
+    "members": [
+      {
+        "tag": "#2UYY8JYPP",
+        "name": "Ecyor <3",
+        "townhallLevel": 19,
+        "mapPosition": 2,
+        "attacks": [],
+        "opponentAttacks": 0,
+        "defense": null
+      },
+      {
+        "tag": "#2Q0LVCYV0",
+        "name": "leafar",
+        "townhallLevel": 14,
+        "mapPosition": 20,
+        "attacks": [],
+        "opponentAttacks": 0,
+        "defense": null
+      },
+      {
+        "tag": "#QCYJJYLUJ",
+        "name": "danlaps23",
+        "townhallLevel": 18,
+        "mapPosition": 6,
+        "attacks": [],
+        "opponentAttacks": 0,
+        "defense": null
+      },
+      {
+        "tag": "#88QP9G9J8",
+        "name": "C9ll911",
+        "townhallLevel": 14,
+        "mapPosition": 19,
+        "attacks": [],
+        "opponentAttacks": 0,
+        "defense": null
+      },
+      {
+        "tag": "#2JP2QRLUY",
+        "name": ".eng-galing.",
+        "townhallLevel": 15,
+        "mapPosition": 18,
+        "attacks": [],
+        "opponentAttacks": 0,
+        "defense": null
+      },
+      {
+        "tag": "#Y9LRU2C9",
+        "name": "Flash⚡️",
+        "townhallLevel": 18,
+        "mapPosition": 8,
+        "attacks": [],
+        "opponentAttacks": 0,
+        "defense": null
+      },
+      {
+        "tag": "#22VVY228V",
+        "name": "ClarkDevil14",
+        "townhallLevel": 17,
+        "mapPosition": 9,
+        "attacks": [],
+        "opponentAttacks": 0,
+        "defense": null
+      },
+      {
+        "tag": "#LVJ9Y0JRP",
+        "name": "One Autumn Leaf",
+        "townhallLevel": 16,
+        "mapPosition": 14,
+        "attacks": [],
+        "opponentAttacks": 0,
+        "defense": null
+      },
+      {
+        "tag": "#QUJV9UGYP",
+        "name": "ChLoBeNa",
+        "townhallLevel": 18,
+        "mapPosition": 7,
+        "attacks": [],
+        "opponentAttacks": 0,
+        "defense": null
+      },
+      {
+        "tag": "#2LQ9CVCY9",
+        "name": "hasby cland",
+        "townhallLevel": 19,
+        "mapPosition": 4,
+        "attacks": [],
+        "opponentAttacks": 0,
+        "defense": null
+      },
+      {
+        "tag": "#Q9UVLL0J8",
+        "name": "Jowrezz",
+        "townhallLevel": 12,
+        "mapPosition": 23,
+        "attacks": [],
+        "opponentAttacks": 0,
+        "defense": null
+      },
+      {
+        "tag": "#R0JRJJLL9",
+        "name": "Papi P.",
+        "townhallLevel": 10,
+        "mapPosition": 25,
+        "attacks": [],
+        "opponentAttacks": 0,
+        "defense": null
+      },
+      {
+        "tag": "#G0VJQJ2VQ",
+        "name": "jhelbeth",
+        "townhallLevel": 16,
+        "mapPosition": 12,
+        "attacks": [],
+        "opponentAttacks": 0,
+        "defense": null
+      },
+      {
+        "tag": "#CQP0G0CJ",
+        "name": "kidflash⚡️",
+        "townhallLevel": 17,
+        "mapPosition": 11,
+        "attacks": [],
+        "opponentAttacks": 0,
+        "defense": null
+      },
+      {
+        "tag": "#RJVYJYGY",
+        "name": "wayne",
+        "townhallLevel": 19,
+        "mapPosition": 1,
+        "attacks": [],
+        "opponentAttacks": 0,
+        "defense": null
+      },
+      {
+        "tag": "#YVRRVVU9J",
+        "name": "marc",
+        "townhallLevel": 15,
+        "mapPosition": 15,
+        "attacks": [],
+        "opponentAttacks": 0,
+        "defense": null
+      },
+      {
+        "tag": "#2UYQ00UCV",
+        "name": ".EGME.",
+        "townhallLevel": 15,
+        "mapPosition": 16,
+        "attacks": [],
+        "opponentAttacks": 0,
+        "defense": null
+      },
+      {
+        "tag": "#PCYCVCCUU",
+        "name": "Robb",
+        "townhallLevel": 19,
+        "mapPosition": 3,
+        "attacks": [],
+        "opponentAttacks": 0,
+        "defense": null
+      },
+      {
+        "tag": "#GQ0QLU9YQ",
+        "name": "kiffy",
+        "townhallLevel": 11,
+        "mapPosition": 24,
+        "attacks": [],
+        "opponentAttacks": 0,
+        "defense": null
+      },
+      {
+        "tag": "#2J822Q20Q",
+        "name": "LISTER#26",
+        "townhallLevel": 16,
+        "mapPosition": 13,
+        "attacks": [],
+        "opponentAttacks": 0,
+        "defense": null
+      },
+      {
+        "tag": "#GULL8GRVV",
+        "name": "パウロ",
+        "townhallLevel": 17,
+        "mapPosition": 10,
+        "attacks": [],
+        "opponentAttacks": 0,
+        "defense": null
+      },
+      {
+        "tag": "#2Y9CVVLU0",
+        "name": "--ampatuan--",
+        "townhallLevel": 18,
+        "mapPosition": 5,
+        "attacks": [],
+        "opponentAttacks": 0,
+        "defense": null
+      },
+      {
+        "tag": "#UCL2J2Y9",
+        "name": "Chariray13",
+        "townhallLevel": 15,
+        "mapPosition": 17,
+        "attacks": [],
+        "opponentAttacks": 0,
+        "defense": null
+      },
+      {
+        "tag": "#R0QPU98CL",
+        "name": "sauron",
+        "townhallLevel": 13,
+        "mapPosition": 22,
+        "attacks": [],
+        "opponentAttacks": 0,
+        "defense": null
+      },
+      {
+        "tag": "#GCVG0JPLL",
+        "name": "BABY AMA",
+        "townhallLevel": 13,
+        "mapPosition": 21,
+        "attacks": [],
+        "opponentAttacks": 0,
+        "defense": null
+      }
+    ]
+  },
+  "opponent": {
+    "tag": "#YC2PCCRL",
+    "name": "KAMAMALU",
+    "clanLevel": 24,
+    "badge": "https://api-assets.clashofclans.com/badges/200/utkEvC5eM9g-obV8qHWDTB_2kwn16WnIJ7LaHs1CA0o.png",
+    "stars": 0,
+    "destructionPercentage": 0,
+    "attacks": 0,
+    "members": [
+      {
+        "tag": "#QRY2PGVGP",
+        "name": "Yettiwihhhh",
+        "townhallLevel": 19,
+        "mapPosition": 3
+      },
+      {
+        "tag": "#GJ9GUVG28",
+        "name": "Filthyminion",
+        "townhallLevel": 17,
+        "mapPosition": 19
+      },
+      {
+        "tag": "#9CQL2GQLR",
+        "name": "admiral princes",
+        "townhallLevel": 16,
+        "mapPosition": 14
+      },
+      {
+        "tag": "#GQULVUJP2",
+        "name": "DafourthTitan",
+        "townhallLevel": 18,
+        "mapPosition": 7
+      },
+      {
+        "tag": "#YUJ2RVPVY",
+        "name": "isma",
+        "townhallLevel": 15,
+        "mapPosition": 17
+      },
+      {
+        "tag": "#JUQ2UP9C",
+        "name": "WittyWitch",
+        "townhallLevel": 19,
+        "mapPosition": 1
+      },
+      {
+        "tag": "#88RU8UL08",
+        "name": "CRADLE",
+        "townhallLevel": 15,
+        "mapPosition": 16
+      },
+      {
+        "tag": "#LJQ929C2C",
+        "name": "SoySauce",
+        "townhallLevel": 18,
+        "mapPosition": 6
+      },
+      {
+        "tag": "#820CG220V",
+        "name": "Gol",
+        "townhallLevel": 16,
+        "mapPosition": 15
+      },
+      {
+        "tag": "#2P992RU2Q",
+        "name": "Rui",
+        "townhallLevel": 17,
+        "mapPosition": 11
+      },
+      {
+        "tag": "#2Q9R8RUY8",
+        "name": "remoh",
+        "townhallLevel": 19,
+        "mapPosition": 2
+      },
+      {
+        "tag": "#829J2VUC0",
+        "name": "joemskie",
+        "townhallLevel": 17,
+        "mapPosition": 12
+      },
+      {
+        "tag": "#288CC9JR",
+        "name": "ChopSuey",
+        "townhallLevel": 18,
+        "mapPosition": 5
+      },
+      {
+        "tag": "#QL28R0VV2",
+        "name": "Garlic",
+        "townhallLevel": 14,
+        "mapPosition": 21
+      },
+      {
+        "tag": "#PPL982C0",
+        "name": "Master GOL",
+        "townhallLevel": 17,
+        "mapPosition": 9
+      },
+      {
+        "tag": "#28R9YJCGP",
+        "name": "simsuangco",
+        "townhallLevel": 17,
+        "mapPosition": 10
+      },
+      {
+        "tag": "#R8QR2Q9PY",
+        "name": "Vinegar",
+        "townhallLevel": 13,
+        "mapPosition": 25
+      },
+      {
+        "tag": "#G80QYGYPL",
+        "name": "himari",
+        "townhallLevel": 14,
+        "mapPosition": 22
+      },
+      {
+        "tag": "#220P0UVUQ",
+        "name": "Kùrená¡",
+        "townhallLevel": 19,
+        "mapPosition": 4
+      },
+      {
+        "tag": "#QCGU2JR8L",
+        "name": "fitz can't atck",
+        "townhallLevel": 13,
+        "mapPosition": 24
+      },
+      {
+        "tag": "#GJUPLGL29",
+        "name": "ThirdyRider",
+        "townhallLevel": 18,
+        "mapPosition": 8
+      },
+      {
+        "tag": "#GY0C2RL22",
+        "name": "Eimrenz_10",
+        "townhallLevel": 13,
+        "mapPosition": 23
+      },
+      {
+        "tag": "#QJQCCJJQG",
+        "name": "simsuangco ll",
+        "townhallLevel": 16,
+        "mapPosition": 13
+      },
+      {
+        "tag": "#LCRPJCULG",
+        "name": "Black Pepper",
+        "townhallLevel": 14,
+        "mapPosition": 20
+      },
+      {
+        "tag": "#YG08VU2Q2",
+        "name": "Pakbet",
+        "townhallLevel": 15,
+        "mapPosition": 18
+      }
+    ]
+  },
+  "plan": {
+    "tags": [
+      "#RJVYJYGY",
+      "#2UYY8JYPP",
+      "#2LQ9CVCY9",
+      "#QUJV9UGYP",
+      "#2Y9CVVLU0",
+      "#Y9LRU2C9",
+      "#CQP0G0CJ",
+      "#LVJ9Y0JRP",
+      "#2J822Q20Q",
+      "#2UYQ00UCV",
+      "#UCL2J2Y9",
+      "#2JP2QRLUY",
+      "#YVRRVVU9J",
+      "#R0QPU98CL",
+      "#PCYCVCCUU",
+      "#QCYJJYLUJ",
+      "#22VVY228V",
+      "#GULL8GRVV",
+      "#G0VJQJ2VQ",
+      "#88QP9G9J8",
+      "#2Q0LVCYV0",
+      "#Q9UVLL0J8"
+    ],
+    "pinned": [
+      "#RJVYJYGY",
+      "#2UYY8JYPP",
+      "#2LQ9CVCY9",
+      "#QUJV9UGYP",
+      "#2Y9CVVLU0",
+      "#Y9LRU2C9",
+      "#CQP0G0CJ",
+      "#LVJ9Y0JRP",
+      "#2J822Q20Q",
+      "#2UYQ00UCV",
+      "#UCL2J2Y9",
+      "#2JP2QRLUY",
+      "#YVRRVVU9J",
+      "#R0QPU98CL"
+    ],
+    "added": [
+      "#GCVG0JPLL",
+      "#GQ0QLU9YQ",
+      "#R0JRJJLL9"
+    ],
+    "out": [
+      "#2YVLP0QJC",
+      "#LYG88990",
+      "#GRQLL9G0Y",
+      "#R0YG008YV",
+      "#80YU9R89C",
+      "#QGQL8C8GV",
+      "#LCYULUR9L",
+      "#GPJQ80RQV",
+      "#Q2UU920LQ",
+      "#GJPJUPGJU"
+    ]
+  }
+}
