@@ -1,11 +1,11 @@
-import { CONFIG } from './config.js?v=691e3935';
-import { hashPassphrase } from './hash.js?v=691e3935';
-import { isClanMember, normalizeTag } from './gate.js?v=691e3935';
-import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck, defenseInfo, estimateDefense } from './stats.js?v=691e3935';
-import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=691e3935';
-import { buildLineup, livePins, activityUsable, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=691e3935';
-import { checkInList, lastActive, lastActiveText, activityIsMinimum } from './checkin.js?v=691e3935';
-import { joinInfo, membershipText, thUpgrades, fmtDay, playerWars } from './players.js?v=691e3935';
+import { CONFIG } from './config.js?v=502afdef';
+import { hashPassphrase } from './hash.js?v=502afdef';
+import { isClanMember, normalizeTag } from './gate.js?v=502afdef';
+import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck, defenseInfo, estimateDefense } from './stats.js?v=502afdef';
+import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=502afdef';
+import { buildLineup, livePins, activityUsable, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=502afdef';
+import { checkInList, lastActive, lastActiveText, activityIsMinimum } from './checkin.js?v=502afdef';
+import { joinInfo, membershipText, thUpgrades, fmtDay, playerWars } from './players.js?v=502afdef';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -1789,8 +1789,36 @@ function setupInstall() {
   $('ios-install-close').addEventListener('click', () => { $('ios-install').hidden = true; });
 }
 
+// ---------- Fresh on return ----------
+// An installed app is paused, not closed, when you switch away, and comes back showing the old page.
+// Back after 10 minutes or more: reload, so the data and the app are current. Not while something is being typed.
+const STALE_AFTER = 10 * 60 * 1000;
+const SCROLL_KEY = 'wt-scroll';
+function setupFreshOnReturn() {
+  let hiddenAt = null;
+  const typing = () => document.activeElement?.matches('input, textarea, select, [contenteditable]');
+  const check = () => {
+    if (hiddenAt === null || Date.now() - hiddenAt < STALE_AFTER || typing()) return; // typing: try again next return
+    hiddenAt = null;
+    sessionStorage.setItem(SCROLL_KEY, String(scrollY));
+    location.reload();
+  };
+  const leave = () => { hiddenAt ??= Date.now(); };
+  addEventListener('visibilitychange', () => (document.hidden ? leave() : check()));
+  addEventListener('pagehide', leave);
+  addEventListener('pageshow', (e) => { if (e.persisted) check(); }); // iOS can restore the page from its back-forward cache
+}
+
+/** After a return reload: scroll back to where they were, once the page has its content again. */
+function restoreScroll() {
+  const y = Number(sessionStorage.getItem(SCROLL_KEY));
+  sessionStorage.removeItem(SCROLL_KEY);
+  if (y) scrollTo(0, y);
+}
+
 async function main() {
   setupInstall();
+  setupFreshOnReturn();
   // Show the page with loading placeholders right away, unless a passphrase has to be entered first
   const early = CONFIG.gate !== 'passphrase' || !!localStorage.getItem(STORE_KEY);
   if (early) { $('app').hidden = false; setupTabs(); showSkeletons(); }
@@ -1830,6 +1858,7 @@ async function main() {
     renderPlayers();
     clearSkeletons();
     if (location.hash.startsWith('#player/')) showTab(location.hash.slice(1)); // opened from a link: draw now the data is here
+    restoreScroll();
   } catch (e) {
     for (const id of ['current-summary', 'current-table', 'results-table', 'lineup-table', 'players-table']) $(id).replaceChildren();
     clearSkeletons();
