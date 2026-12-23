@@ -7,7 +7,7 @@
       "townHallLevel": 19,
       "warStars": 2541,
       "warPreference": "in",
-      "attackWins": 16,
+      "attackWins": 20,
       "donations": 4302,
       "donationsReceived": 2103,
       "heroes": [
@@ -94,7 +94,7 @@
       "warStars": 2464,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 10730,
+      "donations": 10846,
       "donationsReceived": 7078,
       "heroes": [
         {
@@ -181,7 +181,7 @@
       "warPreference": "in",
       "attackWins": 0,
       "donations": 7767,
-      "donationsReceived": 8162,
+      "donationsReceived": 8278,
       "heroes": [
         {
           "name": "Barbarian King",
