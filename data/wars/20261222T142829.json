@@ -13,7 +13,7 @@
     "badge": "https://api-assets.clashofclans.com/badges/200/9gu7ZfUljm0fX4EftXljEz2w3cvSqH68XTvkKSjjtqk.png",
     "stars": 75,
     "destructionPercentage": 100,
-    "attacks": 36,
+    "attacks": 38,
     "members": [
       {
         "tag": "#2UYY8JYPP",
@@ -253,7 +253,22 @@
         "name": "Justine",
         "townhallLevel": 13,
         "mapPosition": 23,
-        "attacks": [],
+        "attacks": [
+          {
+            "defenderTag": "#GRC2CLLQL",
+            "stars": 3,
+            "destructionPercentage": 100,
+            "order": 71,
+            "duration": 170
+          },
+          {
+            "defenderTag": "#GRPGCV80Y",
+            "stars": 2,
+            "destructionPercentage": 64,
+            "order": 72,
+            "duration": 113
+          }
+        ],
         "opponentAttacks": 1,
         "defense": {
           "stars": 3,
