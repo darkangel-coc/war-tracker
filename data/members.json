@@ -51,7 +51,7 @@
       "warStars": 1575,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 152,
+      "donations": 216,
       "donationsReceived": 486,
       "heroes": [
         {
@@ -224,7 +224,7 @@
       "warPreference": "in",
       "attackWins": 0,
       "donations": 2788,
-      "donationsReceived": 3607,
+      "donationsReceived": 3671,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -478,10 +478,10 @@
       "name": "hasby cland",
       "role": "admin",
       "townHallLevel": 19,
-      "warStars": 2395,
+      "warStars": 2399,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 945,
+      "donations": 977,
       "donationsReceived": 526,
       "heroes": [
         {
@@ -989,11 +989,11 @@
       "name": "marc",
       "role": "admin",
       "townHallLevel": 15,
-      "warStars": 498,
+      "warStars": 501,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 199,
-      "donationsReceived": 2004,
+      "donations": 247,
+      "donationsReceived": 2006,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -1035,8 +1035,8 @@
       "warStars": 4763,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 107,
-      "donationsReceived": 834,
+      "donations": 109,
+      "donationsReceived": 990,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -1050,7 +1050,7 @@
         },
         {
           "name": "Grand Warden",
-          "level": 51,
+          "level": 52,
           "maxLevel": 90
         },
         {
@@ -1197,7 +1197,7 @@
       "warStars": 359,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 278,
+      "donations": 354,
       "donationsReceived": 78,
       "heroes": [
         {

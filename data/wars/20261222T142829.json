@@ -11,9 +11,9 @@
     "name": "*Dark Angel 2™",
     "clanLevel": 22,
     "badge": "https://api-assets.clashofclans.com/badges/200/9gu7ZfUljm0fX4EftXljEz2w3cvSqH68XTvkKSjjtqk.png",
-    "stars": 59,
-    "destructionPercentage": 79.24,
-    "attacks": 21,
+    "stars": 66,
+    "destructionPercentage": 90.88,
+    "attacks": 24,
     "members": [
       {
         "tag": "#2UYY8JYPP",
@@ -225,7 +225,22 @@
         "name": "hasby cland",
         "townhallLevel": 19,
         "mapPosition": 4,
-        "attacks": [],
+        "attacks": [
+          {
+            "defenderTag": "#LPQLL9RU8",
+            "stars": 1,
+            "destructionPercentage": 91,
+            "order": 48,
+            "duration": 111
+          },
+          {
+            "defenderTag": "#G0UYLLLC0",
+            "stars": 3,
+            "destructionPercentage": 100,
+            "order": 49,
+            "duration": 150
+          }
+        ],
         "opponentAttacks": 1,
         "defense": {
           "stars": 3,
@@ -323,7 +338,15 @@
         "name": "marc",
         "townhallLevel": 15,
         "mapPosition": 16,
-        "attacks": [],
+        "attacks": [
+          {
+            "defenderTag": "#8L2GQ8LGY",
+            "stars": 3,
+            "destructionPercentage": 100,
+            "order": 47,
+            "duration": 164
+          }
+        ],
         "opponentAttacks": 1,
         "defense": {
           "stars": 3,
