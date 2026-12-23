@@ -400,7 +400,7 @@
       "heroes": [
         {
           "name": "Barbarian King",
-          "level": 94,
+          "level": 95,
           "maxLevel": 115
         },
         {
@@ -1036,7 +1036,7 @@
       "warPreference": "in",
       "attackWins": 0,
       "donations": 109,
-      "donationsReceived": 990,
+      "donationsReceived": 1036,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -1073,7 +1073,7 @@
       "warStars": 549,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 375,
+      "donations": 421,
       "donationsReceived": 315,
       "heroes": [
         {
