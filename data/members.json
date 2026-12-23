@@ -7,9 +7,9 @@
       "townHallLevel": 19,
       "warStars": 2541,
       "warPreference": "in",
-      "attackWins": 5,
-      "donations": 4299,
-      "donationsReceived": 1853,
+      "attackWins": 9,
+      "donations": 4302,
+      "donationsReceived": 1915,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -91,11 +91,11 @@
       "name": "Flash⚡️",
       "role": "coLeader",
       "townHallLevel": 18,
-      "warStars": 2461,
+      "warStars": 2464,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 10353,
-      "donationsReceived": 6854,
+      "donations": 10470,
+      "donationsReceived": 6967,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -180,8 +180,8 @@
       "warStars": 1724,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 7353,
-      "donationsReceived": 8021,
+      "donations": 7466,
+      "donationsReceived": 8076,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -224,7 +224,7 @@
       "warPreference": "in",
       "attackWins": 0,
       "donations": 2788,
-      "donationsReceived": 3695,
+      "donationsReceived": 3696,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -993,7 +993,7 @@
       "warPreference": "in",
       "attackWins": 0,
       "donations": 247,
-      "donationsReceived": 2085,
+      "donationsReceived": 2087,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -1283,7 +1283,7 @@
       "heroes": [
         {
           "name": "Barbarian King",
-          "level": 71,
+          "level": 73,
           "maxLevel": 115
         },
         {
@@ -1539,12 +1539,12 @@
       "heroes": [
         {
           "name": "Barbarian King",
-          "level": 55,
+          "level": 56,
           "maxLevel": 115
         },
         {
           "name": "Archer Queen",
-          "level": 55,
+          "level": 56,
           "maxLevel": 115
         },
         {
