@@ -99,8 +99,11 @@
             "duration": 130
           }
         ],
-        "opponentAttacks": 0,
-        "defense": null
+        "opponentAttacks": 1,
+        "defense": {
+          "stars": 3,
+          "destructionPercentage": 100
+        }
       },
       {
         "tag": "#2JP2QRLUY",
@@ -454,9 +457,9 @@
     "name": "بچه های نریمانی",
     "clanLevel": 15,
     "badge": "https://api-assets.clashofclans.com/badges/200/OudaslGnfPKfi5RGvn9mNxUCs7Y425pefCUIqp-iPg8.png",
-    "stars": 60,
-    "destructionPercentage": 81.92,
-    "attacks": 24,
+    "stars": 63,
+    "destructionPercentage": 85.92,
+    "attacks": 25,
     "members": [
       {
         "tag": "#8CQLYYL0L",
