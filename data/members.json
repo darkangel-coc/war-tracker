@@ -7,9 +7,9 @@
       "townHallLevel": 19,
       "warStars": 2541,
       "warPreference": "in",
-      "attackWins": 9,
+      "attackWins": 10,
       "donations": 4302,
-      "donationsReceived": 1917,
+      "donationsReceived": 1979,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -94,7 +94,7 @@
       "warStars": 2464,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 10470,
+      "donations": 10540,
       "donationsReceived": 6967,
       "heroes": [
         {
@@ -223,8 +223,8 @@
       "warStars": 1060,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 2788,
-      "donationsReceived": 3726,
+      "donations": 2835,
+      "donationsReceived": 3781,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -1423,34 +1423,6 @@
       ]
     },
     {
-      "tag": "#R0JRJJLL9",
-      "name": "Papi P.",
-      "role": "member",
-      "townHallLevel": 10,
-      "warStars": 45,
-      "warPreference": "in",
-      "attackWins": 0,
-      "donations": 20,
-      "donationsReceived": 66,
-      "heroes": [
-        {
-          "name": "Barbarian King",
-          "level": 35,
-          "maxLevel": 115
-        },
-        {
-          "name": "Archer Queen",
-          "level": 39,
-          "maxLevel": 115
-        },
-        {
-          "name": "Minion Prince",
-          "level": 16,
-          "maxLevel": 100
-        }
-      ]
-    },
-    {
       "tag": "#GQ0QLU9YQ",
       "name": "kiffy",
       "role": "member",
@@ -1480,6 +1452,34 @@
           "name": "Grand Warden",
           "level": 1,
           "maxLevel": 90
+        }
+      ]
+    },
+    {
+      "tag": "#R0JRJJLL9",
+      "name": "Papi P.",
+      "role": "member",
+      "townHallLevel": 10,
+      "warStars": 45,
+      "warPreference": "in",
+      "attackWins": 0,
+      "donations": 20,
+      "donationsReceived": 66,
+      "heroes": [
+        {
+          "name": "Barbarian King",
+          "level": 35,
+          "maxLevel": 115
+        },
+        {
+          "name": "Archer Queen",
+          "level": 39,
+          "maxLevel": 115
+        },
+        {
+          "name": "Minion Prince",
+          "level": 16,
+          "maxLevel": 100
         }
       ]
     },
