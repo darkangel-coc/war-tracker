@@ -567,7 +567,7 @@
       "warStars": 943,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 838,
+      "donations": 870,
       "donationsReceived": 1554,
       "heroes": [
         {
@@ -926,7 +926,7 @@
         },
         {
           "name": "Royal Champion",
-          "level": 31,
+          "level": 32,
           "maxLevel": 60
         },
         {
@@ -946,7 +946,7 @@
       "name": ".PENGGAPLUK.",
       "role": "admin",
       "townHallLevel": 15,
-      "warStars": 2809,
+      "warStars": 2815,
       "warPreference": "in",
       "attackWins": 0,
       "donations": 57,
@@ -1036,7 +1036,7 @@
       "warPreference": "in",
       "attackWins": 0,
       "donations": 109,
-      "donationsReceived": 1036,
+      "donationsReceived": 1068,
       "heroes": [
         {
           "name": "Barbarian King",
