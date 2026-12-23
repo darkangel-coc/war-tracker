@@ -7,9 +7,9 @@
       "townHallLevel": 19,
       "warStars": 2541,
       "warPreference": "in",
-      "attackWins": 10,
+      "attackWins": 16,
       "donations": 4302,
-      "donationsReceived": 1979,
+      "donationsReceived": 2043,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -94,7 +94,7 @@
       "warStars": 2464,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 10540,
+      "donations": 10604,
       "donationsReceived": 6967,
       "heroes": [
         {
@@ -1093,7 +1093,7 @@
         },
         {
           "name": "Royal Champion",
-          "level": 29,
+          "level": 30,
           "maxLevel": 60
         },
         {
@@ -1435,7 +1435,7 @@
       "heroes": [
         {
           "name": "Barbarian King",
-          "level": 22,
+          "level": 24,
           "maxLevel": 115
         },
         {
