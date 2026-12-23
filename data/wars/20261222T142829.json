@@ -13,7 +13,7 @@
     "badge": "https://api-assets.clashofclans.com/badges/200/9gu7ZfUljm0fX4EftXljEz2w3cvSqH68XTvkKSjjtqk.png",
     "stars": 75,
     "destructionPercentage": 100,
-    "attacks": 34,
+    "attacks": 36,
     "members": [
       {
         "tag": "#2UYY8JYPP",
@@ -179,6 +179,13 @@
             "destructionPercentage": 100,
             "order": 30,
             "duration": 144
+          },
+          {
+            "defenderTag": "#2LLUL9URC",
+            "stars": 1,
+            "destructionPercentage": 87,
+            "order": 70,
+            "duration": 180
           }
         ],
         "opponentAttacks": 2,
@@ -292,6 +299,13 @@
             "destructionPercentage": 100,
             "order": 41,
             "duration": 171
+          },
+          {
+            "defenderTag": "#2LLUL9URC",
+            "stars": 1,
+            "destructionPercentage": 66,
+            "order": 69,
+            "duration": 180
           }
         ],
         "opponentAttacks": 1,
