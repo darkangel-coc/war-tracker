@@ -5,10 +5,10 @@
       "name": "wayne",
       "role": "coLeader",
       "townHallLevel": 19,
-      "warStars": 2544,
+      "warStars": 2547,
       "warPreference": "in",
-      "attackWins": 24,
-      "donations": 4302,
+      "attackWins": 26,
+      "donations": 4385,
       "donationsReceived": 2353,
       "heroes": [
         {
@@ -1037,11 +1037,11 @@
       "name": "marc",
       "role": "admin",
       "townHallLevel": 15,
-      "warStars": 501,
+      "warStars": 504,
       "warPreference": "in",
       "attackWins": 0,
       "donations": 330,
-      "donationsReceived": 2168,
+      "donationsReceived": 2251,
       "heroes": [
         {
           "name": "Barbarian King",
