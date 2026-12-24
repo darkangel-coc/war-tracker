@@ -468,7 +468,7 @@
         },
         {
           "name": "Dragon Duke",
-          "level": 18,
+          "level": 19,
           "maxLevel": 30
         }
       ]
@@ -1418,6 +1418,39 @@
         {
           "name": "Minion Prince",
           "level": 33,
+          "maxLevel": 100
+        }
+      ]
+    },
+    {
+      "tag": "#GQ0V80RPL",
+      "name": "crzy_nemiel",
+      "role": "member",
+      "townHallLevel": 12,
+      "warStars": 148,
+      "warPreference": "in",
+      "attackWins": 0,
+      "donations": 0,
+      "donationsReceived": 0,
+      "heroes": [
+        {
+          "name": "Barbarian King",
+          "level": 53,
+          "maxLevel": 115
+        },
+        {
+          "name": "Archer Queen",
+          "level": 50,
+          "maxLevel": 115
+        },
+        {
+          "name": "Grand Warden",
+          "level": 20,
+          "maxLevel": 90
+        },
+        {
+          "name": "Minion Prince",
+          "level": 31,
           "maxLevel": 100
         }
       ]
