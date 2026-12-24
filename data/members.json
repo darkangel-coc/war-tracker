@@ -723,6 +723,11 @@
           "name": "Minion Prince",
           "level": 60,
           "maxLevel": 100
+        },
+        {
+          "name": "Dragon Duke",
+          "level": 1,
+          "maxLevel": 30
         }
       ]
     },
@@ -1374,7 +1379,7 @@
         },
         {
           "name": "Royal Champion",
-          "level": 6,
+          "level": 7,
           "maxLevel": 60
         },
         {
