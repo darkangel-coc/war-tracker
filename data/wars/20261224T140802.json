@@ -96,8 +96,11 @@
         "townhallLevel": 17,
         "mapPosition": 9,
         "attacks": [],
-        "opponentAttacks": 0,
-        "defense": null
+        "opponentAttacks": 1,
+        "defense": {
+          "stars": 3,
+          "destructionPercentage": 100
+        }
       },
       {
         "tag": "#LVJ9Y0JRP",
@@ -191,10 +194,10 @@
             "duration": 110
           }
         ],
-        "opponentAttacks": 1,
+        "opponentAttacks": 2,
         "defense": {
           "stars": 1,
-          "destructionPercentage": 55
+          "destructionPercentage": 67
         }
       },
       {
@@ -374,9 +377,9 @@
     "name": "KAMAMALU",
     "clanLevel": 24,
     "badge": "https://api-assets.clashofclans.com/badges/200/utkEvC5eM9g-obV8qHWDTB_2kwn16WnIJ7LaHs1CA0o.png",
-    "stars": 18,
-    "destructionPercentage": 25.52,
-    "attacks": 7,
+    "stars": 21,
+    "destructionPercentage": 30,
+    "attacks": 9,
     "members": [
       {
         "tag": "#QRY2PGVGP",
