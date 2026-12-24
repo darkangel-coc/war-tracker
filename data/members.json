@@ -9,7 +9,7 @@
       "warPreference": "in",
       "attackWins": 21,
       "donations": 4302,
-      "donationsReceived": 2227,
+      "donationsReceived": 2291,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -94,7 +94,7 @@
       "warStars": 2464,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 10980,
+      "donations": 10995,
       "donationsReceived": 7357,
       "heroes": [
         {
@@ -210,7 +210,7 @@
         },
         {
           "name": "Dragon Duke",
-          "level": 15,
+          "level": 16,
           "maxLevel": 30
         }
       ]
@@ -223,7 +223,7 @@
       "warStars": 1060,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 2835,
+      "donations": 2884,
       "donationsReceived": 3923,
       "heroes": [
         {
@@ -564,7 +564,7 @@
       "name": "Chariray13",
       "role": "admin",
       "townHallLevel": 15,
-      "warStars": 943,
+      "warStars": 948,
       "warPreference": "in",
       "attackWins": 0,
       "donations": 870,
@@ -1361,7 +1361,7 @@
       "name": "sauron",
       "role": "admin",
       "townHallLevel": 13,
-      "warStars": 156,
+      "warStars": 162,
       "warPreference": "in",
       "attackWins": 0,
       "donations": 0,

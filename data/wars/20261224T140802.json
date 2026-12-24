@@ -1,6 +1,6 @@
 {
   "id": "20261224T140802",
-  "state": "preparation",
+  "state": "inWar",
   "teamSize": 25,
   "attacksPerMember": 2,
   "preparationStartTime": "2026-12-23T15:08:02Z",
@@ -11,9 +11,9 @@
     "name": "*Dark Angel 2™",
     "clanLevel": 22,
     "badge": "https://api-assets.clashofclans.com/badges/200/9gu7ZfUljm0fX4EftXljEz2w3cvSqH68XTvkKSjjtqk.png",
-    "stars": 0,
-    "destructionPercentage": 0,
-    "attacks": 0,
+    "stars": 11,
+    "destructionPercentage": 15.4,
+    "attacks": 4,
     "members": [
       {
         "tag": "#2UYY8JYPP",
@@ -218,7 +218,22 @@
         "name": "Chariray13",
         "townhallLevel": 15,
         "mapPosition": 17,
-        "attacks": [],
+        "attacks": [
+          {
+            "defenderTag": "#YUJ2RVPVY",
+            "stars": 2,
+            "destructionPercentage": 85,
+            "order": 1,
+            "duration": 118
+          },
+          {
+            "defenderTag": "#YG08VU2Q2",
+            "stars": 3,
+            "destructionPercentage": 100,
+            "order": 2,
+            "duration": 119
+          }
+        ],
         "opponentAttacks": 0,
         "defense": null
       },
@@ -227,7 +242,22 @@
         "name": "sauron",
         "townhallLevel": 13,
         "mapPosition": 22,
-        "attacks": [],
+        "attacks": [
+          {
+            "defenderTag": "#QCGU2JR8L",
+            "stars": 3,
+            "destructionPercentage": 100,
+            "order": 3,
+            "duration": 137
+          },
+          {
+            "defenderTag": "#G80QYGYPL",
+            "stars": 3,
+            "destructionPercentage": 100,
+            "order": 4,
+            "duration": 146
+          }
+        ],
         "opponentAttacks": 0,
         "defense": null
       },

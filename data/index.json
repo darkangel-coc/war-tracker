@@ -2,18 +2,18 @@
   "wars": [
     {
       "id": "20261224T140802",
-      "state": "preparation",
+      "state": "inWar",
       "startTime": "2026-12-24T14:08:02Z",
       "endTime": "2026-12-25T14:08:02Z",
       "teamSize": 25,
       "attacksPerMember": 2,
       "opponentName": "KAMAMALU",
-      "clanStars": 0,
+      "clanStars": 11,
       "opponentStars": 0,
-      "clanDestruction": 0,
+      "clanDestruction": 15.4,
       "opponentDestruction": 0,
       "opponentBadge": "https://api-assets.clashofclans.com/badges/200/utkEvC5eM9g-obV8qHWDTB_2kwn16WnIJ7LaHs1CA0o.png",
-      "attacksUsed": 0,
+      "attacksUsed": 4,
       "attacksAvailable": 50
     },
     {
