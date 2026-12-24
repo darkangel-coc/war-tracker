@@ -11,9 +11,9 @@
     "name": "*Dark Angel 2™",
     "clanLevel": 22,
     "badge": "https://api-assets.clashofclans.com/badges/200/9gu7ZfUljm0fX4EftXljEz2w3cvSqH68XTvkKSjjtqk.png",
-    "stars": 32,
-    "destructionPercentage": 43.52,
-    "attacks": 12,
+    "stars": 35,
+    "destructionPercentage": 47.52,
+    "attacks": 13,
     "members": [
       {
         "tag": "#2UYY8JYPP",
@@ -72,8 +72,11 @@
             "duration": 140
           }
         ],
-        "opponentAttacks": 0,
-        "defense": null
+        "opponentAttacks": 1,
+        "defense": {
+          "stars": 3,
+          "destructionPercentage": 100
+        }
       },
       {
         "tag": "#Y9LRU2C9",
@@ -243,6 +246,13 @@
             "destructionPercentage": 88,
             "order": 16,
             "duration": 180
+          },
+          {
+            "defenderTag": "#QRY2PGVGP",
+            "stars": 3,
+            "destructionPercentage": 100,
+            "order": 18,
+            "duration": 151
           }
         ],
         "opponentAttacks": 0,
@@ -351,9 +361,9 @@
     "name": "KAMAMALU",
     "clanLevel": 24,
     "badge": "https://api-assets.clashofclans.com/badges/200/utkEvC5eM9g-obV8qHWDTB_2kwn16WnIJ7LaHs1CA0o.png",
-    "stars": 9,
-    "destructionPercentage": 13.52,
-    "attacks": 4,
+    "stars": 12,
+    "destructionPercentage": 17.52,
+    "attacks": 5,
     "members": [
       {
         "tag": "#QRY2PGVGP",
