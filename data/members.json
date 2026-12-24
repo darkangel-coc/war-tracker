@@ -610,7 +610,7 @@
       "warStars": 597,
       "warPreference": "out",
       "attackWins": 0,
-      "donations": 556,
+      "donations": 639,
       "donationsReceived": 0,
       "heroes": [
         {
@@ -706,7 +706,7 @@
         },
         {
           "name": "Archer Queen",
-          "level": 85,
+          "level": 86,
           "maxLevel": 115
         },
         {
@@ -726,7 +726,7 @@
         },
         {
           "name": "Dragon Duke",
-          "level": 1,
+          "level": 2,
           "maxLevel": 30
         }
       ]
