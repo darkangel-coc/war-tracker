@@ -7,7 +7,7 @@
       "townHallLevel": 19,
       "warStars": 2541,
       "warPreference": "in",
-      "attackWins": 20,
+      "attackWins": 21,
       "donations": 4302,
       "donationsReceived": 2227,
       "heroes": [
@@ -775,6 +775,49 @@
       ]
     },
     {
+      "tag": "#GJPJUPGJU",
+      "name": "JogoLawang",
+      "role": "admin",
+      "townHallLevel": 18,
+      "warStars": 895,
+      "warPreference": "in",
+      "attackWins": 0,
+      "donations": 11,
+      "donationsReceived": 757,
+      "heroes": [
+        {
+          "name": "Barbarian King",
+          "level": 13,
+          "maxLevel": 115
+        },
+        {
+          "name": "Archer Queen",
+          "level": 28,
+          "maxLevel": 115
+        },
+        {
+          "name": "Grand Warden",
+          "level": 28,
+          "maxLevel": 90
+        },
+        {
+          "name": "Royal Champion",
+          "level": 20,
+          "maxLevel": 60
+        },
+        {
+          "name": "Minion Prince",
+          "level": 13,
+          "maxLevel": 100
+        },
+        {
+          "name": "Dragon Duke",
+          "level": 13,
+          "maxLevel": 30
+        }
+      ]
+    },
+    {
       "tag": "#2UYQ00UCV",
       "name": ".EGME.",
       "role": "admin",
@@ -1088,7 +1131,7 @@
         },
         {
           "name": "Archer Queen",
-          "level": 79,
+          "level": 80,
           "maxLevel": 115
         },
         {
@@ -1518,49 +1561,6 @@
           "name": "Minion Prince",
           "level": 16,
           "maxLevel": 100
-        }
-      ]
-    },
-    {
-      "tag": "#GJPJUPGJU",
-      "name": "JogoLawang",
-      "role": "admin",
-      "townHallLevel": 18,
-      "warStars": 895,
-      "warPreference": "in",
-      "attackWins": 0,
-      "donations": 11,
-      "donationsReceived": 757,
-      "heroes": [
-        {
-          "name": "Barbarian King",
-          "level": 13,
-          "maxLevel": 115
-        },
-        {
-          "name": "Archer Queen",
-          "level": 28,
-          "maxLevel": 115
-        },
-        {
-          "name": "Grand Warden",
-          "level": 27,
-          "maxLevel": 90
-        },
-        {
-          "name": "Royal Champion",
-          "level": 20,
-          "maxLevel": 60
-        },
-        {
-          "name": "Minion Prince",
-          "level": 13,
-          "maxLevel": 100
-        },
-        {
-          "name": "Dragon Duke",
-          "level": 13,
-          "maxLevel": 30
         }
       ]
     },
