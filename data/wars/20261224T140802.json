@@ -11,9 +11,9 @@
     "name": "*Dark Angel 2™",
     "clanLevel": 22,
     "badge": "https://api-assets.clashofclans.com/badges/200/9gu7ZfUljm0fX4EftXljEz2w3cvSqH68XTvkKSjjtqk.png",
-    "stars": 18,
-    "destructionPercentage": 24,
-    "attacks": 7,
+    "stars": 32,
+    "destructionPercentage": 43.52,
+    "attacks": 12,
     "members": [
       {
         "tag": "#2UYY8JYPP",
@@ -146,7 +146,15 @@
         "name": "jhelbeth",
         "townhallLevel": 16,
         "mapPosition": 12,
-        "attacks": [],
+        "attacks": [
+          {
+            "defenderTag": "#829J2VUC0",
+            "stars": 3,
+            "destructionPercentage": 100,
+            "order": 14,
+            "duration": 143
+          }
+        ],
         "opponentAttacks": 1,
         "defense": {
           "stars": 3,
@@ -158,7 +166,15 @@
         "name": "kidflash⚡️",
         "townhallLevel": 17,
         "mapPosition": 11,
-        "attacks": [],
+        "attacks": [
+          {
+            "defenderTag": "#PPL982C0",
+            "stars": 3,
+            "destructionPercentage": 100,
+            "order": 13,
+            "duration": 135
+          }
+        ],
         "opponentAttacks": 1,
         "defense": {
           "stars": 1,
@@ -170,7 +186,15 @@
         "name": "wayne",
         "townhallLevel": 19,
         "mapPosition": 1,
-        "attacks": [],
+        "attacks": [
+          {
+            "defenderTag": "#JUQ2UP9C",
+            "stars": 3,
+            "destructionPercentage": 100,
+            "order": 15,
+            "duration": 135
+          }
+        ],
         "opponentAttacks": 0,
         "defense": null
       },
@@ -195,6 +219,13 @@
             "destructionPercentage": 100,
             "order": 9,
             "duration": 126
+          },
+          {
+            "defenderTag": "#820CG220V",
+            "stars": 3,
+            "destructionPercentage": 100,
+            "order": 11,
+            "duration": 163
           }
         ],
         "opponentAttacks": 0,
@@ -205,7 +236,15 @@
         "name": "Robb",
         "townhallLevel": 19,
         "mapPosition": 3,
-        "attacks": [],
+        "attacks": [
+          {
+            "defenderTag": "#2Q9R8RUY8",
+            "stars": 2,
+            "destructionPercentage": 88,
+            "order": 16,
+            "duration": 180
+          }
+        ],
         "opponentAttacks": 0,
         "defense": null
       },
@@ -215,8 +254,11 @@
         "townhallLevel": 11,
         "mapPosition": 24,
         "attacks": [],
-        "opponentAttacks": 0,
-        "defense": null
+        "opponentAttacks": 1,
+        "defense": {
+          "stars": 3,
+          "destructionPercentage": 100
+        }
       },
       {
         "tag": "#2J822Q20Q",
@@ -309,9 +351,9 @@
     "name": "KAMAMALU",
     "clanLevel": 24,
     "badge": "https://api-assets.clashofclans.com/badges/200/utkEvC5eM9g-obV8qHWDTB_2kwn16WnIJ7LaHs1CA0o.png",
-    "stars": 6,
-    "destructionPercentage": 9.52,
-    "attacks": 3,
+    "stars": 9,
+    "destructionPercentage": 13.52,
+    "attacks": 4,
     "members": [
       {
         "tag": "#QRY2PGVGP",
