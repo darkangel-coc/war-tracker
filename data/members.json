@@ -9,7 +9,7 @@
       "warPreference": "in",
       "attackWins": 26,
       "donations": 4385,
-      "donationsReceived": 2353,
+      "donationsReceived": 2417,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -94,7 +94,7 @@
       "warStars": 2464,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 11096,
+      "donations": 11160,
       "donationsReceived": 7357,
       "heroes": [
         {
@@ -726,7 +726,7 @@
         },
         {
           "name": "Dragon Duke",
-          "level": 2,
+          "level": 3,
           "maxLevel": 30
         }
       ]
@@ -893,7 +893,7 @@
         },
         {
           "name": "Minion Prince",
-          "level": 69,
+          "level": 70,
           "maxLevel": 100
         },
         {
