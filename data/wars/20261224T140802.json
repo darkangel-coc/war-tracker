@@ -11,9 +11,9 @@
     "name": "*Dark Angel 2™",
     "clanLevel": 22,
     "badge": "https://api-assets.clashofclans.com/badges/200/9gu7ZfUljm0fX4EftXljEz2w3cvSqH68XTvkKSjjtqk.png",
-    "stars": 11,
-    "destructionPercentage": 15.4,
-    "attacks": 4,
+    "stars": 18,
+    "destructionPercentage": 24,
+    "attacks": 7,
     "members": [
       {
         "tag": "#2UYY8JYPP",
@@ -56,7 +56,22 @@
         "name": ".eng-galing.",
         "townhallLevel": 15,
         "mapPosition": 18,
-        "attacks": [],
+        "attacks": [
+          {
+            "defenderTag": "#YUJ2RVPVY",
+            "stars": 3,
+            "destructionPercentage": 100,
+            "order": 5,
+            "duration": 170
+          },
+          {
+            "defenderTag": "#GJ9GUVG28",
+            "stars": 3,
+            "destructionPercentage": 100,
+            "order": 6,
+            "duration": 140
+          }
+        ],
         "opponentAttacks": 0,
         "defense": null
       },
@@ -84,8 +99,11 @@
         "townhallLevel": 16,
         "mapPosition": 14,
         "attacks": [],
-        "opponentAttacks": 0,
-        "defense": null
+        "opponentAttacks": 1,
+        "defense": {
+          "stars": 2,
+          "destructionPercentage": 83
+        }
       },
       {
         "tag": "#QUJV9UGYP",
@@ -129,8 +147,11 @@
         "townhallLevel": 16,
         "mapPosition": 12,
         "attacks": [],
-        "opponentAttacks": 0,
-        "defense": null
+        "opponentAttacks": 1,
+        "defense": {
+          "stars": 3,
+          "destructionPercentage": 100
+        }
       },
       {
         "tag": "#CQP0G0CJ",
@@ -138,8 +159,11 @@
         "townhallLevel": 17,
         "mapPosition": 11,
         "attacks": [],
-        "opponentAttacks": 0,
-        "defense": null
+        "opponentAttacks": 1,
+        "defense": {
+          "stars": 1,
+          "destructionPercentage": 55
+        }
       },
       {
         "tag": "#RJVYJYGY",
@@ -164,7 +188,15 @@
         "name": ".EGME.",
         "townhallLevel": 15,
         "mapPosition": 16,
-        "attacks": [],
+        "attacks": [
+          {
+            "defenderTag": "#88RU8UL08",
+            "stars": 3,
+            "destructionPercentage": 100,
+            "order": 9,
+            "duration": 126
+          }
+        ],
         "opponentAttacks": 0,
         "defense": null
       },
@@ -277,9 +309,9 @@
     "name": "KAMAMALU",
     "clanLevel": 24,
     "badge": "https://api-assets.clashofclans.com/badges/200/utkEvC5eM9g-obV8qHWDTB_2kwn16WnIJ7LaHs1CA0o.png",
-    "stars": 0,
-    "destructionPercentage": 0,
-    "attacks": 0,
+    "stars": 6,
+    "destructionPercentage": 9.52,
+    "attacks": 3,
     "members": [
       {
         "tag": "#QRY2PGVGP",
