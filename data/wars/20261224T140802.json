@@ -11,9 +11,9 @@
     "name": "*Dark Angel 2™",
     "clanLevel": 22,
     "badge": "https://api-assets.clashofclans.com/badges/200/9gu7ZfUljm0fX4EftXljEz2w3cvSqH68XTvkKSjjtqk.png",
-    "stars": 65,
-    "destructionPercentage": 87.6,
-    "attacks": 25,
+    "stars": 66,
+    "destructionPercentage": 88,
+    "attacks": 26,
     "members": [
       {
         "tag": "#2UYY8JYPP",
@@ -172,6 +172,13 @@
             "destructionPercentage": 100,
             "order": 34,
             "duration": 147
+          },
+          {
+            "defenderTag": "#288CC9JR",
+            "stars": 3,
+            "destructionPercentage": 100,
+            "order": 35,
+            "duration": 161
           }
         ],
         "opponentAttacks": 0,
