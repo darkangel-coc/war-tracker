@@ -13,7 +13,7 @@
     "badge": "https://api-assets.clashofclans.com/badges/200/9gu7ZfUljm0fX4EftXljEz2w3cvSqH68XTvkKSjjtqk.png",
     "stars": 75,
     "destructionPercentage": 100,
-    "attacks": 35,
+    "attacks": 37,
     "members": [
       {
         "tag": "#2UYY8JYPP",
@@ -237,7 +237,22 @@
         "name": "hasby cland",
         "townhallLevel": 19,
         "mapPosition": 4,
-        "attacks": [],
+        "attacks": [
+          {
+            "defenderTag": "#JUQ2UP9C",
+            "stars": 1,
+            "destructionPercentage": 62,
+            "order": 51,
+            "duration": 75
+          },
+          {
+            "defenderTag": "#2Q9R8RUY8",
+            "stars": 0,
+            "destructionPercentage": 11,
+            "order": 52,
+            "duration": 180
+          }
+        ],
         "opponentAttacks": 1,
         "defense": {
           "stars": 3,
