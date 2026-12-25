@@ -220,7 +220,7 @@
       "name": "ChLoBeNa",
       "role": "admin",
       "townHallLevel": 18,
-      "warStars": 1060,
+      "warStars": 1063,
       "warPreference": "in",
       "attackWins": 0,
       "donations": 2931,
@@ -1080,7 +1080,7 @@
       "name": "leafar",
       "role": "admin",
       "townHallLevel": 14,
-      "warStars": 4763,
+      "warStars": 4766,
       "warPreference": "in",
       "attackWins": 0,
       "donations": 109,
@@ -1118,7 +1118,7 @@
       "name": "C9ll911",
       "role": "admin",
       "townHallLevel": 14,
-      "warStars": 549,
+      "warStars": 554,
       "warPreference": "in",
       "attackWins": 0,
       "donations": 421,
@@ -1131,7 +1131,7 @@
         },
         {
           "name": "Archer Queen",
-          "level": 80,
+          "level": 81,
           "maxLevel": 115
         },
         {
