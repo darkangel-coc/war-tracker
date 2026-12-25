@@ -11,9 +11,9 @@
     "name": "*Dark Angel 2™",
     "clanLevel": 22,
     "badge": "https://api-assets.clashofclans.com/badges/200/9gu7ZfUljm0fX4EftXljEz2w3cvSqH68XTvkKSjjtqk.png",
-    "stars": 72,
-    "destructionPercentage": 96,
-    "attacks": 28,
+    "stars": 75,
+    "destructionPercentage": 100,
+    "attacks": 31,
     "members": [
       {
         "tag": "#2UYY8JYPP",
@@ -38,15 +38,33 @@
             "duration": 146
           }
         ],
-        "opponentAttacks": 0,
-        "defense": null
+        "opponentAttacks": 1,
+        "defense": {
+          "stars": 3,
+          "destructionPercentage": 100
+        }
       },
       {
         "tag": "#QCYJJYLUJ",
         "name": "danlaps23",
         "townhallLevel": 18,
         "mapPosition": 6,
-        "attacks": [],
+        "attacks": [
+          {
+            "defenderTag": "#R8QR2Q9PY",
+            "stars": 3,
+            "destructionPercentage": 100,
+            "order": 38,
+            "duration": 62
+          },
+          {
+            "defenderTag": "#JUQ2UP9C",
+            "stars": 2,
+            "destructionPercentage": 64,
+            "order": 39,
+            "duration": 85
+          }
+        ],
         "opponentAttacks": 0,
         "defense": null
       },
@@ -312,6 +330,13 @@
             "destructionPercentage": 100,
             "order": 25,
             "duration": 134
+          },
+          {
+            "defenderTag": "#2Q9R8RUY8",
+            "stars": 1,
+            "destructionPercentage": 15,
+            "order": 40,
+            "duration": 52
           }
         ],
         "opponentAttacks": 0,
@@ -483,9 +508,9 @@
     "name": "KAMAMALU",
     "clanLevel": 24,
     "badge": "https://api-assets.clashofclans.com/badges/200/utkEvC5eM9g-obV8qHWDTB_2kwn16WnIJ7LaHs1CA0o.png",
-    "stars": 21,
-    "destructionPercentage": 30,
-    "attacks": 9,
+    "stars": 24,
+    "destructionPercentage": 34,
+    "attacks": 10,
     "members": [
       {
         "tag": "#QRY2PGVGP",

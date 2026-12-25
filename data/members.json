@@ -94,8 +94,8 @@
       "warStars": 2470,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 11361,
-      "donationsReceived": 7526,
+      "donations": 11362,
+      "donationsReceived": 7581,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -180,7 +180,7 @@
       "warStars": 1730,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 8218,
+      "donations": 8273,
       "donationsReceived": 8628,
       "heroes": [
         {
@@ -224,7 +224,7 @@
       "warPreference": "in",
       "attackWins": 0,
       "donations": 3076,
-      "donationsReceived": 4070,
+      "donationsReceived": 4095,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -736,10 +736,10 @@
       "name": "danlaps23",
       "role": "admin",
       "townHallLevel": 18,
-      "warStars": 1981,
+      "warStars": 1984,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 972,
+      "donations": 996,
       "donationsReceived": 747,
       "heroes": [
         {
