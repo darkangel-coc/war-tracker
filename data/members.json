@@ -8,7 +8,7 @@
       "warStars": 2547,
       "warPreference": "in",
       "attackWins": 30,
-      "donations": 4631,
+      "donations": 4662,
       "donationsReceived": 2714,
       "heroes": [
         {
@@ -224,7 +224,7 @@
       "warPreference": "in",
       "attackWins": 0,
       "donations": 3266,
-      "donationsReceived": 4545,
+      "donationsReceived": 4576,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -1319,6 +1319,44 @@
       ]
     },
     {
+      "tag": "#YY9U2P90P",
+      "name": "BozxMapagMahaL",
+      "role": "admin",
+      "townHallLevel": 13,
+      "warStars": 573,
+      "warPreference": "in",
+      "attackWins": 0,
+      "donations": 0,
+      "donationsReceived": 0,
+      "heroes": [
+        {
+          "name": "Barbarian King",
+          "level": 75,
+          "maxLevel": 115
+        },
+        {
+          "name": "Archer Queen",
+          "level": 75,
+          "maxLevel": 115
+        },
+        {
+          "name": "Grand Warden",
+          "level": 50,
+          "maxLevel": 90
+        },
+        {
+          "name": "Royal Champion",
+          "level": 25,
+          "maxLevel": 60
+        },
+        {
+          "name": "Minion Prince",
+          "level": 50,
+          "maxLevel": 100
+        }
+      ]
+    },
+    {
       "tag": "#Q2UU920LQ",
       "name": "CAROLINA REAPER",
       "role": "member",
@@ -1499,6 +1537,39 @@
         {
           "name": "Minion Prince",
           "level": 31,
+          "maxLevel": 100
+        }
+      ]
+    },
+    {
+      "tag": "#R92YRCGGG",
+      "name": "arthur",
+      "role": "member",
+      "townHallLevel": 11,
+      "warStars": 70,
+      "warPreference": "in",
+      "attackWins": 0,
+      "donations": 0,
+      "donationsReceived": 0,
+      "heroes": [
+        {
+          "name": "Barbarian King",
+          "level": 40,
+          "maxLevel": 115
+        },
+        {
+          "name": "Archer Queen",
+          "level": 40,
+          "maxLevel": 115
+        },
+        {
+          "name": "Grand Warden",
+          "level": 7,
+          "maxLevel": 90
+        },
+        {
+          "name": "Minion Prince",
+          "level": 21,
           "maxLevel": 100
         }
       ]
