@@ -495,8 +495,11 @@
             "duration": 119
           }
         ],
-        "opponentAttacks": 0,
-        "defense": null
+        "opponentAttacks": 1,
+        "defense": {
+          "stars": 2,
+          "destructionPercentage": 81
+        }
       },
       {
         "tag": "#R0QPU98CL",
@@ -538,9 +541,9 @@
     "name": "KAMAMALU",
     "clanLevel": 24,
     "badge": "https://api-assets.clashofclans.com/badges/200/utkEvC5eM9g-obV8qHWDTB_2kwn16WnIJ7LaHs1CA0o.png",
-    "stars": 24,
-    "destructionPercentage": 34,
-    "attacks": 10,
+    "stars": 26,
+    "destructionPercentage": 37.24,
+    "attacks": 11,
     "members": [
       {
         "tag": "#QRY2PGVGP",
