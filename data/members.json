@@ -263,7 +263,7 @@
       "name": "ClarkDevil14",
       "role": "admin",
       "townHallLevel": 17,
-      "warStars": 2280,
+      "warStars": 2283,
       "warPreference": "in",
       "attackWins": 0,
       "donations": 47,
@@ -1136,7 +1136,7 @@
         },
         {
           "name": "Grand Warden",
-          "level": 51,
+          "level": 52,
           "maxLevel": 90
         },
         {
@@ -1384,7 +1384,7 @@
         },
         {
           "name": "Royal Champion",
-          "level": 7,
+          "level": 8,
           "maxLevel": 60
         },
         {
