@@ -11,9 +11,9 @@
     "name": "*Dark Angel 2™",
     "clanLevel": 22,
     "badge": "https://api-assets.clashofclans.com/badges/200/9gu7ZfUljm0fX4EftXljEz2w3cvSqH68XTvkKSjjtqk.png",
-    "stars": 47,
-    "destructionPercentage": 63.6,
-    "attacks": 18,
+    "stars": 53,
+    "destructionPercentage": 71.6,
+    "attacks": 20,
     "members": [
       {
         "tag": "#2UYY8JYPP",
@@ -107,7 +107,22 @@
         "name": "One Autumn Leaf",
         "townhallLevel": 16,
         "mapPosition": 14,
-        "attacks": [],
+        "attacks": [
+          {
+            "defenderTag": "#9CQL2GQLR",
+            "stars": 3,
+            "destructionPercentage": 100,
+            "order": 28,
+            "duration": 148
+          },
+          {
+            "defenderTag": "#QJQCCJJQG",
+            "stars": 3,
+            "destructionPercentage": 100,
+            "order": 29,
+            "duration": 170
+          }
+        ],
         "opponentAttacks": 1,
         "defense": {
           "stars": 2,
