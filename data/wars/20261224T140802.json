@@ -11,9 +11,9 @@
     "name": "*Dark Angel 2™",
     "clanLevel": 22,
     "badge": "https://api-assets.clashofclans.com/badges/200/9gu7ZfUljm0fX4EftXljEz2w3cvSqH68XTvkKSjjtqk.png",
-    "stars": 66,
-    "destructionPercentage": 88,
-    "attacks": 26,
+    "stars": 72,
+    "destructionPercentage": 96,
+    "attacks": 28,
     "members": [
       {
         "tag": "#2UYY8JYPP",
@@ -109,7 +109,22 @@
         "name": "Flash⚡️",
         "townhallLevel": 18,
         "mapPosition": 8,
-        "attacks": [],
+        "attacks": [
+          {
+            "defenderTag": "#2P992RU2Q",
+            "stars": 3,
+            "destructionPercentage": 100,
+            "order": 36,
+            "duration": 115
+          },
+          {
+            "defenderTag": "#220P0UVUQ",
+            "stars": 3,
+            "destructionPercentage": 100,
+            "order": 37,
+            "duration": 128
+          }
+        ],
         "opponentAttacks": 0,
         "defense": null
       },
