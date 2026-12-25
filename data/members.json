@@ -863,7 +863,7 @@
     {
       "tag": "#LVJ9Y0JRP",
       "name": "One Autumn Leaf",
-      "role": "member",
+      "role": "admin",
       "townHallLevel": 16,
       "warStars": 267,
       "warPreference": "out",
@@ -1544,7 +1544,7 @@
     {
       "tag": "#R92YRCGGG",
       "name": "arthur",
-      "role": "member",
+      "role": "admin",
       "townHallLevel": 11,
       "warStars": 70,
       "warPreference": "in",

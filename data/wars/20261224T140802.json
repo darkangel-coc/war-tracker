@@ -1,6 +1,6 @@
 {
   "id": "20261224T140802",
-  "state": "inWar",
+  "state": "warEnded",
   "teamSize": 25,
   "attacksPerMember": 2,
   "preparationStartTime": "2026-12-23T15:08:02Z",
@@ -788,5 +788,6 @@
       "#Q2UU920LQ",
       "#GJPJUPGJU"
     ]
-  }
+  },
+  "endedInferred": true
 }
