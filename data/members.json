@@ -7,9 +7,9 @@
       "townHallLevel": 19,
       "warStars": 2547,
       "warPreference": "in",
-      "attackWins": 28,
+      "attackWins": 30,
       "donations": 4631,
-      "donationsReceived": 2650,
+      "donationsReceived": 2714,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -223,8 +223,8 @@
       "warStars": 1066,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 3217,
-      "donationsReceived": 4485,
+      "donations": 3266,
+      "donationsReceived": 4545,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -653,7 +653,7 @@
       "warStars": 1982,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 603,
+      "donations": 633,
       "donationsReceived": 767,
       "heroes": [
         {
@@ -739,7 +739,7 @@
       "warStars": 1984,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 996,
+      "donations": 1041,
       "donationsReceived": 747,
       "heroes": [
         {
@@ -1146,7 +1146,7 @@
         },
         {
           "name": "Minion Prince",
-          "level": 54,
+          "level": 55,
           "maxLevel": 100
         }
       ]
