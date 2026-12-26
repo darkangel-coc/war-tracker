@@ -8,12 +8,12 @@
       "teamSize": 25,
       "attacksPerMember": 2,
       "opponentName": "BUGIS BERSATU",
-      "clanStars": 0,
-      "opponentStars": 6,
-      "clanDestruction": 0,
-      "opponentDestruction": 8,
+      "clanStars": 11,
+      "opponentStars": 14,
+      "clanDestruction": 15.24,
+      "opponentDestruction": 19.04,
       "opponentBadge": "https://api-assets.clashofclans.com/badges/200/d1kPkqwQDxDHdqUrqUxuhj_WvT6JlyS1QsDGothUjb0.png",
-      "attacksUsed": 0,
+      "attacksUsed": 4,
       "attacksAvailable": 50
     },
     {

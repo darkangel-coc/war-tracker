@@ -11,9 +11,9 @@
     "name": "*Dark Angel 2™",
     "clanLevel": 22,
     "badge": "https://api-assets.clashofclans.com/badges/200/9gu7ZfUljm0fX4EftXljEz2w3cvSqH68XTvkKSjjtqk.png",
-    "stars": 0,
-    "destructionPercentage": 0,
-    "attacks": 0,
+    "stars": 11,
+    "destructionPercentage": 15.24,
+    "attacks": 4,
     "members": [
       {
         "tag": "#2UYY8JYPP",
@@ -29,7 +29,22 @@
         "name": "leafar",
         "townhallLevel": 14,
         "mapPosition": 19,
-        "attacks": [],
+        "attacks": [
+          {
+            "defenderTag": "#GY9PUYY89",
+            "stars": 3,
+            "destructionPercentage": 100,
+            "order": 3,
+            "duration": 108
+          },
+          {
+            "defenderTag": "#G9YGULP90",
+            "stars": 3,
+            "destructionPercentage": 100,
+            "order": 4,
+            "duration": 112
+          }
+        ],
         "opponentAttacks": 0,
         "defense": null
       },
@@ -66,8 +81,11 @@
         "townhallLevel": 18,
         "mapPosition": 8,
         "attacks": [],
-        "opponentAttacks": 0,
-        "defense": null
+        "opponentAttacks": 1,
+        "defense": {
+          "stars": 3,
+          "destructionPercentage": 100
+        }
       },
       {
         "tag": "#22VVY228V",
@@ -93,8 +111,11 @@
         "townhallLevel": 18,
         "mapPosition": 7,
         "attacks": [],
-        "opponentAttacks": 0,
-        "defense": null
+        "opponentAttacks": 1,
+        "defense": {
+          "stars": 2,
+          "destructionPercentage": 76
+        }
       },
       {
         "tag": "#R0JQQ9UUJ",
@@ -195,8 +216,11 @@
         "townhallLevel": 16,
         "mapPosition": 14,
         "attacks": [],
-        "opponentAttacks": 0,
-        "defense": null
+        "opponentAttacks": 1,
+        "defense": {
+          "stars": 3,
+          "destructionPercentage": 100
+        }
       },
       {
         "tag": "#Q2UU920LQ",
@@ -233,7 +257,22 @@
         "name": "Chariray13",
         "townhallLevel": 15,
         "mapPosition": 17,
-        "attacks": [],
+        "attacks": [
+          {
+            "defenderTag": "#R0RV00QYP",
+            "stars": 3,
+            "destructionPercentage": 100,
+            "order": 6,
+            "duration": 91
+          },
+          {
+            "defenderTag": "#VJUGCYC0",
+            "stars": 2,
+            "destructionPercentage": 81,
+            "order": 9,
+            "duration": 114
+          }
+        ],
         "opponentAttacks": 0,
         "defense": null
       },
@@ -253,9 +292,9 @@
     "name": "BUGIS BERSATU",
     "clanLevel": 25,
     "badge": "https://api-assets.clashofclans.com/badges/200/d1kPkqwQDxDHdqUrqUxuhj_WvT6JlyS1QsDGothUjb0.png",
-    "stars": 6,
-    "destructionPercentage": 8,
-    "attacks": 2,
+    "stars": 14,
+    "destructionPercentage": 19.04,
+    "attacks": 5,
     "members": [
       {
         "tag": "#G9YGULP90",
