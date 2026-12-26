@@ -9,7 +9,7 @@
       "warPreference": "in",
       "attackWins": 30,
       "donations": 4663,
-      "donationsReceived": 2819,
+      "donationsReceived": 2834,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -94,7 +94,7 @@
       "warStars": 2470,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 11773,
+      "donations": 11788,
       "donationsReceived": 7746,
       "heroes": [
         {
@@ -224,7 +224,7 @@
       "warPreference": "in",
       "attackWins": 0,
       "donations": 3311,
-      "donationsReceived": 4656,
+      "donationsReceived": 4658,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -481,7 +481,7 @@
       "warStars": 2399,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 977,
+      "donations": 979,
       "donationsReceived": 526,
       "heroes": [
         {
@@ -1359,7 +1359,7 @@
     {
       "tag": "#R0QPU98CL",
       "name": "sauron",
-      "role": "admin",
+      "role": "member",
       "townHallLevel": 13,
       "warStars": 162,
       "warPreference": "in",
@@ -1499,6 +1499,39 @@
         {
           "name": "Minion Prince",
           "level": 31,
+          "maxLevel": 100
+        }
+      ]
+    },
+    {
+      "tag": "#R92YRCGGG",
+      "name": "arthur",
+      "role": "member",
+      "townHallLevel": 11,
+      "warStars": 70,
+      "warPreference": "in",
+      "attackWins": 0,
+      "donations": 0,
+      "donationsReceived": 0,
+      "heroes": [
+        {
+          "name": "Barbarian King",
+          "level": 40,
+          "maxLevel": 115
+        },
+        {
+          "name": "Archer Queen",
+          "level": 40,
+          "maxLevel": 115
+        },
+        {
+          "name": "Grand Warden",
+          "level": 8,
+          "maxLevel": 90
+        },
+        {
+          "name": "Minion Prince",
+          "level": 22,
           "maxLevel": 100
         }
       ]
