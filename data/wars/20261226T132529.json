@@ -1,6 +1,6 @@
 {
   "id": "20261226T132529",
-  "state": "preparation",
+  "state": "inWar",
   "teamSize": 25,
   "attacksPerMember": 2,
   "preparationStartTime": "2026-12-25T14:25:29Z",
@@ -102,8 +102,11 @@
         "townhallLevel": 13,
         "mapPosition": 21,
         "attacks": [],
-        "opponentAttacks": 0,
-        "defense": null
+        "opponentAttacks": 1,
+        "defense": {
+          "stars": 3,
+          "destructionPercentage": 100
+        }
       },
       {
         "tag": "#2LQ9CVCY9",
@@ -201,8 +204,11 @@
         "townhallLevel": 13,
         "mapPosition": 20,
         "attacks": [],
-        "opponentAttacks": 0,
-        "defense": null
+        "opponentAttacks": 1,
+        "defense": {
+          "stars": 3,
+          "destructionPercentage": 100
+        }
       },
       {
         "tag": "#GULL8GRVV",
@@ -247,9 +253,9 @@
     "name": "BUGIS BERSATU",
     "clanLevel": 25,
     "badge": "https://api-assets.clashofclans.com/badges/200/d1kPkqwQDxDHdqUrqUxuhj_WvT6JlyS1QsDGothUjb0.png",
-    "stars": 0,
-    "destructionPercentage": 0,
-    "attacks": 0,
+    "stars": 6,
+    "destructionPercentage": 8,
+    "attacks": 2,
     "members": [
       {
         "tag": "#G9YGULP90",

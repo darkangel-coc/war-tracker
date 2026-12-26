@@ -2,16 +2,16 @@
   "wars": [
     {
       "id": "20261226T132529",
-      "state": "preparation",
+      "state": "inWar",
       "startTime": "2026-12-26T13:25:29Z",
       "endTime": "2026-12-27T13:25:29Z",
       "teamSize": 25,
       "attacksPerMember": 2,
       "opponentName": "BUGIS BERSATU",
       "clanStars": 0,
-      "opponentStars": 0,
+      "opponentStars": 6,
       "clanDestruction": 0,
-      "opponentDestruction": 0,
+      "opponentDestruction": 8,
       "opponentBadge": "https://api-assets.clashofclans.com/badges/200/d1kPkqwQDxDHdqUrqUxuhj_WvT6JlyS1QsDGothUjb0.png",
       "attacksUsed": 0,
       "attacksAvailable": 50
