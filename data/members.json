@@ -8,8 +8,8 @@
       "warStars": 2547,
       "warPreference": "in",
       "attackWins": 30,
-      "donations": 4662,
-      "donationsReceived": 2774,
+      "donations": 4663,
+      "donationsReceived": 2819,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -223,8 +223,8 @@
       "warStars": 1066,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 3266,
-      "donationsReceived": 4655,
+      "donations": 3311,
+      "donationsReceived": 4656,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -1488,7 +1488,7 @@
         },
         {
           "name": "Archer Queen",
-          "level": 50,
+          "level": 51,
           "maxLevel": 115
         },
         {
