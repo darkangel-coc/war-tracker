@@ -1,11 +1,11 @@
-import { CONFIG } from './config.js?v=78b4a326';
-import { hashPassphrase } from './hash.js?v=78b4a326';
-import { isClanMember, normalizeTag } from './gate.js?v=78b4a326';
-import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck, defenseInfo, estimateDefense } from './stats.js?v=78b4a326';
-import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=78b4a326';
-import { buildLineup, livePins, activityUsable, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=78b4a326';
-import { checkInList, lastActive, lastActiveText, activityIsMinimum } from './checkin.js?v=78b4a326';
-import { joinInfo, membershipText, thUpgrades, fmtDay, playerWars } from './players.js?v=78b4a326';
+import { CONFIG } from './config.js?v=396e002a';
+import { hashPassphrase } from './hash.js?v=396e002a';
+import { isClanMember, normalizeTag } from './gate.js?v=396e002a';
+import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck, defenseInfo, estimateDefense } from './stats.js?v=396e002a';
+import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=396e002a';
+import { buildLineup, livePins, activityUsable, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=396e002a';
+import { checkInList, lastActive, lastActiveText, activityIsMinimum } from './checkin.js?v=396e002a';
+import { joinInfo, membershipText, thUpgrades, fmtDay, playerWars } from './players.js?v=396e002a';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -402,9 +402,7 @@ function renderPlayers() {
     nameCell(r.name, r.townhallLevel, r.tag),
     h('td', { class: 'num hide-sm' }, `TH${r.townhallLevel}`),
     h('td', { class: 'num hide-sm' }, `${r.wars}/${r.totalWars}`),
-    h('td', { class: 'num' },
-      h('span', { class: 'bar' }, h('span', { style: `width:${roundPct(r.reliability * 100)}%` })),
-      `${r.used}/${r.available}`),
+    h('td', { class: `num ${r.used < r.available ? 'missed' : ''}` }, `${r.used}/${r.available}`), // red = missed at least one attack
     h('td', {}, formDots(r.tag)),
     h('td', { class: 'num' }, r.avgStars.toFixed(2)),
     h('td', { class: 'num hide-sm' }, pct(r.avgDestruction, 1)),
