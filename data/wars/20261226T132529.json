@@ -11,9 +11,9 @@
     "name": "*Dark Angel 2™",
     "clanLevel": 22,
     "badge": "https://api-assets.clashofclans.com/badges/200/9gu7ZfUljm0fX4EftXljEz2w3cvSqH68XTvkKSjjtqk.png",
-    "stars": 28,
-    "destructionPercentage": 41.84,
-    "attacks": 11,
+    "stars": 33,
+    "destructionPercentage": 49.16,
+    "attacks": 13,
     "members": [
       {
         "tag": "#2UYY8JYPP",
@@ -126,8 +126,11 @@
         "townhallLevel": 16,
         "mapPosition": 15,
         "attacks": [],
-        "opponentAttacks": 0,
-        "defense": null
+        "opponentAttacks": 1,
+        "defense": {
+          "stars": 3,
+          "destructionPercentage": 100
+        }
       },
       {
         "tag": "#QUJV9UGYP",
@@ -319,7 +322,22 @@
         "name": "--ampatuan--",
         "townhallLevel": 18,
         "mapPosition": 5,
-        "attacks": [],
+        "attacks": [
+          {
+            "defenderTag": "#8L0P8R8RC",
+            "stars": 2,
+            "destructionPercentage": 83,
+            "order": 35,
+            "duration": 180
+          },
+          {
+            "defenderTag": "#8G2UVL2V2",
+            "stars": 3,
+            "destructionPercentage": 100,
+            "order": 36,
+            "duration": 147
+          }
+        ],
         "opponentAttacks": 1,
         "defense": {
           "stars": 3,
@@ -347,10 +365,10 @@
             "duration": 114
           }
         ],
-        "opponentAttacks": 1,
+        "opponentAttacks": 2,
         "defense": {
-          "stars": 2,
-          "destructionPercentage": 69
+          "stars": 3,
+          "destructionPercentage": 100
         }
       },
       {
@@ -387,9 +405,9 @@
     "name": "BUGIS BERSATU",
     "clanLevel": 25,
     "badge": "https://api-assets.clashofclans.com/badges/200/d1kPkqwQDxDHdqUrqUxuhj_WvT6JlyS1QsDGothUjb0.png",
-    "stars": 54,
-    "destructionPercentage": 73.76,
-    "attacks": 23,
+    "stars": 58,
+    "destructionPercentage": 79,
+    "attacks": 25,
     "members": [
       {
         "tag": "#G9YGULP90",
