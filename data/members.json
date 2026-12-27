@@ -233,7 +233,7 @@
         },
         {
           "name": "Archer Queen",
-          "level": 106,
+          "level": 107,
           "maxLevel": 115
         },
         {
@@ -1323,7 +1323,7 @@
       "name": "CAROLINA REAPER",
       "role": "member",
       "townHallLevel": 13,
-      "warStars": 144,
+      "warStars": 147,
       "warPreference": "in",
       "attackWins": 0,
       "donations": 0,
