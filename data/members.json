@@ -94,7 +94,7 @@
       "warStars": 2470,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 12224,
+      "donations": 12313,
       "donationsReceived": 7746,
       "heroes": [
         {
@@ -223,8 +223,8 @@
       "warStars": 1072,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 3394,
-      "donationsReceived": 4953,
+      "donations": 3395,
+      "donationsReceived": 5042,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -392,7 +392,7 @@
       "name": "jhelbeth",
       "role": "admin",
       "townHallLevel": 16,
-      "warStars": 1743,
+      "warStars": 1748,
       "warPreference": "in",
       "attackWins": 0,
       "donations": 3,
@@ -1079,7 +1079,7 @@
       "warPreference": "in",
       "attackWins": 0,
       "donations": 330,
-      "donationsReceived": 2415,
+      "donationsReceived": 2416,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -1483,7 +1483,7 @@
       "heroes": [
         {
           "name": "Barbarian King",
-          "level": 53,
+          "level": 54,
           "maxLevel": 115
         },
         {
