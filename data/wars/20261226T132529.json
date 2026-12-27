@@ -11,9 +11,9 @@
     "name": "*Dark Angel 2™",
     "clanLevel": 22,
     "badge": "https://api-assets.clashofclans.com/badges/200/9gu7ZfUljm0fX4EftXljEz2w3cvSqH68XTvkKSjjtqk.png",
-    "stars": 33,
-    "destructionPercentage": 49.16,
-    "attacks": 13,
+    "stars": 43,
+    "destructionPercentage": 61.44,
+    "attacks": 17,
     "members": [
       {
         "tag": "#2UYY8JYPP",
@@ -117,8 +117,11 @@
         "townhallLevel": 17,
         "mapPosition": 9,
         "attacks": [],
-        "opponentAttacks": 0,
-        "defense": null
+        "opponentAttacks": 1,
+        "defense": {
+          "stars": 3,
+          "destructionPercentage": 100
+        }
       },
       {
         "tag": "#LVJ9Y0JRP",
@@ -226,7 +229,22 @@
         "name": "kidflash⚡️",
         "townhallLevel": 17,
         "mapPosition": 11,
-        "attacks": [],
+        "attacks": [
+          {
+            "defenderTag": "#L2Y0GUGYP",
+            "stars": 3,
+            "destructionPercentage": 100,
+            "order": 39,
+            "duration": 133
+          },
+          {
+            "defenderTag": "#CUR92RC",
+            "stars": 3,
+            "destructionPercentage": 100,
+            "order": 40,
+            "duration": 131
+          }
+        ],
         "opponentAttacks": 1,
         "defense": {
           "stars": 3,
@@ -254,7 +272,7 @@
             "duration": 126
           }
         ],
-        "opponentAttacks": 3,
+        "opponentAttacks": 4,
         "defense": {
           "stars": 2,
           "destructionPercentage": 84
@@ -265,9 +283,20 @@
         "name": "marc",
         "townhallLevel": 15,
         "mapPosition": 16,
-        "attacks": [],
-        "opponentAttacks": 0,
-        "defense": null
+        "attacks": [
+          {
+            "defenderTag": "#LUJ9C0YJP",
+            "stars": 3,
+            "destructionPercentage": 100,
+            "order": 46,
+            "duration": 119
+          }
+        ],
+        "opponentAttacks": 1,
+        "defense": {
+          "stars": 3,
+          "destructionPercentage": 100
+        }
       },
       {
         "tag": "#PCYCVCCUU",
@@ -310,11 +339,19 @@
         "name": "パウロ",
         "townhallLevel": 17,
         "mapPosition": 10,
-        "attacks": [],
-        "opponentAttacks": 1,
+        "attacks": [
+          {
+            "defenderTag": "#GPCR2J2CY",
+            "stars": 2,
+            "destructionPercentage": 97,
+            "order": 41,
+            "duration": 180
+          }
+        ],
+        "opponentAttacks": 2,
         "defense": {
-          "stars": 2,
-          "destructionPercentage": 91
+          "stars": 3,
+          "destructionPercentage": 100
         }
       },
       {
@@ -405,9 +442,9 @@
     "name": "BUGIS BERSATU",
     "clanLevel": 25,
     "badge": "https://api-assets.clashofclans.com/badges/200/d1kPkqwQDxDHdqUrqUxuhj_WvT6JlyS1QsDGothUjb0.png",
-    "stars": 58,
-    "destructionPercentage": 79,
-    "attacks": 25,
+    "stars": 65,
+    "destructionPercentage": 87.36,
+    "attacks": 29,
     "members": [
       {
         "tag": "#G9YGULP90",
