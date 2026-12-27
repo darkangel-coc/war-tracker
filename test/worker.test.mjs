@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { triggerWorkflow, handleRequest, normalizeTag } from '../worker/src/index.js';
+import { triggerWorkflow, handleRequest, makeSession, normalizeTag } from '../worker/src/index.js';
 
 const baseEnv = {
   GITHUB_REPO: 'darkangel-coc/war-tracker', WORKFLOW_FILE: 'fetch.yml', GITHUB_TOKEN: 'secret-token',
@@ -24,6 +24,12 @@ test('throws with the status when GitHub refuses', async () => {
   );
 });
 
+// Edits need the session a leader gets by confirming their API token. The tests that are not about sign-in get a valid one
+// added; a test that sets `session` itself (undefined too) is left alone.
+const SESSION_SECRET = 'session-secret';
+const withSession = async (body) => (body?.actor && !('session' in body)
+  ? { ...body, session: await makeSession({ SESSION_SECRET }, normalizeTag(body.actor), Date.parse('2026-12-16T15:00:00.000Z')) } : body);
+
 // ---------- availability ----------
 const members = [
   { tag: '#LEAD', name: 'Leader', role: 'leader' },
@@ -37,6 +43,7 @@ function setup({ war = 'W1', extraEnv = {} } = {}) {
   const state = { war, tokenOk: true, apiCalls: [] };
   const env = {
     ...baseEnv,
+    SESSION_SECRET,
     ...extraEnv,
     AVAIL: {
       get: async (k, type) => (store.has(k) ? (type === 'json' ? JSON.parse(store.get(k)) : store.get(k)) : null),
@@ -55,7 +62,7 @@ function setup({ war = 'W1', extraEnv = {} } = {}) {
   const call = async (method, path, body, origin = 'https://darkangel-coc.github.io') => {
     const req = new Request(`https://worker.test${path}`, {
       method, headers: { Origin: origin, 'Content-Type': 'application/json' },
-      body: body ? JSON.stringify(body) : undefined,
+      body: body ? JSON.stringify(await withSession(body)) : undefined,
     });
     const res = await handleRequest(req, env, site, () => '2026-12-16T15:00:00.000Z');
     return { status: res.status, headers: res.headers, body: res.status === 204 ? null : await res.json() };
@@ -274,7 +281,7 @@ function refreshSetup() {
   const store = new Map();
   const dispatched = [];
   let clock = '2026-12-16T15:00:00.000Z';
-  const env = { ...baseEnv, AVAIL: {
+  const env = { ...baseEnv, SESSION_SECRET, AVAIL: {
     get: async (k) => store.get(k) ?? null,
     put: async (k, v) => { store.set(k, v); },
   } };
@@ -286,7 +293,7 @@ function refreshSetup() {
   };
   const call = async (actor) => {
     const req = new Request('https://worker.test/refresh', {
-      method: 'POST', headers: { Origin: 'https://darkangel-coc.github.io', 'Content-Type': 'application/json' }, body: JSON.stringify({ actor }),
+      method: 'POST', headers: { Origin: 'https://darkangel-coc.github.io', 'Content-Type': 'application/json' }, body: JSON.stringify(await withSession({ actor })),
     });
     const res = await handleRequest(req, env, fetchImpl, () => clock);
     return { status: res.status, body: await res.json() };
@@ -316,7 +323,7 @@ test('refresh: once per 5 minutes for the whole clan', async () => {
 });
 
 // ---------- token sign-in ----------
-const secrets = { COC_API_KEY: 'api-key', SESSION_SECRET: 'session-secret' };
+const secrets = { COC_API_KEY: 'api-key', SESSION_SECRET };
 const verify = (call, tag = '#LEAD', token = 'abc12345') => call('POST', '/auth/verify', { tag, token });
 
 test('a leader verifies with the in-game token and gets a session; the token is not kept', async () => {
@@ -339,8 +346,7 @@ test('a wrong token is refused and nothing changes', async () => {
   const r = await verify(call);
   assert.equal(r.status, 403);
   assert.equal(r.body.error, 'wrong_token');
-  // still works with the bare tag, the leader never verified
-  assert.equal((await call('POST', '/availability', { actor: '#LEAD', target: '#MEM', out: true })).status, 200);
+  assert.equal(r.body.session, undefined);
 });
 
 test('only leaders and co-leaders can verify; members need no token', async () => {
@@ -355,19 +361,28 @@ test('token sign-in says so when it is not set up', async () => {
   assert.equal((await verify(call)).status, 501);
 });
 
-test('once verified, the bare tag no longer edits; the session does', async () => {
-  const { call } = setup({ extraEnv: secrets });
+test('the tag alone never edits or refreshes, whether the leader has verified before or not; the session does', async () => {
+  const { call, store } = setup({ extraEnv: secrets });
+  const paths = [['/availability', { target: '#MEM', out: true }], ['/availability/clear', {}], ['/cwl', { target: '#MEM', in: true }],
+    ['/cwl/clear', {}], ['/cwl/picks', { target: '#MEM', in: true }], ['/cwl/picks/clear', {}], ['/refresh', {}]];
+  const refused = async (actor) => {
+    for (const [path, body] of paths) {
+      const r = await call('POST', path, { actor, session: undefined, ...body });
+      assert.equal(r.status, 403, path);
+      assert.equal(r.body.error, 'verify_required', path);
+    }
+  };
+  await refused('#CL1'); // never verified
+  assert.equal(store.size, 0); // nothing was saved
   const { body: { session } } = await verify(call);
-  const edit = { target: '#MEM', out: true };
-  const bare = await call('POST', '/availability', { actor: '#LEAD', ...edit });
-  assert.equal(bare.status, 403);
-  assert.equal(bare.body.error, 'verify_required');
-  assert.equal((await call('POST', '/availability', { actor: '#LEAD', session, ...edit })).status, 200);
-  // another leader who never verified is not affected
-  assert.equal((await call('POST', '/availability', { actor: '#CL1', target: '#ELD', out: true })).status, 200);
-  // the other lists and refresh follow the same rule
-  assert.equal((await call('POST', '/cwl', { actor: '#LEAD', target: '#MEM', in: true })).status, 403);
+  await refused('#LEAD'); // verified, but this caller does not have the session
+  assert.equal((await call('POST', '/availability', { actor: '#LEAD', session, target: '#MEM', out: true })).status, 200);
   assert.equal((await call('POST', '/cwl', { actor: '#LEAD', session, target: '#MEM', in: true })).status, 200);
+});
+
+test('without the session secret nobody can edit', async () => {
+  const { call } = setup({ extraEnv: { SESSION_SECRET: undefined } });
+  assert.equal((await call('POST', '/availability', { actor: '#LEAD', target: '#MEM', out: true })).status, 403);
 });
 
 test('a session is only good for its own tag, unaltered and unexpired', async () => {

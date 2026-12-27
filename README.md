@@ -109,7 +109,7 @@ Leaders also get an **Inactive** list below the table. Its rules are in `js/chec
 
 ## Sign-in and leader tools
 
-Anyone can read the page. Signing in with a clan player tag opens player pages and war reminders. Leaders and co-leaders also confirm with the API token from the game (Settings, More Settings, API Token). The Worker checks it with Supercell, never stores it, and gives the browser a session for 180 days. This needs the Worker secrets `COC_API_KEY` and `SESSION_SECRET`.
+Anyone can read the page. Signing in with a clan player tag opens player pages and war reminders. Leaders and co-leaders also confirm with the API token from the game (Settings, More Settings, API Token). The Worker checks it with Supercell, never stores it, and gives the browser a session for 180 days. Every edit and refresh needs that session, because tags are public. This needs the Worker secrets `COC_API_KEY` and `SESSION_SECRET`; without them nobody can edit.
 
 Leaders can edit the lineup and the league lists, use **Refresh** (once every 5 minutes for the whole clan), and see the Inactive list and last activity. Tags in `EXTRA_EDITORS` (`worker/wrangler.toml`, mirrored in `extraEditors` in `js/config.js`) get the same tools.
 

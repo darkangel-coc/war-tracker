@@ -11,12 +11,12 @@
 //     IN_TTL_DAYS days, so last war's picks do not carry into the next war.
 //     "Add" / "drop" marks are a leader's lineup checkbox: ticked in or unticked out by hand (the survey answer stays in /
 //     out). They expire after IN_TTL_DAYS and are listed as { add: [...], drop: [...] }. See PICK_PREFIX for how they mix.
-//  1b. Sign-in proof for leaders (optional, per leader):
-//       POST /auth/verify           { tag, token }   checks the in-game API token with the Clash of Clans verifytoken call, marks
-//                                                    the tag as verified and returns { ok, tag, name, session }
-//     Once a leader is verified, their edits need { actor, session }: the bare tag is no longer enough for that tag. A leader who
-//     never verified still works with the tag alone. The token is never stored or logged. Needs the secrets COC_API_KEY and
-//     SESSION_SECRET (and COC_API_BASE if the key is not meant for the RoyaleAPI proxy).
+//  1b. Sign-in proof for leaders (required for every edit and for /refresh):
+//       POST /auth/verify           { tag, token }   checks the in-game API token with the Clash of Clans verifytoken call and
+//                                                    returns { ok, tag, name, session }
+//     Tags are public, so an edit needs { actor, session }: without a valid session the answer is 403 verify_required and the page
+//     asks for the token. The token is never stored or logged. Needs the secrets COC_API_KEY and SESSION_SECRET (and
+//     COC_API_BASE if the key is not meant for the RoyaleAPI proxy); without them nobody can edit.
 //  2a. The same In / Out marks for the Clan War League plan, kept apart from the war marks (their own KV key), so
 //      a 👍 on the Lineup tab does not change the league plan and the other way round:
 //       GET  /cwl/picks             -> { out: [...], in: [...] }                       (anyone)
@@ -97,17 +97,14 @@ async function siteJson(env, file, fetchImpl) {
 const editors = (env) => String(env.EXTRA_EDITORS ?? '').split(',').map(normalizeTag).filter(Boolean);
 const canEditList = (env, m) => EDIT_ROLES.has(m.role) || editors(env).includes(m.tag);
 
-/** Who may change a list: a leader or co-leader of the saved member list. A leader who has verified their in-game API token
- *  (see /auth/verify) must also send their session, so the public tag alone no longer works for them. A leader who never
- *  verified still works with the tag alone. Returns the member, or null. */
+/** Who may change a list: a leader or co-leader of the saved member list, with the session they got by confirming their
+ *  in-game API token (see /auth/verify). Tags are public, so the tag alone is never enough. Returns the member,
+ *  { verifyRequired } when the session is missing or not valid, or null when they may not edit at all. */
 async function authorize(env, actorTag, members, session, nowMs = Date.now()) {
   const tag = normalizeTag(actorTag);
   const m = members.find((x) => x.tag === tag);
   if (!m || !canEditList(env, m)) return null;
-  if (await env.AVAIL.get(VERIFIED_PREFIX + m.tag)) {
-    if (!(await checkSession(env, m.tag, session, nowMs))) return { verifyRequired: true };
-  }
-  return m;
+  return (await checkSession(env, m.tag, session, nowMs)) ? m : { verifyRequired: true };
 }
 
 /** authorize + the answer to send when it fails: { actor } or { denied: Response }. */
@@ -120,7 +117,6 @@ async function guard(env, body, members, headers, message, now) {
 }
 
 // ---------- Sign-in proof (in-game API token) ----------
-const VERIFIED_PREFIX = 'verified:';
 const TRIES_PREFIX = 'vtry:';
 const SESSION_DAYS = 180;
 const VERIFY_TRIES_PER_HOUR = 8;
@@ -130,7 +126,7 @@ const unb64url = (str) => Uint8Array.from(atob(str.replace(/-/g, '+').replace(/_
 const hmacKey = (env, usage) => crypto.subtle.importKey('raw', enc.encode(env.SESSION_SECRET), { name: 'HMAC', hash: 'SHA-256' }, false, [usage]);
 
 /** A session proves "this browser verified this tag": `<expiry ms>.<signature of tag + expiry>`. */
-async function makeSession(env, tag, nowMs) {
+export async function makeSession(env, tag, nowMs) {
   const exp = nowMs + SESSION_DAYS * 86400000;
   const sig = await crypto.subtle.sign('HMAC', await hmacKey(env, 'sign'), enc.encode(`${tag}.${exp}`));
   return `${exp}.${b64url(sig)}`;
@@ -172,7 +168,6 @@ async function handleVerify(request, env, headers, fetchImpl, now) {
     if (!res.ok) return json({ error: 'upstream', message: 'Could not check with Supercell right now.' }, 502, headers);
     if (result.status !== 'ok') return json({ error: 'wrong_token', message: 'That token does not match this tag.' }, 403, headers);
 
-    await env.AVAIL.put(VERIFIED_PREFIX + tag, now());
     return json({ ok: true, tag, name: m.name, session: await makeSession(env, tag, Date.parse(now())) }, 200, headers);
   } catch (e) {
     return json({ error: 'server_error', message: String(e.message ?? e) }, 500, headers);

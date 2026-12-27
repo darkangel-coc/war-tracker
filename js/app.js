@@ -1,11 +1,11 @@
-import { CONFIG } from './config.js?v=41b15e8f';
-import { hashPassphrase } from './hash.js?v=41b15e8f';
-import { isClanMember, normalizeTag } from './gate.js?v=41b15e8f';
-import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck, defenseInfo, estimateDefense, needsFinalCheck, recentWars } from './stats.js?v=41b15e8f';
-import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=41b15e8f';
-import { WINDOW, RELIABLE_AT, FINE_AT, buildLineup, livePins, activityUsable, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=41b15e8f';
-import { checkInList, lastActive, lastActiveText, activityIsMinimum } from './checkin.js?v=41b15e8f';
-import { joinInfo, membershipText, thUpgrades, fmtDay, playerWars } from './players.js?v=41b15e8f';
+import { CONFIG } from './config.js?v=0e8c2859';
+import { hashPassphrase } from './hash.js?v=0e8c2859';
+import { isClanMember, normalizeTag } from './gate.js?v=0e8c2859';
+import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck, defenseInfo, estimateDefense, needsFinalCheck, recentWars } from './stats.js?v=0e8c2859';
+import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=0e8c2859';
+import { WINDOW, RELIABLE_AT, FINE_AT, buildLineup, livePins, activityUsable, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=0e8c2859';
+import { checkInList, lastActive, lastActiveText, activityIsMinimum } from './checkin.js?v=0e8c2859';
+import { joinInfo, membershipText, thUpgrades, fmtDay, playerWars } from './players.js?v=0e8c2859';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -664,15 +664,18 @@ function localMark(tag) {
   return { tag, name: name(tag), by: lineupView.myTag, byName: name(lineupView.myTag), at: new Date().toISOString() };
 }
 
-async function availabilityApi(path, body, retried = false) {
-  if (localCopy) return localApi(path, body);
+async function availabilityApi(path, body) {
+  return localCopy ? localApi(path, body) : workerApi(path, body);
+}
+
+async function workerApi(path, body, retried = false) {
   const session = localStorage.getItem(SESSION_KEY);
   const res = await fetch(CONFIG.availabilityUrl + path, body
     ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(session ? { session, ...body } : body) }
     : { cache: 'no-store' });
   const data = await res.json().catch(() => ({}));
-  // A verified leader on a browser without the proof (an old sign-in): confirm once, then repeat the change
-  if (body && data.error === 'verify_required' && !retried && (await verifyToken(body.actor))) return availabilityApi(path, body, true);
+  // A leader on a browser without the proof (an old sign-in, or it expired): confirm once, then repeat the change
+  if (body && data.error === 'verify_required' && !retried && (await verifyToken(body.actor))) return workerApi(path, body, true);
   if (!res.ok) throw new Error(data.message || `The server answered ${res.status}.`);
   return data;
 }
@@ -1457,12 +1460,7 @@ function setupRefresh(members) {
     spin();
     const since = Date.now();
     try {
-      const res = await fetch(`${CONFIG.availabilityUrl}/refresh`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ actor: localStorage.getItem(STORE_KEY), session: localStorage.getItem(SESSION_KEY) ?? undefined }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.message || `Error ${res.status}`);
+      await workerApi('/refresh', { actor: localStorage.getItem(STORE_KEY) }); // asks for the API token when it is needed
       localStorage.setItem(REFRESH_AT, String(since));
       const result = await waitForRun(since);
       if (result !== 'success') throw new Error(result === 'timeout' ? 'Still running' : 'Refresh failed');
