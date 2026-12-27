@@ -91,10 +91,10 @@
       "name": "Flash⚡️",
       "role": "coLeader",
       "townHallLevel": 18,
-      "warStars": 2470,
+      "warStars": 2475,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 12313,
+      "donations": 12355,
       "donationsReceived": 7746,
       "heroes": [
         {
@@ -109,7 +109,7 @@
         },
         {
           "name": "Grand Warden",
-          "level": 75,
+          "level": 76,
           "maxLevel": 90
         },
         {
@@ -223,7 +223,7 @@
       "warStars": 1072,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 3395,
+      "donations": 3447,
       "donationsReceived": 5042,
       "heroes": [
         {
@@ -478,7 +478,7 @@
       "name": "hasby cland",
       "role": "admin",
       "townHallLevel": 19,
-      "warStars": 2399,
+      "warStars": 2402,
       "warPreference": "in",
       "attackWins": 0,
       "donations": 979,
@@ -1323,11 +1323,11 @@
       "name": "CAROLINA REAPER",
       "role": "member",
       "townHallLevel": 13,
-      "warStars": 147,
+      "warStars": 150,
       "warPreference": "in",
       "attackWins": 0,
       "donations": 0,
-      "donationsReceived": 47,
+      "donationsReceived": 141,
       "heroes": [
         {
           "name": "Barbarian King",
