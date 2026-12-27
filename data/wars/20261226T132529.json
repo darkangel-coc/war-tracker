@@ -379,7 +379,7 @@
             "duration": 126
           }
         ],
-        "opponentAttacks": 6,
+        "opponentAttacks": 8,
         "defense": {
           "stars": 2,
           "destructionPercentage": 84
@@ -596,7 +596,7 @@
     "badge": "https://api-assets.clashofclans.com/badges/200/d1kPkqwQDxDHdqUrqUxuhj_WvT6JlyS1QsDGothUjb0.png",
     "stars": 74,
     "destructionPercentage": 99.36,
-    "attacks": 34,
+    "attacks": 36,
     "members": [
       {
         "tag": "#G9YGULP90",
