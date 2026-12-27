@@ -19,8 +19,17 @@ const DEFAULT_CLAN_TAG = '#2J9R2R2PP';
 const DEFAULT_BASE = 'https://cocproxy.royaleapi.dev/v1';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-export function makeFetchJson({ apiKey, base = DEFAULT_BASE, fetchImpl = fetch }) {
+// Pause between the starts of two API calls: about 8 a second. Supercell publishes no limit; coc.py, a well-known
+// client, keeps to 10 a second per key.
+export const API_GAP_MS = 125;
+
+export function makeFetchJson({ apiKey, base = DEFAULT_BASE, fetchImpl = fetch, gapMs = API_GAP_MS }) {
+  let nextAt = 0;
   return async function fetchJson(pathname) {
+    const now = Date.now();
+    const at = Math.max(now, nextAt); // take the next free slot, so calls made at the same time queue up
+    nextAt = at + gapMs;
+    if (at > now) await new Promise((r) => setTimeout(r, at - now));
     const res = await fetchImpl(base + pathname, {
       headers: { Authorization: `Bearer ${apiKey}`, Accept: 'application/json' },
     });

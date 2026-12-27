@@ -482,3 +482,13 @@ test('the enemy\'s best attack on each of our bases is kept as defense (null whe
   assert.equal(war.clan.members[1].defense, null);
   assert.equal(war.opponent.members[0].defense, undefined); // the opponent side is kept small
 });
+
+test('makeFetchJson spaces out calls made at the same time', async () => {
+  const { makeFetchJson } = await import('../scripts/fetch.mjs');
+  const starts = [];
+  const fetchImpl = async () => { starts.push(performance.now()); return { ok: true, json: async () => ({}) }; };
+  const fetchJson = makeFetchJson({ apiKey: 'k', base: 'https://api.test', fetchImpl, gapMs: 30 });
+  await Promise.all([1, 2, 3, 4].map((n) => fetchJson(`/${n}`)));
+  assert.equal(starts.length, 4);
+  assert.ok(starts[3] - starts[0] >= 80, `4 calls took ${starts[3] - starts[0]} ms`); // 3 gaps of 30, minus timer rounding
+});

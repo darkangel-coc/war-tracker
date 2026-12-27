@@ -9,7 +9,7 @@ on:
         description: Fetch even if a fetch ran in the last 20 minutes
         type: boolean
         default: false
-  # Backup timer. The main timer is the Cloudflare Worker (worker/) at :05 every hour; this one is at :35.
+  # Backup timer. The main timer is the Cloudflare Worker (worker/) at :05 and :35; this one is at :35.
   # GitHub runs schedules on a best-effort basis (it had not started on this repo when the Worker was
   # added). Commits only happen when data changed.
   schedule:
@@ -29,7 +29,7 @@ jobs:
     timeout-minutes: 5
     steps:
       # A 20-minute time slot for "did we fetch recently". Player profiles are refreshed on every fetch
-      # (about 35 calls an hour). A marker is saved in the Actions cache only after a real fetch.
+      # (about 45 calls a fetch, two fetches an hour). A marker is saved in the Actions cache only after a real fetch.
       - name: Time slot
         id: slot
         run: |

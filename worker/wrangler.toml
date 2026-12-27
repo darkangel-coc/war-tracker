@@ -1,5 +1,5 @@
 # Cloudflare Worker for the war tracker.
-#  - Timer: presses "Run workflow" on the fetch workflow every hour (GitHub's own schedule is a backup).
+#  - Timer: presses "Run workflow" on the fetch workflow every 30 minutes (GitHub's own schedule is a backup).
 #  - Shared "out" list for the Lineup tab, stored in Workers KV (see src/index.js).
 #
 # Deploy (from this folder):   npx wrangler deploy
@@ -13,9 +13,9 @@ workers_dev = true
 preview_urls = false
 
 [triggers]
-# :05 starts the data fetch (GitHub's backup schedule is at :35).
+# :05 and :35 start the data fetch (GitHub's backup schedule is at :35 too; the workflow skips a second fetch within 20 minutes).
 # :25 sends war reminders, by then the :05 data is saved and live on the site. Must match REMINDER_CRON.
-crons = ["5 * * * *", "25 * * * *"]
+crons = ["5,35 * * * *", "25 * * * *"]
 
 [[kv_namespaces]]
 binding = "AVAIL"

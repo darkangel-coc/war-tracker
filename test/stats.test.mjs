@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { defenseInfo, estimateDefense, statsFromWars, sortStats, starsText, roundPct, buildRollup, summaryResult } from '../js/stats.js';
+import { defenseInfo, estimateDefense, statsFromWars, sortStats, starsText, roundPct, buildRollup, summaryResult, needsFinalCheck } from '../js/stats.js';
 import { hashPassphrase } from '../js/hash.js';
 
 const atk = (stars, pct, order) => ({ defenderTag: '#X', stars, destructionPercentage: pct, order });
@@ -228,4 +228,16 @@ test('estimateDefense: the total matches the enemy stars, untouched bases stay n
   assert.equal(k.get('#C').stars, 2); // remembered, not moved
   const wiped = estimateDefense({ ...war, opponent: { stars: 9 } });
   assert.deepEqual([wiped.get('#A').stars, wiped.get('#B').stars, wiped.get('#C').stars], [3, 3, 3]);
+});
+
+test('needsFinalCheck: only when the newest war is past its end without a saved final result', () => {
+  const now = Date.parse('2026-12-25T14:20:00Z');
+  const war = (id, state, endTime) => ({ id, state, endTime });
+  const old = war('20261222T142829', 'warEnded', '2026-12-23T14:28:29Z');
+  const over = war('20261224T140802', 'inWar', '2026-12-25T14:08:02Z');
+  assert.equal(needsFinalCheck([old, over], now), true);
+  assert.equal(needsFinalCheck([old, { ...over, state: 'warEnded' }], now), false); // final result saved
+  assert.equal(needsFinalCheck([old, { ...over, endTime: '2026-12-25T15:08:02Z' }], now), false); // still running
+  assert.equal(needsFinalCheck([over, war('20261226T132529', 'preparation', '2026-12-27T13:25:29Z')], now), false); // already replaced: too late
+  assert.equal(needsFinalCheck([], now), false);
 });

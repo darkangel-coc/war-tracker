@@ -2,6 +2,15 @@
 
 export const isEnded = (war) => war.state === 'warEnded';
 
+/**
+ * The newest war is past its end time but its final result is not saved yet. The API only has the current war, so a
+ * new war started now would replace it and its last attacks would be lost.
+ */
+export function needsFinalCheck(wars, now = Date.now()) {
+  const newest = [...wars].sort((a, b) => b.id.localeCompare(a.id))[0];
+  return !!newest && !isEnded(newest) && !!newest.endTime && Date.parse(newest.endTime) <= now;
+}
+
 /** Percent rounded to `decimals` places that only reads 100 when it really is 100 (99.96 stays 99.9 or 99.96, never 100). */
 export const roundPct = (n, decimals = 0) => {
   if (n >= 100) return 100;

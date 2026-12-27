@@ -1,11 +1,11 @@
-import { CONFIG } from './config.js?v=396e002a';
-import { hashPassphrase } from './hash.js?v=396e002a';
-import { isClanMember, normalizeTag } from './gate.js?v=396e002a';
-import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck, defenseInfo, estimateDefense } from './stats.js?v=396e002a';
-import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=396e002a';
-import { buildLineup, livePins, activityUsable, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=396e002a';
-import { checkInList, lastActive, lastActiveText, activityIsMinimum } from './checkin.js?v=396e002a';
-import { joinInfo, membershipText, thUpgrades, fmtDay, playerWars } from './players.js?v=396e002a';
+import { CONFIG } from './config.js?v=64959619';
+import { hashPassphrase } from './hash.js?v=64959619';
+import { isClanMember, normalizeTag } from './gate.js?v=64959619';
+import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck, defenseInfo, estimateDefense, needsFinalCheck } from './stats.js?v=64959619';
+import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=64959619';
+import { buildLineup, livePins, activityUsable, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=64959619';
+import { checkInList, lastActive, lastActiveText, activityIsMinimum } from './checkin.js?v=64959619';
+import { joinInfo, membershipText, thUpgrades, fmtDay, playerWars } from './players.js?v=64959619';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -194,14 +194,16 @@ function addSampleDefense(wars) {
 }
 
 // Local trying only: ?war=prep|battle|end (or none) shows the newest war in preparation, on battle day, or finished,
+// and ?war=unsaved shows it just ended with no final check yet (the leaders' "Refresh before starting" note),
 // to see every page in each state. In memory only. Never active on the live site.
 function forceWarState(wars, summaries) {
   const want = new URLSearchParams(location.search).get('war');
-  const state = { none: 'warEnded', end: 'warEnded', prep: 'preparation', battle: 'inWar' }[want];
+  const state = { none: 'warEnded', end: 'warEnded', prep: 'preparation', battle: 'inWar', unsaved: 'inWar' }[want];
   if (!state || !['localhost', '127.0.0.1'].includes(location.hostname)) return;
   const newest = [...wars].sort((a, b) => b.id.localeCompare(a.id))[0];
   if (!newest) return;
   newest.state = state;
+  if (want === 'unsaved') newest.endTime = new Date(Date.now() - 10 * 60000).toISOString();
   const row = summaries.find((x) => x.id === newest.id);
   if (row) row.state = state;
 }
@@ -792,7 +794,7 @@ function markedByCell(o, cls = 'hide-sm') {
     o ? h('span', { class: 'mb-name' }, o.byName ?? '?') : null,
     o?.at ? h('span', { class: 'mb-at' }, fmtShort(o.at)) : null);
 }
-// "2h ago", "5d ago" or "Nd+ ago" from the hourly activity file
+// "2h ago", "5d ago" or "Nd+ ago" from the activity file
 const activeCell = (tag) => h('td', { class: 'dim active-col' }, lastActiveText(lastActive(lineupView.activity, tag)));
 
 // A thumb for the In / Out headers: green up, red down (drawn, so the colour is the same on every device)
@@ -1429,26 +1431,27 @@ async function waitForRun(since) {
 function setupRefresh(members) {
   const me = members.find((m) => m.tag === localStorage.getItem(STORE_KEY));
   if (!CONFIG.availabilityUrl || !me || !(EDIT_ROLES.has(me.role) || (CONFIG.extraEditors ?? []).includes(me.tag))) return;
-  const button = $('refresh');
+  const buttons = [...document.querySelectorAll('.refresh-btn')]; // the header's, and the one in the "War ended" note
   $('refresh-wrap').hidden = false;
-  const spin = () => { button.setAttribute('aria-label', 'Refreshing'); button.replaceChildren(h('span', { class: 'spin', 'aria-hidden': 'true' }, '↻')); };
+  const spin = () => buttons.forEach((b) => { b.setAttribute('aria-label', 'Refreshing'); b.replaceChildren(h('span', { class: 'spin', 'aria-hidden': 'true' }, '↻')); });
+  const show = (text) => buttons.forEach((b) => { b.removeAttribute('aria-label'); b.textContent = text; });
+  const disable = (off) => buttons.forEach((b) => { b.disabled = off; });
   let timer = null;
   const cooldown = () => {
     clearInterval(timer);
     const tick = () => {
       const left = Number(localStorage.getItem(REFRESH_AT) || 0) + REFRESH_GAP - Date.now();
-      button.disabled = left > 0;
-      button.removeAttribute('aria-label');
-      button.textContent = left > 0 ? `Refresh in ${Math.ceil(left / 60000)}m` : 'Refresh';
+      disable(left > 0);
+      show(left > 0 ? `Refresh in ${Math.ceil(left / 60000)}m` : 'Refresh');
       if (left <= 0) clearInterval(timer);
     };
     tick();
     timer = setInterval(tick, 15000);
   };
   cooldown();
-  button.addEventListener('click', async () => {
+  const refresh = async () => {
     clearInterval(timer);
-    button.disabled = true;
+    disable(true);
     spin();
     const since = Date.now();
     try {
@@ -1464,11 +1467,11 @@ function setupRefresh(members) {
       await sleepMs(45000); // the site redeploys after the data commit
       location.reload();
     } catch (e) {
-      button.removeAttribute('aria-label');
-      button.textContent = String(e.message ?? e);
+      show(String(e.message ?? e));
       setTimeout(cooldown, 5000);
     }
-  });
+  };
+  buttons.forEach((b) => b.addEventListener('click', refresh));
 }
 
 // ---------- Inactive members (leaders only) ----------
@@ -1491,12 +1494,12 @@ function setupCheckIn(wars, members, roster, activity) {
 }
 
 // ---------- Town hall upgrades ----------
-// Current members' upgrades since tracking started, newest first, from the town hall history the hourly fetch keeps.
+// Current members' upgrades since tracking started, newest first, from the town hall history the fetch keeps.
 function setupUpgrades(members, roster) {
   const list = thUpgrades(roster, members);
   $('upgrades').hidden = !CONFIG.showUpgrades || !list.length;
   $('upgrades-table').replaceChildren(
-    h('thead', {}, h('tr', {}, h('th', { class: 'num' }, '#'), h('th', { class: 'sticky-col' }, 'Player'), h('th', {}, 'Town hall'), h('th', { title: 'When the hourly check first saw the new level' }, 'Date'))),
+    h('thead', {}, h('tr', {}, h('th', { class: 'num' }, '#'), h('th', { class: 'sticky-col' }, 'Player'), h('th', {}, 'Town hall'), h('th', { title: 'When a check first saw the new level' }, 'Date'))),
     h('tbody', {}, list.map((u, i) => h('tr', {},
       h('td', { class: 'num dim' }, i + 1),
       nameCell(u.name, null, u.tag),
@@ -1532,7 +1535,7 @@ function clearSkeletons() {
 }
 
 // ---------- Boot ----------
-function setupCurrent(wars) {
+function setupCurrent(wars, members) {
   // A war is active until its end time. One that ended without a final check is not active either.
   const active = wars.find((w) => !isEnded(w) && (!w.endTime || Date.parse(w.endTime) > Date.now()));
   if (active) {
@@ -1547,6 +1550,11 @@ function setupCurrent(wars) {
   $('current-wrap').hidden = true;
   $('matchup').hidden = true;
   $('current-empty').hidden = false;
+  if (needsFinalCheck(wars) && CONFIG.availabilityUrl && iAmLeader(members)) { // setupRefresh runs this button too
+    $('current-empty').replaceChildren(h('span', { class: 'missed' }, 'War ended. ',
+      h('button', { type: 'button', class: 'linkbtn refresh-btn' }, 'Refresh'), ' before starting a new war.'));
+    return;
+  }
   $('current-empty').replaceChildren(
     wars.length ? h('a', { href: '#past' }, 'See the last war') : 'No wars yet');
 }
@@ -1831,7 +1839,7 @@ async function main() {
       localStorage.removeItem(REMIND_KEY);
     }
     preloadThIcons(members, wars);
-    setupCurrent(wars);
+    setupCurrent(wars, members);
     const ours = wars.find((w) => w.clan?.badge)?.clan.badge; // newest saved war that has the badge
     if (ours) $('our-badge').replaceChildren(badgeImg(ours, 'lg'));
     if (wars[0]?.clan?.name) $('clan-name').textContent = wars[0].clan.name; // the in-game name, as it is now
