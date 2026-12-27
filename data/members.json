@@ -48,11 +48,11 @@
       "name": "Robb",
       "role": "admin",
       "townHallLevel": 19,
-      "warStars": 1580,
+      "warStars": 1586,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 280,
-      "donationsReceived": 549,
+      "donations": 343,
+      "donationsReceived": 610,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -94,7 +94,7 @@
       "warStars": 2470,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 12137,
+      "donations": 12224,
       "donationsReceived": 7746,
       "heroes": [
         {
@@ -220,11 +220,11 @@
       "name": "ChLoBeNa",
       "role": "admin",
       "townHallLevel": 18,
-      "warStars": 1066,
+      "warStars": 1072,
       "warPreference": "in",
       "attackWins": 0,
       "donations": 3394,
-      "donationsReceived": 4864,
+      "donationsReceived": 4953,
       "heroes": [
         {
           "name": "Barbarian King",

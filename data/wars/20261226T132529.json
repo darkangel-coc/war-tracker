@@ -11,9 +11,9 @@
     "name": "*Dark Angel 2™",
     "clanLevel": 22,
     "badge": "https://api-assets.clashofclans.com/badges/200/9gu7ZfUljm0fX4EftXljEz2w3cvSqH68XTvkKSjjtqk.png",
-    "stars": 51,
-    "destructionPercentage": 73.16,
-    "attacks": 21,
+    "stars": 61,
+    "destructionPercentage": 85.84,
+    "attacks": 25,
     "members": [
       {
         "tag": "#2UYY8JYPP",
@@ -155,7 +155,22 @@
         "name": "ChLoBeNa",
         "townhallLevel": 18,
         "mapPosition": 7,
-        "attacks": [],
+        "attacks": [
+          {
+            "defenderTag": "#PLR8GLJVU",
+            "stars": 3,
+            "destructionPercentage": 100,
+            "order": 52,
+            "duration": 157
+          },
+          {
+            "defenderTag": "#8L0P8R8RC",
+            "stars": 3,
+            "destructionPercentage": 100,
+            "order": 55,
+            "duration": 160
+          }
+        ],
         "opponentAttacks": 2,
         "defense": {
           "stars": 3,
@@ -321,7 +336,22 @@
         "name": "Robb",
         "townhallLevel": 19,
         "mapPosition": 3,
-        "attacks": [],
+        "attacks": [
+          {
+            "defenderTag": "#2CGRY09Y2",
+            "stars": 3,
+            "destructionPercentage": 100,
+            "order": 53,
+            "duration": 134
+          },
+          {
+            "defenderTag": "#QUGVGUUGR",
+            "stars": 3,
+            "destructionPercentage": 100,
+            "order": 54,
+            "duration": 134
+          }
+        ],
         "opponentAttacks": 1,
         "defense": {
           "stars": 3,
