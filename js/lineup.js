@@ -44,8 +44,8 @@
 //  4. The picked players are listed strongest first, which is the suggested map order.
 //  5. Everyone else is "next in line", in the same order.
 
-import { statsFromWars, isEnded, newStarsByOrder, roundPct } from './stats.js?v=f1ae1ac1';
-import { joinInfo, fmtDay } from './players.js?v=f1ae1ac1';
+import { statsFromWars, isEnded, newStarsByOrder, roundPct } from './stats.js?v=0e5c3f99';
+import { joinInfo, fmtDay } from './players.js?v=0e5c3f99';
 
 export const WINDOW = 8;
 export const NEW_MEMBER_HOURS = 48; // a war is about 47 hours with its preparation day

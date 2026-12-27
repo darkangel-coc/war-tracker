@@ -1,11 +1,11 @@
-import { CONFIG } from './config.js?v=f1ae1ac1';
-import { hashPassphrase } from './hash.js?v=f1ae1ac1';
-import { isClanMember, normalizeTag } from './gate.js?v=f1ae1ac1';
-import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck, defenseInfo, estimateDefense, needsFinalCheck } from './stats.js?v=f1ae1ac1';
-import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=f1ae1ac1';
-import { buildLineup, livePins, activityUsable, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=f1ae1ac1';
-import { checkInList, lastActive, lastActiveText, activityIsMinimum } from './checkin.js?v=f1ae1ac1';
-import { joinInfo, membershipText, thUpgrades, fmtDay, playerWars } from './players.js?v=f1ae1ac1';
+import { CONFIG } from './config.js?v=0e5c3f99';
+import { hashPassphrase } from './hash.js?v=0e5c3f99';
+import { isClanMember, normalizeTag } from './gate.js?v=0e5c3f99';
+import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck, defenseInfo, estimateDefense, needsFinalCheck } from './stats.js?v=0e5c3f99';
+import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=0e5c3f99';
+import { buildLineup, livePins, activityUsable, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=0e5c3f99';
+import { checkInList, lastActive, lastActiveText, activityIsMinimum } from './checkin.js?v=0e5c3f99';
+import { joinInfo, membershipText, thUpgrades, fmtDay, playerWars } from './players.js?v=0e5c3f99';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -1559,10 +1559,11 @@ function setupCurrent(wars, members) {
     wars.length ? h('a', { href: '#past' }, 'See the last war') : 'No wars yet');
 }
 
-const RESULTS_SHOWN = 3; // rows in the Results table; the dropdown below it has every war
+const RESULTS_SHOWN = 3; // rows in the Results table; the record beside the title and the dropdown below cover every war
 function renderResults(past, pick) {
   const rec = warRecord(past);
-  $('record').textContent = `${rec.win} won · ${rec.loss} lost · ${rec.draw} drawn`;
+  $('results-title').textContent = past.length > RESULTS_SHOWN ? `Last ${RESULTS_SHOWN} wars` : 'Results';
+  $('record').textContent = `${rec.win}W · ${rec.loss}L · ${rec.draw}D`;
   const label = { win: 'Win', loss: 'Loss', draw: 'Draw' };
   const rows = past.slice(0, RESULTS_SHOWN).map((w) => {
     const r = summaryResult(w);

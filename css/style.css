@@ -346,6 +346,7 @@ input[type=checkbox] { width: 1.15rem; height: 1.15rem; accent-color: var(--gold
 .filter:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 
 /* Town hall balance: the dot sits right of the centre when we are higher, left when they are */
+#panel-past > .section-head.results-head { flex-wrap: wrap; } /* the record drops below the title when it does not fit beside it */
 .matchup { margin: 0 0 .75rem; padding: .6rem .8rem; border-radius: 10px; background: var(--table-head-bg); font-size: .9rem; }
 .matchup-head { display: flex; justify-content: space-between; gap: .5rem; flex-wrap: wrap; }
 .matchup-head b { color: var(--gold); }
