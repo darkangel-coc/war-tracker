@@ -388,8 +388,6 @@ td.setin { color: var(--table-good); }
 :is(#lineup-table, #bench-table) :is(th, td):nth-child(1) { width: 2.75rem; }
 :is(#lineup-table, #bench-table) :is(th, td):nth-child(2) { width: 13rem; }
 :is(#lineup-table, #bench-table) :is(th, td):nth-child(3) { width: 5rem; }
-:is(#lineup-table, #bench-table) :is(th, td):nth-child(4) { width: 4.5rem; }
-:is(#lineup-table, #bench-table) :is(th, td):nth-child(5) { width: 6rem; }
 :is(#lineup-table, #bench-table) :is(th, td).spot { width: 6rem; } /* Spot, In and Why by class: a new column must not shift them */
 :is(#lineup-table, #bench-table) :is(th, td).in-col { width: 3rem; }
 :is(#lineup-table, #bench-table) :is(th.why-col, td.why) { width: 8rem; min-width: 0; }
@@ -399,8 +397,8 @@ td.setin { color: var(--table-good); }
   :is(#lineup-table, #bench-table) :is(th, td) { box-sizing: border-box; }
   :is(#lineup-table, #bench-table) :is(th, td):nth-child(2) { width: 9rem; }
   :is(#lineup-table, #bench-table) .pname { max-width: none; } /* the column sets the limit, the name gets an ellipsis */
-  :is(#lineup-table, #bench-table) :is(th, td):nth-child(4) { width: 4rem; }
-  :is(#lineup-table, #bench-table) :is(th, td):nth-child(5) { width: 4.5rem; }
+  :is(#lineup-table, #bench-table) :is(th, td):nth-child(3) { width: 4rem; }
+  :is(#lineup-table, #bench-table) :is(th, td).form-col { width: 6.5rem; } /* six dots plus the padding: any less and they run under Spot */
   /* Spot, In and Why by class, not position: a column added before them must not shift their widths */
   :is(#lineup-table, #bench-table) :is(th, td).spot { width: 4.5rem; }
   :is(#lineup-table, #bench-table) :is(th, td).in-col { width: 2.75rem; }
@@ -415,7 +413,6 @@ td.setin { color: var(--table-good); }
 @media (min-width: 1001px) { /* desktop: every column has a set width, so the spare width is shared a little each and none looks stretched */
   :is(#lineup-table, #bench-table) :is(th, td).marked-by { width: 8.5rem; }
   :is(#lineup-table, #bench-table) :is(th, td).active-col { width: 8.5rem; }
-  :is(#lineup-table, #bench-table) :is(th, td).form-col { width: 5.5rem; } /* the by-position widths above moved when Attacks went */
   :is(#lineup-table, #bench-table) :is(th, td):nth-child(2) { width: 13rem; }
   :is(#lineup-table, #bench-table) :is(th.why-col, td.why),
   #bench-table :is(th.why-col, td.why) { width: 9.5rem; }
@@ -424,8 +421,7 @@ td.setin { color: var(--table-good); }
   :is(#lineup-table, #bench-table).no-leader-cols :is(th, td):nth-child(1) { width: 5%; }
   :is(#lineup-table, #bench-table).no-leader-cols :is(th, td):nth-child(2) { width: 29%; }
   :is(#lineup-table, #bench-table).no-leader-cols :is(th, td):nth-child(3) { width: 10%; }
-  :is(#lineup-table, #bench-table).no-leader-cols :is(th, td):nth-child(4) { width: 9%; }
-  :is(#lineup-table, #bench-table).no-leader-cols :is(th, td):nth-child(5) { width: 10%; }
+  :is(#lineup-table, #bench-table).no-leader-cols :is(th, td).form-col { width: 12%; }
   :is(#lineup-table, #bench-table).no-leader-cols :is(th, td).spot { width: 10%; }
   :is(#lineup-table, #bench-table).no-leader-cols :is(th, td).in-col { width: 7%; }
   :is(#lineup-table, #bench-table).no-leader-cols :is(th.why-col, td.why) { width: 20%; } /* one part of the reason per line, so a narrow share is enough */
