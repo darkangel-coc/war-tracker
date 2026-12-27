@@ -115,8 +115,7 @@ Every round's attack as stars and percent, like the war table. Sort by player, t
 
 **Why:** the page used to download every war file on each visit, which would not scale (about 17 KB and one request per war).
 Now it loads `index.json`, `rollup.json` and only the newest 30 finished wars plus any war still running. The Past wars list
-comes from the index, and an older war's details are fetched when someone picks it. The Stats table adds the rollup to the
-newest wars, so all-time totals are exact. Only the player profile's Wars table is limited to the newest 30. If `rollup.json`
+comes from the index, and an older war's details are fetched when someone picks it. The Stats table covers the last 6 wars (`WINDOW` in `js/lineup.js`, shared with the lineup); player pages and the league plan add the rollup to the newest wars, so all-time totals are exact. Only the player profile's Wars table is limited to the newest 30. If `rollup.json`
 is missing, the page loads every war as before.
 
 Visits are counted with Cloudflare Web Analytics (anonymous, no cookies), viewable in the Cloudflare dashboard under Web Analytics.

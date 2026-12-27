@@ -2,6 +2,9 @@
 
 export const isEnded = (war) => war.state === 'warEnded';
 
+/** The newest `n` finished wars, oldest first. */
+export const recentWars = (wars, n) => wars.filter(isEnded).sort((a, b) => a.id.localeCompare(b.id)).slice(-n);
+
 /**
  * The newest war is past its end time but its final result is not saved yet. The API only has the current war, so a
  * new war started now would replace it and its last attacks would be lost.

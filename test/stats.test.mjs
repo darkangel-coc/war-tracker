@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { defenseInfo, estimateDefense, statsFromWars, sortStats, starsText, roundPct, buildRollup, summaryResult, needsFinalCheck } from '../js/stats.js';
+import { defenseInfo, estimateDefense, statsFromWars, sortStats, starsText, roundPct, buildRollup, summaryResult, needsFinalCheck, recentWars } from '../js/stats.js';
 import { hashPassphrase } from '../js/hash.js';
 
 const atk = (stars, pct, order) => ({ defenderTag: '#X', stars, destructionPercentage: pct, order });
@@ -240,4 +240,13 @@ test('needsFinalCheck: only when the newest war is past its end without a saved 
   assert.equal(needsFinalCheck([old, { ...over, endTime: '2026-12-25T15:08:02Z' }], now), false); // still running
   assert.equal(needsFinalCheck([over, war('20261226T132529', 'preparation', '2026-12-27T13:25:29Z')], now), false); // already replaced: too late
   assert.equal(needsFinalCheck([], now), false);
+});
+
+test('recentWars: the newest finished wars only, so an old miss drops off', () => {
+  const war = (n, used) => ({ id: `2026120${n}T000000`, state: 'warEnded', attacksPerMember: 2, opponent: { members: [] },
+    clan: { members: [{ tag: '#A', name: 'A', townhallLevel: 15, attacks: Array.from({ length: used }, (_, i) => ({ order: i + 1, stars: 3, destructionPercentage: 100, defenderTag: `#E${i}` })) }] } });
+  const wars = [war(3, 2), war(1, 0), war(2, 2), { ...war(4, 0), state: 'inWar' }];
+  assert.deepEqual(recentWars(wars, 2).map((w) => w.id), ['20261202T000000', '20261203T000000']); // the running war is not counted
+  assert.equal(statsFromWars(recentWars(wars, 3))[0].reliability, 4 / 6);
+  assert.equal(statsFromWars(recentWars(wars, 2))[0].reliability, 1); // the miss in war 1 is gone
 });

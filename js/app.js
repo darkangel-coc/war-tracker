@@ -1,11 +1,11 @@
-import { CONFIG } from './config.js?v=0e5c3f99';
-import { hashPassphrase } from './hash.js?v=0e5c3f99';
-import { isClanMember, normalizeTag } from './gate.js?v=0e5c3f99';
-import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck, defenseInfo, estimateDefense, needsFinalCheck } from './stats.js?v=0e5c3f99';
-import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=0e5c3f99';
-import { buildLineup, livePins, activityUsable, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=0e5c3f99';
-import { checkInList, lastActive, lastActiveText, activityIsMinimum } from './checkin.js?v=0e5c3f99';
-import { joinInfo, membershipText, thUpgrades, fmtDay, playerWars } from './players.js?v=0e5c3f99';
+import { CONFIG } from './config.js?v=41b15e8f';
+import { hashPassphrase } from './hash.js?v=41b15e8f';
+import { isClanMember, normalizeTag } from './gate.js?v=41b15e8f';
+import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck, defenseInfo, estimateDefense, needsFinalCheck, recentWars } from './stats.js?v=41b15e8f';
+import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=41b15e8f';
+import { WINDOW, RELIABLE_AT, FINE_AT, buildLineup, livePins, activityUsable, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=41b15e8f';
+import { checkInList, lastActive, lastActiveText, activityIsMinimum } from './checkin.js?v=41b15e8f';
+import { joinInfo, membershipText, thUpgrades, fmtDay, playerWars } from './players.js?v=41b15e8f';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -346,25 +346,25 @@ function renderWar(war, p) {
 }
 
 // ---------- Players view ----------
-const FORM_WARS = 6;
+const FORM_WARS = WINDOW; // the Stats table covers these wars; a player's own page has every war
 const PLAYER_COLS = [
   { key: 'rank', label: '#', num: true, sortable: false }, // the place in the current sort
   { key: 'name', label: 'Player', sortDir: 'asc', cls: 'sticky-col' },
   { key: 'townhallLevel', label: 'TH', num: true, cls: 'hide-sm' }, // kept for sorting by town hall; the icon beside the name shows it too
   { key: 'wars', label: 'Wars', num: true, cls: 'hide-sm' },
   { key: 'reliability', label: 'Attacks', num: true },
-  { key: 'form', label: `Last ${FORM_WARS}`, sortable: false },
+  { key: 'form', label: 'By war', sortable: false },
   { key: 'avgStars', label: 'Avg ★', num: true },
   { key: 'avgDestruction', label: 'Avg %', num: true, cls: 'hide-sm' },
   { key: 'threeStarRate', label: '3★ rate', num: true, cls: 'hide-sm' },
 ];
 
 const FORM_TEXT = { full: 'used all attacks', part: 'used some attacks', none: 'did not attack', out: 'not in the roster' };
-const view = { sortKey: 'avgStars', sortDir: 'desc', filter: 'all', showFormer: false, stats: [], currentTags: new Set(), formWars: [] };
+const view = { sortKey: 'avgStars', sortDir: 'desc', filter: 'all', showFormer: false, stats: [], allStats: [], currentTags: new Set(), formWars: [] };
 
 /** A row of small dots, oldest war on the left. Hover (or long-press) a dot to see the war. */
 function formDots(tag) {
-  if (!view.formWars.length) view.formWars = playerView.wars.filter(isEnded).sort((a, b) => a.id.localeCompare(b.id)).slice(-FORM_WARS); // the Lineup tab can draw before the Stats tab is set up
+  if (!view.formWars.length) view.formWars = recentWars(playerView.wars, FORM_WARS); // the Lineup tab can draw before the Stats tab is set up
   const statuses = playerForm(view.formWars, tag);
   return h('span', { class: 'form', role: 'img', 'aria-label': `Last ${statuses.length} wars` },
     statuses.map((st, i) => h('span', {
@@ -399,12 +399,14 @@ function renderPlayers() {
     } },
   }, c.label + (view.sortKey === c.key ? (view.sortDir === 'desc' ? ' ▾' : ' ▴') : ''))));
 
+  // Same cut-offs as the lineup: 80%+ used is reliable (plain), 50-80% yellow, under 50% red. No finished war yet: plain.
+  const usedClass = (r) => (!r.available || r.reliability >= RELIABLE_AT ? '' : r.reliability >= FINE_AT ? 'some-missed' : 'missed');
   const statRow = (r, n, cls = '') => h('tr', { class: cls },
     h('td', { class: 'num dim' }, n),
     nameCell(r.name, r.townhallLevel, r.tag),
     h('td', { class: 'num hide-sm' }, `TH${r.townhallLevel}`),
     h('td', { class: 'num hide-sm' }, `${r.wars}/${r.totalWars}`),
-    h('td', { class: `num ${r.used < r.available ? 'missed' : ''}` }, `${r.used}/${r.available}`), // red = missed at least one attack
+    h('td', { class: `num ${usedClass(r)}` }, `${r.used}/${r.available}`),
     h('td', {}, formDots(r.tag)),
     h('td', { class: 'num' }, r.avgStars.toFixed(2)),
     h('td', { class: 'num hide-sm' }, pct(r.avgDestruction, 1)),
@@ -483,7 +485,7 @@ function renderPlayer(tag) {
   const member = playerView.members.find((m) => m.tag === tag);
   const history = playerWars(playerView.wars, tag);
   const ended = history.filter((x) => isEnded(x.war));
-  const ps = view.stats.find((s) => s.tag === tag); // includes older wars from the rollup
+  const ps = view.allStats.find((s) => s.tag === tag); // every war, includes older wars from the rollup
   const name = member?.name ?? history[0]?.war.clan.members.find((m) => m.tag === tag)?.name;
   const th = member?.townHallLevel ?? history[0]?.townhallLevel;
   const panel = $('panel-player');
@@ -1855,12 +1857,15 @@ async function main() {
     setupReminders(members);
 
     const heroPcts = new Map(members.map((m) => [m.tag, heroRatio(m.heroes)]));
-    view.stats = withNewMembers(statsFromWars(wars, rollup), members).map((r) => ({ ...r, heroPct: heroPcts.get(r.tag) ?? 0 })); // heroPct breaks town hall ties when sorting
+    const withHeroes = (stats) => withNewMembers(stats, members).map((r) => ({ ...r, heroPct: heroPcts.get(r.tag) ?? 0 })); // heroPct breaks town hall ties when sorting
+    view.stats = withHeroes(statsFromWars(recentWars(wars, FORM_WARS))); // the Stats table: recent wars only, so old misses drop off
+    view.allStats = withHeroes(statsFromWars(wars, rollup)); // every war: player pages and the league plan
+    $('players-title').textContent = `Last ${FORM_WARS} wars`;
     // Regular-war performance (0..1) backs the CWL plan until a player has CWL attacks of their own
-    cwlView.performance = new Map(view.stats.filter((r) => r.used).map((r) => [r.tag, 0.5 * (r.avgStars / 3) + 0.5 * (r.avgDestruction / 100)]));
-    cwlView.warStats = new Map(view.stats.map((r) => [r.tag, r])); // shown beside each player on the Sign-up tab
+    cwlView.performance = new Map(view.allStats.filter((r) => r.used).map((r) => [r.tag, 0.5 * (r.avgStars / 3) + 0.5 * (r.avgDestruction / 100)]));
+    cwlView.warStats = new Map(view.allStats.map((r) => [r.tag, r])); // shown beside each player on the Sign-up tab
     renderCwl();
-    view.formWars = wars.filter(isEnded).sort((a, b) => a.id.localeCompare(b.id)).slice(-FORM_WARS);
+    view.formWars = recentWars(wars, FORM_WARS);
     view.currentTags = new Set(members.map((m) => m.tag));
     $('show-former').addEventListener('change', (e) => { view.showFormer = e.target.checked; renderPlayers(); });
     renderPlayers();

@@ -31,8 +31,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Lilita+One&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/theme.css?v=0e5c3f99">
-  <link rel="stylesheet" href="css/style.css?v=0e5c3f99">
+  <link rel="stylesheet" href="css/theme.css?v=41b15e8f">
+  <link rel="stylesheet" href="css/style.css?v=41b15e8f">
 </head>
 <body>
   <div id="gate" hidden>
@@ -139,7 +139,7 @@
           <summary>How it picks</summary>
           <ol>
             <li>Players marked In come first and are never rested. Players marked Out are skipped and listed last in Next in line. War off in game is only shown, since it's often out of date.</li>
-            <li>Grouped by attacks used (last 8 wars): reliable 80%+, fine 50–80%, shaky under 50%. New players count as fine if active this season, but wait 2 days after joining: they may still be in another clan's war.</li>
+            <li>Grouped by attacks used (last 6 wars): reliable 80%+, fine 50–80%, shaky under 50%. New players count as fine if active this season, but wait 2 days after joining: they may still be in another clan's war.</li>
             <li>In a group: hit score first (new stars; ×1.25 stronger base, ×0.75 or ×0.5 weaker), then town hall and heroes.</li>
             <li>War size: biggest that ready players fill.</li>
           </ol>
@@ -202,13 +202,12 @@
 
       <section id="panel-stats" role="tabpanel" aria-labelledby="tab-stats" hidden>
         <div class="section-head">
-          <h2 id="players-title">Player stats</h2>
+          <h2 id="players-title">Last 6 wars</h2>
           <label class="check"><input type="checkbox" id="show-former"> Former members</label>
         </div>
         <p class="muted" id="players-note"></p>
         <div class="filters" id="players-filters" role="group" aria-label="Filter players"></div>
-        <p class="muted legend"><span class="lg"><b>Last 6:</b></span>
-          <span class="lg"><span class="dot full"></span>all attacks</span>
+        <p class="muted legend"><span class="lg"><span class="dot full"></span>all attacks</span>
           <span class="lg"><span class="dot part"></span>some</span>
           <span class="lg"><span class="dot none"></span>none</span>
           <span class="lg"><span class="dot out"></span>not in war</span></p>
@@ -258,7 +257,7 @@
   </div>
 
   <noscript><p style="padding:1rem">This page needs JavaScript.</p></noscript>
-  <script type="module" src="js/app.js?v=0e5c3f99"></script>
+  <script type="module" src="js/app.js?v=41b15e8f"></script>
   <!-- Cloudflare Web Analytics: anonymous visit counts, no cookies. The token is public by design. -->
   <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "67a08811f0ae4e17a23b162bc6018cb6"}'></script>
 </body>

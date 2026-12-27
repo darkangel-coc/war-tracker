@@ -236,6 +236,7 @@ td.num, th.num { text-align: right; }
 .ok { color: var(--table-good); font-weight: 700; }
 .def-wiped { opacity: .55; } /* the enemy 3-starred this base: muted, so the ones that held (normal star colour) stand out */
 .missed { color: var(--table-bad); } /* red is enough: bold made "not used" look bigger than the other cells */
+.some-missed { color: var(--table-star); } /* Stats: some attacks missed, not enough for red */
 td.dim.missed { color: var(--table-bad); }
 .bar { display: inline-block; width: 70px; height: 9px; background: var(--table-head-bg); border-radius: 99px; vertical-align: middle; margin-right: .5rem; overflow: hidden; }
 .bar > span { display: block; height: 100%; background: var(--table-good); }
