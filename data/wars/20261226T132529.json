@@ -48,8 +48,11 @@
             "duration": 112
           }
         ],
-        "opponentAttacks": 0,
-        "defense": null
+        "opponentAttacks": 1,
+        "defense": {
+          "stars": 3,
+          "destructionPercentage": 100
+        }
       },
       {
         "tag": "#QCYJJYLUJ",
@@ -111,8 +114,11 @@
             "duration": 166
           }
         ],
-        "opponentAttacks": 0,
-        "defense": null
+        "opponentAttacks": 1,
+        "defense": {
+          "stars": 3,
+          "destructionPercentage": 100
+        }
       },
       {
         "tag": "#Y9LRU2C9",
@@ -373,7 +379,7 @@
             "duration": 126
           }
         ],
-        "opponentAttacks": 5,
+        "opponentAttacks": 6,
         "defense": {
           "stars": 2,
           "destructionPercentage": 84
@@ -588,9 +594,9 @@
     "name": "BUGIS BERSATU",
     "clanLevel": 25,
     "badge": "https://api-assets.clashofclans.com/badges/200/d1kPkqwQDxDHdqUrqUxuhj_WvT6JlyS1QsDGothUjb0.png",
-    "stars": 68,
-    "destructionPercentage": 91.36,
-    "attacks": 31,
+    "stars": 74,
+    "destructionPercentage": 99.36,
+    "attacks": 34,
     "members": [
       {
         "tag": "#G9YGULP90",
