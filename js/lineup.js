@@ -9,6 +9,9 @@
 //     but are listed by strength like everyone else. Same expiry as the In marks.
 //  0d. Players a leader unticked (dropped) are never picked and do not count as ready; they wait in Next in line
 //     (not on the Out list). A set-in wins over it. Same expiry as the In marks.
+//  0e. Players who joined (or came back) less than NEW_MEMBER_HOURS ago are held back: they may still be in a war with
+//     their last clan, which the API does not show. Not picked, not counted ready, listed in next in line. A leader
+//     can still set them in or tick them in.
 //  1. Players with 2+ of the recent wars (last WINDOW finished wars) are grouped by attack reliability:
 //       tier 0  reliable  used >= 80% of attacks
 //       tier 1  fine      50%-80%
@@ -41,10 +44,11 @@
 //  4. The picked players are listed strongest first, which is the suggested map order.
 //  5. Everyone else is "next in line", in the same order.
 
-import { statsFromWars, isEnded, newStarsByOrder, roundPct } from './stats.js?v=64959619';
-import { joinInfo, fmtDay } from './players.js?v=64959619';
+import { statsFromWars, isEnded, newStarsByOrder, roundPct } from './stats.js?v=f1ae1ac1';
+import { joinInfo, fmtDay } from './players.js?v=f1ae1ac1';
 
 export const WINDOW = 8;
+export const NEW_MEMBER_HOURS = 48; // a war is about 47 hours with its preparation day
 export const RELIABLE_AT = 0.8;
 export const FINE_AT = 0.5;
 const TIER = { reliable: 0, fine: 1, limited: 1, new: 1, absent: 1, shaky: 2, inactive: 3 };
@@ -186,6 +190,10 @@ function historyText(p, windowWars) {
 
 const capitalize = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 
+/** Joined or came back less than NEW_MEMBER_HOURS ago. The join time is when a fetch first saw them. */
+export const justJoined = (join, now) => (join?.kind === 'new' || join?.kind === 'returning')
+  && now - Date.parse(join.since) < NEW_MEMBER_HOURS * 3600000;
+
 /** Short parts joined by " · ": why they are in, or why they are next in line. Starts with a capital, like the other lines. */
 export function explain(p, windowWars, picked) {
   const parts = [...new Set(explainParts(p, windowWars, picked).split(' · '))]; // a part twice (rotated in repeats "war off") shows once
@@ -208,6 +216,7 @@ function explainParts(p, windowWars, picked) {
   if (p.pinned) return join(picked ? 'Set in' : 'Set in, no room', strength);
   if (p.dropped) return join('Removed', strength);
   if (p.added) return join(picked ? 'Added' : 'Added, no room', strength);
+  if (p.held) return join(historyText(p, windowWars), 'may be in a war');
   if (p.rested) return join(`Resting: ${p.streak} wars in a row`, strength);
   if (p.rotatedIn) return join('Rotated in', explainParts({ ...p, rotatedIn: false }, windowWars, true));
   if (LITTLE_HISTORY.has(p.status) || p.status === 'inactive') {
@@ -223,7 +232,7 @@ function explainParts(p, windowWars, picked) {
   }
 }
 
-export function buildLineup({ members, wars, teamSize, window = WINDOW, roster = null, rotateAfter = ROTATE_AFTER, inactive = new Set(), pinned = new Set(), added = new Set(), dropped = new Set(), out = new Set() }) {
+export function buildLineup({ members, wars, teamSize, window = WINDOW, roster = null, rotateAfter = ROTATE_AFTER, inactive = new Set(), pinned = new Set(), added = new Set(), dropped = new Set(), out = new Set(), now = Date.now() }) {
   const ended = wars.filter(isEnded).sort((a, b) => b.id.localeCompare(a.id));
   const recent = ended.slice(0, window);
   const stats = new Map(statsFromWars(recent).map((s) => [s.tag, s]));
@@ -231,6 +240,7 @@ export function buildLineup({ members, wars, teamSize, window = WINDOW, roster =
 
   const players = members.map((m) => {
     const stat = stats.get(m.tag) ?? null;
+    const joined = joinInfo(roster, m.tag);
     let status = classify(stat, recent.length);
     const active = useActivity && typeof m.attackWins === 'number' ? m.attackWins > 0 : null;
     if (LITTLE_HISTORY.has(status) && (active === false || inactive.has(m.tag))) status = 'inactive';
@@ -243,7 +253,8 @@ export function buildLineup({ members, wars, teamSize, window = WINDOW, roster =
       warStars: m.warStars ?? 0,
       attackWins: m.attackWins ?? null,
       active,
-      join: joinInfo(roster, m.tag),
+      join: joined,
+      held: justJoined(joined, now) && !pinned.has(m.tag), // too new to pick, unless a leader sets them in or ticks them
       warOff: isOptedOut(m),
       hit: hitStats(recent, m.tag),
       streak: playStreak(ended, m.tag),
@@ -262,16 +273,17 @@ export function buildLineup({ members, wars, teamSize, window = WINDOW, roster =
   // Marked out by a leader: never picked and not counted ready; listed last in next in line (a tick in clears the mark)
   const outPlayers = players.filter((p) => out.has(p.tag)).map((p) => ({ ...p, out: true }))
     .sort((a, b) => b.townHallLevel - a.townHallLevel || a.name.localeCompare(b.name));
-  const natural = players.filter((p) => !out.has(p.tag)).sort((a, b) => b.pinned - a.pinned || byPick(a, b));
+  const held = players.filter((p) => p.held && !out.has(p.tag)).sort(byPick);
+  const natural = players.filter((p) => !p.held && !out.has(p.tag)).sort((a, b) => b.pinned - a.pinned || byPick(a, b));
   const readyCount = natural.filter((p) => p.tier <= 1 || p.pinned).length; // the rules' count: ticks never move the suggested size
   const size = Math.max(0, Math.min(teamSize, natural.length));
   // A leader's ticks then change the count: a player ticked in joins on top, one unticked leaves and nobody fills the spot
-  let picks = [...natural.slice(0, size).filter((p) => !p.dropped), ...natural.slice(size).filter((p) => p.added)];
+  let picks = [...natural.slice(0, size).filter((p) => !p.dropped), ...[...natural.slice(size), ...held].filter((p) => p.added)];
   const pickedTags = new Set(picks.map((p) => p.tag));
-  let rest = [...natural.filter((p) => !pickedTags.has(p.tag) && !p.dropped), ...natural.filter((p) => p.dropped)];
+  let rest = [...[...natural, ...held].filter((p) => !pickedTags.has(p.tag) && !p.dropped), ...[...natural, ...held].filter((p) => p.dropped)];
   let rested = [];
   if (rotateAfter > 0) {
-    const waiting = rest.filter((p) => p.tier <= 1 && !p.dropped);
+    const waiting = rest.filter((p) => p.tier <= 1 && !p.dropped && !p.held);
     const tired = picks.filter((p) => !p.pinned && !p.added && p.streak >= rotateAfter)
       .sort((a, b) => b.streak - a.streak || byStrength(b, a));
     const swaps = Math.min(waiting.length, tired.length);
@@ -288,7 +300,7 @@ export function buildLineup({ members, wars, teamSize, window = WINDOW, roster =
   const lineup = picks.sort((a, b) => b.pinned - a.pinned || byStrength(a, b)).map((p, i) => ({ ...p, position: i + 1, reason: explain(p, recent.length, true) }));
   const bench = [...rested, ...rest, ...outPlayers].map((p) => ({ ...p, reason: explain(p, recent.length, false) }));
   const ready = readyCount;
-  const waiting = bench.filter((p) => p.tier <= 1 && !p.dropped && !p.out).length; // ready, left out only by the size
+  const waiting = bench.filter((p) => p.tier <= 1 && !p.dropped && !p.out && !p.held).length; // ready, left out only by the size
   return { lineup, bench, windowWars: recent.length, teamSize: size, rotated: rested.length, ready, waiting, suggestedSize: suggestSize(ready) };
 }
 

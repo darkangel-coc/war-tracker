@@ -41,6 +41,7 @@ footer > .remind-accounts + p { padding-top: .5rem; }
 /* a dot between the visible items only, so an empty date never leaves a stray dot */
 .updated-line > span:not([hidden]):not(:empty) ~ span:not([hidden])::before { content: '·'; margin-right: .4rem; }
 #refresh { font-size: inherit; }
+.missed .refresh-btn:not(:disabled) { color: inherit; } /* in the red "War ended" note: gold on red clashed, the underline shows it is a link */
 .refresh-btn:disabled { color: var(--muted); text-decoration: none; cursor: default; }
 .refresh-btn .spin { display: inline-block; color: var(--gold); font-size: 1.1em; line-height: 1; animation: spin 1s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
@@ -349,7 +350,7 @@ input[type=checkbox] { width: 1.15rem; height: 1.15rem; accent-color: var(--gold
 .matchup-head { display: flex; justify-content: space-between; gap: .5rem; flex-wrap: wrap; }
 .matchup-head b { color: var(--gold); }
 .matchup-track { position: relative; height: 8px; margin: .55rem 0 .35rem; border-radius: 99px; background: rgba(255,255,255,.12); }
-.matchup-mid { position: absolute; left: 50%; top: -3px; bottom: -3px; width: 2px; background: rgba(255,255,255,.35); }
+.matchup-mid { position: absolute; left: 50%; top: -3px; bottom: -3px; width: 2px; background: rgba(255,255,255,.35); transform: translateX(-50%); }
 .matchup-dot { position: absolute; top: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: var(--gold); border: 2px solid var(--bg-edge); }
 .matchup-dot.even { background: #7ed957; }
 .matchup-ends { display: flex; justify-content: space-between; color: var(--muted); font-size: .8rem; }

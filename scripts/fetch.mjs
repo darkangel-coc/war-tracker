@@ -126,7 +126,7 @@ async function saveWarPlan({ dataDir, currentId, marks, now, log }) {
   const live = (list) => new Set(livePins(list ?? [], wars.filter((w) => w.id !== war.id)).map((m) => m.tag));
   const inactive = new Set(checkInList({ members, wars, roster, activity, now: new Date(now) }).list.map((p) => p.tag));
   const { lineup } = buildLineup({
-    members: members.filter((m) => !out.has(m.tag)), wars, teamSize: war.teamSize, roster, rotateAfter: 0, inactive,
+    members: members.filter((m) => !out.has(m.tag)), wars, teamSize: war.teamSize, roster, rotateAfter: 0, inactive, now,
     pinned: live(marks.in),
     added: live(marks.add), // the lineup checkbox: ticked in or unticked out by hand
     dropped: live(marks.drop),

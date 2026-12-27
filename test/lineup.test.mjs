@@ -416,3 +416,29 @@ test('the reason has at most 2 parts and never repeats one (rotated in, war off)
   const fill = explain({ status: 'shaky', warOff: true, lastUsed: 0, hit: { hits: 2, score: 0.3, up: 1 }, heroPct: 0.4, stat: { wars: 3 } }, 3, true);
   assert.equal(fill, 'Fill-in · skipped last war');
 });
+
+test('joined under 2 days ago: held back in next in line and not counted ready, unless a leader puts them in', async () => {
+  const { buildLineup: build } = await import('../js/lineup.js');
+  const now = Date.parse('2026-12-27T15:00:00Z');
+  const mem = (tag, townHallLevel) => ({ tag, name: tag, role: 'member', townHallLevel, heroes: [], warStars: 0, attackWins: 5 });
+  const members = [...[1, 2, 3, 4, 5].map((n) => mem(`#OLD${n}`, 12)), mem('#NEW', 17), mem('#BACK', 17), mem('#DAY', 16)];
+  const roster = { trackingSince: '2026-12-16T20:00:00Z', players: {
+    '#NEW': { stints: [{ joined: '2026-12-27T05:00:00Z', left: null }] },
+    '#BACK': { stints: [{ joined: null, left: '2026-12-20T05:00:00Z' }, { joined: '2026-12-27T05:00:00Z', left: null }] },
+    '#DAY': { stints: [{ joined: '2026-12-25T14:00:00Z', left: null }] },
+  } };
+  const go = (extra = {}) => build({ members, wars: [], teamSize: 10, roster, now, ...extra });
+  const tags = (list) => list.map((p) => p.tag);
+  const r = go();
+  assert.equal(r.ready, 6); // five regulars and the one past 2 days
+  assert.ok(tags(r.lineup).includes('#DAY'));
+  assert.deepEqual(tags(r.bench).sort(), ['#BACK', '#NEW']); // not even as fill-ins, though the war has room
+  assert.match(r.bench.find((p) => p.tag === '#NEW').reason, /^New \(.*\) · may be in a war$/);
+  assert.equal(r.waiting, 0);
+  assert.ok(!tags(go({ now: now + 24 * 3600000 }).lineup).includes('#NEW')); // 34 hours in: still held
+  assert.ok(tags(go({ pinned: new Set(['#NEW']) }).lineup).includes('#NEW'));
+  const ticked = go({ added: new Set(['#NEW']) });
+  assert.ok(tags(ticked.lineup).includes('#NEW'));
+  assert.equal(ticked.ready, 6); // a tick never moves the count
+  assert.ok(tags(go({ now: now + 48 * 3600000 }).lineup).includes('#NEW')); // 2 days later they are picked as usual
+});

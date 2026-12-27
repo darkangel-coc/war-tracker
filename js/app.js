@@ -1,11 +1,11 @@
-import { CONFIG } from './config.js?v=64959619';
-import { hashPassphrase } from './hash.js?v=64959619';
-import { isClanMember, normalizeTag } from './gate.js?v=64959619';
-import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck, defenseInfo, estimateDefense, needsFinalCheck } from './stats.js?v=64959619';
-import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=64959619';
-import { buildLineup, livePins, activityUsable, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=64959619';
-import { checkInList, lastActive, lastActiveText, activityIsMinimum } from './checkin.js?v=64959619';
-import { joinInfo, membershipText, thUpgrades, fmtDay, playerWars } from './players.js?v=64959619';
+import { CONFIG } from './config.js?v=f1ae1ac1';
+import { hashPassphrase } from './hash.js?v=f1ae1ac1';
+import { isClanMember, normalizeTag } from './gate.js?v=f1ae1ac1';
+import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck, defenseInfo, estimateDefense, needsFinalCheck } from './stats.js?v=f1ae1ac1';
+import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=f1ae1ac1';
+import { buildLineup, livePins, activityUsable, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=f1ae1ac1';
+import { checkInList, lastActive, lastActiveText, activityIsMinimum } from './checkin.js?v=f1ae1ac1';
+import { joinInfo, membershipText, thUpgrades, fmtDay, playerWars } from './players.js?v=f1ae1ac1';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -897,7 +897,7 @@ function renderLineup() {
   renderSizeHint(ready, suggestedSize, lineup.length, waiting);
   const notes = [
     !lineupView.members.length ? 'No members yet' : windowWars ? `Based on the last ${windowWars} war${windowWars === 1 ? '' : 's'}` : 'Ranked by town hall and heroes until wars finish',
-    lineup.length < lineupView.teamSize ? `only ${available.length} available` : '',
+    lineup.length < lineupView.teamSize ? `only ${available.length - bench.filter((p) => p.held).length} available` : '',
     lineupView.pinned.size ? h('span', {}, `${lineupView.pinned.size} set in`, lineupView.pinned.size > lineupView.teamSize ? h('span', { class: 'nudge-text' }, ', more than the war size') : lineupView.pinned.size >= 0.8 * lineupView.teamSize ? h('span', { class: 'nudge-text' }, ', almost the whole war') : null) : '',
     rotated ? `${rotated} resting` : '',
   ].filter(Boolean);
@@ -939,7 +939,7 @@ function renderMatchup(box, ours, theirs) {
   const higher = m.diff > 0;
   const verdict = m.band === 'even' ? 'Evenly matched'
     : `${higher ? 'We are' : 'They are'} ${m.band === 'slight' ? 'a bit' : 'clearly'} higher`;
-  const at = 50 + Math.max(-2, Math.min(2, m.diff)) * 25; // marker: left = them higher, right = us higher
+  const at = m.band === 'even' ? 50 : 50 + Math.max(-2, Math.min(2, m.diff)) * 25; // even: on the line, like the wording; marker: left = them higher, right = us higher
   box.hidden = false;
   box.replaceChildren(
     h('div', { class: 'matchup-head' }, h('b', {}, 'Town halls'), h('span', {}, verdict)),
@@ -1559,11 +1559,12 @@ function setupCurrent(wars, members) {
     wars.length ? h('a', { href: '#past' }, 'See the last war') : 'No wars yet');
 }
 
+const RESULTS_SHOWN = 3; // rows in the Results table; the dropdown below it has every war
 function renderResults(past, pick) {
   const rec = warRecord(past);
   $('record').textContent = `${rec.win} won · ${rec.loss} lost · ${rec.draw} drawn`;
   const label = { win: 'Win', loss: 'Loss', draw: 'Draw' };
-  const rows = past.map((w) => {
+  const rows = past.slice(0, RESULTS_SHOWN).map((w) => {
     const r = summaryResult(w);
     return h('tr', {},
       h('td', { class: 'sticky-col' }, h('button', { class: 'linkbtn', title: 'Show this war below', on: { click: () => pick(w.id) } }, fmtWarDay(w.startTime))),
