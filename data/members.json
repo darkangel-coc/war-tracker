@@ -223,7 +223,7 @@
       "warStars": 1072,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 3447,
+      "donations": 3525,
       "donationsReceived": 5042,
       "heroes": [
         {
@@ -597,7 +597,7 @@
         },
         {
           "name": "Dragon Duke",
-          "level": 22,
+          "level": 23,
           "maxLevel": 30
         }
       ]
@@ -736,10 +736,10 @@
       "name": "danlaps23",
       "role": "admin",
       "townHallLevel": 18,
-      "warStars": 1984,
+      "warStars": 1987,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 1177,
+      "donations": 1182,
       "donationsReceived": 747,
       "heroes": [
         {
@@ -1079,7 +1079,7 @@
       "warPreference": "in",
       "attackWins": 0,
       "donations": 330,
-      "donationsReceived": 2416,
+      "donationsReceived": 2499,
       "heroes": [
         {
           "name": "Barbarian King",
