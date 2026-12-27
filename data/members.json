@@ -525,7 +525,7 @@
       "warPreference": "in",
       "attackWins": 0,
       "donations": 925,
-      "donationsReceived": 1803,
+      "donationsReceived": 1856,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -607,10 +607,10 @@
       "name": "LISTER#26",
       "role": "admin",
       "townHallLevel": 16,
-      "warStars": 1982,
+      "warStars": 1983,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 681,
+      "donations": 734,
       "donationsReceived": 767,
       "heroes": [
         {
@@ -979,7 +979,7 @@
         },
         {
           "name": "Minion Prince",
-          "level": 60,
+          "level": 61,
           "maxLevel": 100
         },
         {
@@ -1422,7 +1422,7 @@
         },
         {
           "name": "Royal Champion",
-          "level": 9,
+          "level": 10,
           "maxLevel": 60
         },
         {
