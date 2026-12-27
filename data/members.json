@@ -865,10 +865,10 @@
       "name": "One Autumn Leaf",
       "role": "admin",
       "townHallLevel": 16,
-      "warStars": 267,
+      "warStars": 273,
       "warPreference": "out",
       "attackWins": 0,
-      "donations": 38,
+      "donations": 85,
       "donationsReceived": 0,
       "heroes": [
         {
@@ -1327,7 +1327,7 @@
       "warPreference": "in",
       "attackWins": 0,
       "donations": 0,
-      "donationsReceived": 0,
+      "donationsReceived": 47,
       "heroes": [
         {
           "name": "Barbarian King",
