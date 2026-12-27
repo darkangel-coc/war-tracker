@@ -1,6 +1,22 @@
 {
   "wars": [
     {
+      "id": "20261228T133133",
+      "state": "preparation",
+      "startTime": "2026-12-28T13:31:33Z",
+      "endTime": "2026-12-29T13:31:33Z",
+      "teamSize": 20,
+      "attacksPerMember": 2,
+      "opponentName": "ENJOY_AJA",
+      "clanStars": 0,
+      "opponentStars": 0,
+      "clanDestruction": 0,
+      "opponentDestruction": 0,
+      "opponentBadge": "https://api-assets.clashofclans.com/badges/200/AjxsL28reOuqvDDK2to3vOY1QD4yZNrBUuVxgvoDvts.png",
+      "attacksUsed": 0,
+      "attacksAvailable": 40
+    },
+    {
       "id": "20261226T132529",
       "state": "warEnded",
       "startTime": "2026-12-26T13:25:29Z",
