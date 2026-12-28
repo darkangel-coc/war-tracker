@@ -1118,7 +1118,7 @@
       "name": "C9ll911",
       "role": "admin",
       "townHallLevel": 14,
-      "warStars": 560,
+      "warStars": 566,
       "warPreference": "in",
       "attackWins": 0,
       "donations": 60,
@@ -1136,7 +1136,7 @@
         },
         {
           "name": "Grand Warden",
-          "level": 52,
+          "level": 53,
           "maxLevel": 90
         },
         {
