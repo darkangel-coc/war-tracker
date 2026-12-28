@@ -517,49 +517,6 @@
       ]
     },
     {
-      "tag": "#UCL2J2Y9",
-      "name": "Chariray13",
-      "role": "admin",
-      "townHallLevel": 15,
-      "warStars": 953,
-      "warPreference": "in",
-      "attackWins": 0,
-      "donations": 925,
-      "donationsReceived": 1969,
-      "heroes": [
-        {
-          "name": "Barbarian King",
-          "level": 85,
-          "maxLevel": 115
-        },
-        {
-          "name": "Archer Queen",
-          "level": 87,
-          "maxLevel": 115
-        },
-        {
-          "name": "Grand Warden",
-          "level": 62,
-          "maxLevel": 90
-        },
-        {
-          "name": "Royal Champion",
-          "level": 33,
-          "maxLevel": 60
-        },
-        {
-          "name": "Minion Prince",
-          "level": 61,
-          "maxLevel": 100
-        },
-        {
-          "name": "Dragon Duke",
-          "level": 10,
-          "maxLevel": 30
-        }
-      ]
-    },
-    {
       "tag": "#GRQLL9G0Y",
       "name": "Breezy",
       "role": "admin",
@@ -598,6 +555,49 @@
         {
           "name": "Dragon Duke",
           "level": 23,
+          "maxLevel": 30
+        }
+      ]
+    },
+    {
+      "tag": "#UCL2J2Y9",
+      "name": "Chariray13",
+      "role": "admin",
+      "townHallLevel": 15,
+      "warStars": 953,
+      "warPreference": "in",
+      "attackWins": 0,
+      "donations": 925,
+      "donationsReceived": 1969,
+      "heroes": [
+        {
+          "name": "Barbarian King",
+          "level": 85,
+          "maxLevel": 115
+        },
+        {
+          "name": "Archer Queen",
+          "level": 87,
+          "maxLevel": 115
+        },
+        {
+          "name": "Grand Warden",
+          "level": 62,
+          "maxLevel": 90
+        },
+        {
+          "name": "Royal Champion",
+          "level": 33,
+          "maxLevel": 60
+        },
+        {
+          "name": "Minion Prince",
+          "level": 61,
+          "maxLevel": 100
+        },
+        {
+          "name": "Dragon Duke",
+          "level": 10,
           "maxLevel": 30
         }
       ]
