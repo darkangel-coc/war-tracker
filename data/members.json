@@ -94,7 +94,7 @@
       "warStars": 2478,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 86,
+      "donations": 259,
       "donationsReceived": 55,
       "heroes": [
         {
@@ -173,6 +173,49 @@
       ]
     },
     {
+      "tag": "#CQP0G0CJ",
+      "name": "kidflash⚡️",
+      "role": "admin",
+      "townHallLevel": 17,
+      "warStars": 1742,
+      "warPreference": "in",
+      "attackWins": 0,
+      "donations": 58,
+      "donationsReceived": 346,
+      "heroes": [
+        {
+          "name": "Barbarian King",
+          "level": 93,
+          "maxLevel": 115
+        },
+        {
+          "name": "Archer Queen",
+          "level": 91,
+          "maxLevel": 115
+        },
+        {
+          "name": "Grand Warden",
+          "level": 70,
+          "maxLevel": 90
+        },
+        {
+          "name": "Royal Champion",
+          "level": 45,
+          "maxLevel": 60
+        },
+        {
+          "name": "Minion Prince",
+          "level": 77,
+          "maxLevel": 100
+        },
+        {
+          "name": "Dragon Duke",
+          "level": 17,
+          "maxLevel": 30
+        }
+      ]
+    },
+    {
       "tag": "#QUJV9UGYP",
       "name": "ChLoBeNa",
       "role": "admin",
@@ -211,49 +254,6 @@
         {
           "name": "Dragon Duke",
           "level": 25,
-          "maxLevel": 30
-        }
-      ]
-    },
-    {
-      "tag": "#CQP0G0CJ",
-      "name": "kidflash⚡️",
-      "role": "admin",
-      "townHallLevel": 17,
-      "warStars": 1742,
-      "warPreference": "in",
-      "attackWins": 0,
-      "donations": 58,
-      "donationsReceived": 173,
-      "heroes": [
-        {
-          "name": "Barbarian King",
-          "level": 93,
-          "maxLevel": 115
-        },
-        {
-          "name": "Archer Queen",
-          "level": 91,
-          "maxLevel": 115
-        },
-        {
-          "name": "Grand Warden",
-          "level": 70,
-          "maxLevel": 90
-        },
-        {
-          "name": "Royal Champion",
-          "level": 45,
-          "maxLevel": 60
-        },
-        {
-          "name": "Minion Prince",
-          "level": 77,
-          "maxLevel": 100
-        },
-        {
-          "name": "Dragon Duke",
-          "level": 17,
           "maxLevel": 30
         }
       ]
