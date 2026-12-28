@@ -248,7 +248,7 @@
         },
         {
           "name": "Minion Prince",
-          "level": 76,
+          "level": 77,
           "maxLevel": 100
         },
         {
@@ -1075,7 +1075,7 @@
       "name": "marc",
       "role": "admin",
       "townHallLevel": 15,
-      "warStars": 507,
+      "warStars": 513,
       "warPreference": "in",
       "attackWins": 0,
       "donations": 0,
@@ -1412,7 +1412,7 @@
         },
         {
           "name": "Archer Queen",
-          "level": 67,
+          "level": 68,
           "maxLevel": 115
         },
         {
