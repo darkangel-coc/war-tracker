@@ -1,11 +1,11 @@
-import { CONFIG } from './config.js?v=8719c6fd';
-import { hashPassphrase } from './hash.js?v=8719c6fd';
-import { isClanMember, normalizeTag } from './gate.js?v=8719c6fd';
-import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck, defenseInfo, estimateDefense, needsFinalCheck, recentWars } from './stats.js?v=8719c6fd';
-import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=8719c6fd';
-import { WINDOW, RELIABLE_AT, FINE_AT, buildLineup, livePins, activityUsable, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=8719c6fd';
-import { checkInList, lastActive, lastActiveText, activityIsMinimum } from './checkin.js?v=8719c6fd';
-import { joinInfo, membershipText, thUpgrades, fmtDay, playerWars } from './players.js?v=8719c6fd';
+import { CONFIG } from './config.js?v=09c40c3b';
+import { hashPassphrase } from './hash.js?v=09c40c3b';
+import { isClanMember, normalizeTag } from './gate.js?v=09c40c3b';
+import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck, defenseInfo, estimateDefense, needsFinalCheck, recentWars } from './stats.js?v=09c40c3b';
+import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=09c40c3b';
+import { WINDOW, RELIABLE_AT, FINE_AT, buildLineup, livePins, activityUsable, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=09c40c3b';
+import { checkInList, lastActive, lastActiveText, activityIsMinimum } from './checkin.js?v=09c40c3b';
+import { joinInfo, membershipText, thUpgrades, fmtDay, playerWars } from './players.js?v=09c40c3b';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -1480,9 +1480,8 @@ function setupCheckIn(wars, members, roster, activity) {
   $('checkin').hidden = !isLeader;
   if (!isLeader) return;
 
-  const { list, seasonDay, tooEarly, noData } = checkInList({ members, wars, roster, activity });
-  const season = noData ? 'Season data loading' : tooEarly ? `Season day ${seasonDay} (idle only)` : `Season day ${seasonDay}`;
-  $('checkin-note').textContent = `${season} · ${list.length ? `${list.length} inactive` : 'none inactive'}`;
+  const { list, noData } = checkInList({ members, wars, roster, activity });
+  $('checkin-note').textContent = list.length ? `${list.length} inactive` : noData ? 'Season data loading' : 'None inactive';
 
   $('checkin-wrap').hidden = !list.length;
   $('checkin-table').replaceChildren(
