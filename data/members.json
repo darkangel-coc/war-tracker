@@ -1033,44 +1033,6 @@
       ]
     },
     {
-      "tag": "#2Q0LVCYV0",
-      "name": "leafar",
-      "role": "admin",
-      "townHallLevel": 14,
-      "warStars": 4772,
-      "warPreference": "in",
-      "attackWins": 0,
-      "donations": 111,
-      "donationsReceived": 1212,
-      "heroes": [
-        {
-          "name": "Barbarian King",
-          "level": 76,
-          "maxLevel": 115
-        },
-        {
-          "name": "Archer Queen",
-          "level": 75,
-          "maxLevel": 115
-        },
-        {
-          "name": "Grand Warden",
-          "level": 52,
-          "maxLevel": 90
-        },
-        {
-          "name": "Royal Champion",
-          "level": 25,
-          "maxLevel": 60
-        },
-        {
-          "name": "Minion Prince",
-          "level": 50,
-          "maxLevel": 100
-        }
-      ]
-    },
-    {
       "tag": "#YVRRVVU9J",
       "name": "marc",
       "role": "admin",
@@ -1110,6 +1072,44 @@
           "name": "Dragon Duke",
           "level": 10,
           "maxLevel": 30
+        }
+      ]
+    },
+    {
+      "tag": "#2Q0LVCYV0",
+      "name": "leafar",
+      "role": "admin",
+      "townHallLevel": 14,
+      "warStars": 4772,
+      "warPreference": "in",
+      "attackWins": 0,
+      "donations": 111,
+      "donationsReceived": 1212,
+      "heroes": [
+        {
+          "name": "Barbarian King",
+          "level": 76,
+          "maxLevel": 115
+        },
+        {
+          "name": "Archer Queen",
+          "level": 75,
+          "maxLevel": 115
+        },
+        {
+          "name": "Grand Warden",
+          "level": 52,
+          "maxLevel": 90
+        },
+        {
+          "name": "Royal Champion",
+          "level": 25,
+          "maxLevel": 60
+        },
+        {
+          "name": "Minion Prince",
+          "level": 50,
+          "maxLevel": 100
         }
       ]
     },
@@ -1504,34 +1504,6 @@
       ]
     },
     {
-      "tag": "#R0JRJJLL9",
-      "name": "Papi P.",
-      "role": "member",
-      "townHallLevel": 10,
-      "warStars": 45,
-      "warPreference": "in",
-      "attackWins": 0,
-      "donations": 20,
-      "donationsReceived": 66,
-      "heroes": [
-        {
-          "name": "Barbarian King",
-          "level": 35,
-          "maxLevel": 115
-        },
-        {
-          "name": "Archer Queen",
-          "level": 39,
-          "maxLevel": 115
-        },
-        {
-          "name": "Minion Prince",
-          "level": 16,
-          "maxLevel": 100
-        }
-      ]
-    },
-    {
       "tag": "#GQ0QLU9YQ",
       "name": "kiffy",
       "role": "member",
@@ -1561,6 +1533,34 @@
           "name": "Grand Warden",
           "level": 1,
           "maxLevel": 90
+        }
+      ]
+    },
+    {
+      "tag": "#R0JRJJLL9",
+      "name": "Papi P.",
+      "role": "member",
+      "townHallLevel": 10,
+      "warStars": 45,
+      "warPreference": "in",
+      "attackWins": 0,
+      "donations": 20,
+      "donationsReceived": 66,
+      "heroes": [
+        {
+          "name": "Barbarian King",
+          "level": 35,
+          "maxLevel": 115
+        },
+        {
+          "name": "Archer Queen",
+          "level": 39,
+          "maxLevel": 115
+        },
+        {
+          "name": "Minion Prince",
+          "level": 16,
+          "maxLevel": 100
         }
       ]
     },
