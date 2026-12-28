@@ -5,11 +5,11 @@
       "name": "wayne",
       "role": "coLeader",
       "townHallLevel": 19,
-      "warStars": 2553,
+      "warStars": 2556,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 0,
-      "donationsReceived": 45,
+      "donations": 88,
+      "donationsReceived": 49,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -91,11 +91,11 @@
       "name": "Flash⚡️",
       "role": "coLeader",
       "townHallLevel": 18,
-      "warStars": 2475,
+      "warStars": 2478,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 0,
-      "donationsReceived": 0,
+      "donations": 86,
+      "donationsReceived": 55,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -220,11 +220,11 @@
       "name": "kidflash⚡️",
       "role": "admin",
       "townHallLevel": 17,
-      "warStars": 1736,
+      "warStars": 1742,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 0,
-      "donationsReceived": 0,
+      "donations": 58,
+      "donationsReceived": 173,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -253,7 +253,7 @@
         },
         {
           "name": "Dragon Duke",
-          "level": 16,
+          "level": 17,
           "maxLevel": 30
         }
       ]
