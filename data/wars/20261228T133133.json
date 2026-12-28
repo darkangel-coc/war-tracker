@@ -21,8 +21,11 @@
         "townhallLevel": 14,
         "mapPosition": 18,
         "attacks": [],
-        "opponentAttacks": 0,
-        "defense": null
+        "opponentAttacks": 1,
+        "defense": {
+          "stars": 3,
+          "destructionPercentage": 100
+        }
       },
       {
         "tag": "#88QP9G9J8",
@@ -336,9 +339,9 @@
     "name": "ENJOY_AJA",
     "clanLevel": 27,
     "badge": "https://api-assets.clashofclans.com/badges/200/AjxsL28reOuqvDDK2to3vOY1QD4yZNrBUuVxgvoDvts.png",
-    "stars": 12,
-    "destructionPercentage": 20,
-    "attacks": 4,
+    "stars": 15,
+    "destructionPercentage": 25,
+    "attacks": 5,
     "members": [
       {
         "tag": "#PVJGYR2GG",
