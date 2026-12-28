@@ -2,10 +2,10 @@
   "players": {
     "#RJVYJYGY": {
       "watchingSince": "2026-12-16T21:05:49Z",
-      "lastActive": "2026-12-27T18:05:49Z",
+      "lastActive": "2026-12-28T12:05:46Z",
       "sig": {
         "d": 0,
-        "r": 0,
+        "r": 45,
         "b": 5000,
         "x": 264,
         "a": 0,
@@ -212,9 +212,9 @@
     },
     "#QCYJJYLUJ": {
       "watchingSince": "2026-12-16T21:05:49Z",
-      "lastActive": "2026-12-27T23:05:56Z",
+      "lastActive": "2026-12-28T12:05:46Z",
       "sig": {
-        "d": 0,
+        "d": 45,
         "r": 0,
         "b": 3076,
         "x": 223,
