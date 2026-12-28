@@ -59,6 +59,28 @@ test('early in the season, season numbers are ignored', () => {
   assert.equal(r.list.length, 0);
 });
 
+test('early in the season, being idle 7+ days is enough on its own, so a season reset does not clear the list', () => {
+  const activity = { players: {
+    '#IDLE': { watchingSince: '2026-12-16T21:05:49Z', lastActive: null }, // never seen active
+    '#RECENT': { watchingSince: '2026-12-16T21:05:49Z', lastActive: '2026-12-26T00:00:00Z' },
+  } };
+  const members = [mem('#IDLE', { donations: 0, warPreference: 'out' }), mem('#RECENT', { donations: 0 }), ...crowd];
+  const at = (t) => checkInList({ members, wars: [], roster: roster(), activity, now: new Date(t) });
+  const before = at('2026-12-28T04:59:00Z');
+  const after = at('2026-12-28T05:01:00Z'); // the season just reset
+  assert.equal(before.tooEarly, false);
+  assert.equal(after.tooEarly, true);
+  assert.deepEqual(before.list.map((x) => x.tag), ['#IDLE']);
+  assert.deepEqual(after.list.map((x) => x.tag), ['#IDLE']);
+  assert.deepEqual(after.list[0].reasons, ['idle 11 days', 'war off']);
+});
+
+test('later in the season, being idle alone is still not enough', () => {
+  const activity = { players: { '#S': { watchingSince: '2026-12-01T00:00:00Z', lastActive: '2026-12-10T00:00:00Z' } } };
+  const r = checkInList({ members: [mem('#S'), ...crowd], wars: [], roster: roster(), activity, now: NOW });
+  assert.equal(r.list.length, 0);
+});
+
 test('unknown season numbers never count against anyone', () => {
   const r = checkInList({ members: [mem('#X', { attackWins: null, donations: null })], wars: [], roster: null, now: NOW });
   assert.equal(r.list.length, 0);

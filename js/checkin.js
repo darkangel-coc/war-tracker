@@ -4,7 +4,7 @@
 // A member is listed when ALL of these hold:
 //  - they have been in the clan at least MIN_DAYS_IN_CLAN days (members from before tracking started count),
 //  - the season is at least MIN_SEASON_DAYS old (attacks and donations reset each season, so early on
-//    everyone looks inactive),
+//    everyone looks inactive). Before that, not-seen is enough on its own: it does not reset with the season,
 //  - they have not used a war attack in a war that started in the last INACTIVE_DAYS days (that is clearly
 //    playing, whatever the season numbers say),
 //  - and they show at least MIN_SIGNS of these signs:
@@ -17,9 +17,9 @@
 // Unknown values (not fetched yet) never count against anyone.
 // There is no "last online" in the API, so attacks and donations stand in for it.
 
-import { isEnded } from './stats.js?v=0e8c2859';
-import { activityUsable } from './lineup.js?v=0e8c2859';
-import { joinInfo } from './players.js?v=0e8c2859';
+import { isEnded } from './stats.js?v=8719c6fd';
+import { activityUsable } from './lineup.js?v=8719c6fd';
+import { joinInfo } from './players.js?v=8719c6fd';
 
 export const MIN_DAYS_IN_CLAN = 14;
 export const MIN_SEASON_DAYS = 7;
@@ -124,7 +124,8 @@ export function checkInList({ members, wars, roster, activity = null, now = new 
       signs.push('not-seen');
       reasons.push(`idle ${idle} days`);
     }
-    if (signs.length < MIN_SIGNS) continue;
+    // Early in the season the season signs can't count, so being idle is enough (else idle members vanish at every reset)
+    if (signs.length < MIN_SIGNS && !(tooEarly && signs.includes('not-seen'))) continue;
 
     if (m.warPreference === 'out') reasons.push('war off');
     list.push({ tag: m.tag, name: m.name, role: m.role, townHallLevel: m.townHallLevel, signs, reasons, since, seen });
