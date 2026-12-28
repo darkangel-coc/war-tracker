@@ -48,11 +48,11 @@
       "name": "Robb",
       "role": "admin",
       "townHallLevel": 19,
-      "warStars": 1586,
+      "warStars": 1592,
       "warPreference": "in",
       "attackWins": 0,
       "donations": 0,
-      "donationsReceived": 0,
+      "donationsReceived": 62,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -180,7 +180,7 @@
       "warStars": 1075,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 0,
+      "donations": 57,
       "donationsReceived": 0,
       "heroes": [
         {
@@ -1331,7 +1331,7 @@
       "heroes": [
         {
           "name": "Barbarian King",
-          "level": 73,
+          "level": 74,
           "maxLevel": 115
         },
         {
@@ -1511,7 +1511,7 @@
       "warStars": 45,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 0,
+      "donations": 5,
       "donationsReceived": 0,
       "heroes": [
         {
