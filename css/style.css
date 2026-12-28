@@ -88,7 +88,7 @@ label.check:has(#lineup-rotate) { font-size: .85rem; }
 .lineup-opts { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem 1rem; margin: 0 0 .4rem; font-size: .85rem; }
 #lineup-rotate { margin-left: 0; }
 #cwl-note, #cwl-results-note, #cwl-count { font-size: .85rem; margin: .5rem 0 .35rem; } /* the helper line under each title */
-#players-note, #checkin-note { font-size: .85rem; }
+#players-note { font-size: .85rem; }
 .size-hint { margin: 0 0 1rem; padding: .6rem .8rem; border-radius: 10px; background: var(--table-head-bg); font-size: .9rem; line-height: 1.5; }
 .size-hint b { color: var(--gold); }
 #size-hint-main { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .6rem; margin-bottom: .3rem; } /* room for the Use button, which is taller than a text line */
@@ -119,7 +119,7 @@ th .skel { height: .7rem; }
 @media (prefers-reduced-motion: reduce) { .skel { animation: none; } }
 .checkin, .upgrades { margin-top: 2rem; }
 .checkin .section-head { flex-wrap: nowrap; }
-.checkin .badge { font-size: .75rem; margin-left: auto; flex: none; align-self: center; }
+.checkin .section-head .badge { font-size: .75rem; margin-left: auto; flex: none; align-self: center; }
 .ios-install { max-width: 1000px; margin: .25rem auto 0; padding: .75rem 1rem; font-size: .9rem; }
 .ios-install p { margin: 0 0 .4rem; }
 /* Installed on a notched phone, the page runs under the status bar and home bar */
