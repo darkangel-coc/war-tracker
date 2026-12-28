@@ -281,7 +281,7 @@
         },
         {
           "name": "Grand Warden",
-          "level": 80,
+          "level": 81,
           "maxLevel": 90
         },
         {
@@ -478,7 +478,7 @@
       "name": "hasby cland",
       "role": "admin",
       "townHallLevel": 19,
-      "warStars": 2402,
+      "warStars": 2404,
       "warPreference": "in",
       "attackWins": 0,
       "donations": 0,
@@ -650,7 +650,7 @@
       "name": "Chariray13",
       "role": "admin",
       "townHallLevel": 15,
-      "warStars": 953,
+      "warStars": 957,
       "warPreference": "in",
       "attackWins": 0,
       "donations": 0,
@@ -1399,7 +1399,7 @@
       "name": "sauron",
       "role": "admin",
       "townHallLevel": 13,
-      "warStars": 164,
+      "warStars": 168,
       "warPreference": "in",
       "attackWins": 0,
       "donations": 0,

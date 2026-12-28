@@ -11,9 +11,9 @@
     "name": "*Dark Angel 2™",
     "clanLevel": 22,
     "badge": "https://api-assets.clashofclans.com/badges/200/9gu7ZfUljm0fX4EftXljEz2w3cvSqH68XTvkKSjjtqk.png",
-    "stars": 0,
-    "destructionPercentage": 0,
-    "attacks": 0,
+    "stars": 10,
+    "destructionPercentage": 21.6,
+    "attacks": 5,
     "members": [
       {
         "tag": "#2Q0LVCYV0",
@@ -48,8 +48,11 @@
         "townhallLevel": 18,
         "mapPosition": 6,
         "attacks": [],
-        "opponentAttacks": 0,
-        "defense": null
+        "opponentAttacks": 1,
+        "defense": {
+          "stars": 3,
+          "destructionPercentage": 100
+        }
       },
       {
         "tag": "#22VVY228V",
@@ -83,7 +86,15 @@
         "name": "hasby cland",
         "townhallLevel": 19,
         "mapPosition": 3,
-        "attacks": [],
+        "attacks": [
+          {
+            "defenderTag": "#QLVL8YQRJ",
+            "stars": 2,
+            "destructionPercentage": 95,
+            "order": 3,
+            "duration": 142
+          }
+        ],
         "opponentAttacks": 0,
         "defense": null
       },
@@ -93,8 +104,11 @@
         "townhallLevel": 16,
         "mapPosition": 9,
         "attacks": [],
-        "opponentAttacks": 0,
-        "defense": null
+        "opponentAttacks": 1,
+        "defense": {
+          "stars": 3,
+          "destructionPercentage": 100
+        }
       },
       {
         "tag": "#CQP0G0CJ",
@@ -182,7 +196,22 @@
         "name": "Chariray13",
         "townhallLevel": 15,
         "mapPosition": 14,
-        "attacks": [],
+        "attacks": [
+          {
+            "defenderTag": "#LJ2C98GV0",
+            "stars": 2,
+            "destructionPercentage": 95,
+            "order": 4,
+            "duration": 110
+          },
+          {
+            "defenderTag": "#LJ8C0J2P9",
+            "stars": 2,
+            "destructionPercentage": 86,
+            "order": 6,
+            "duration": 119
+          }
+        ],
         "opponentAttacks": 0,
         "defense": null
       },
@@ -191,7 +220,22 @@
         "name": "sauron",
         "townhallLevel": 13,
         "mapPosition": 20,
-        "attacks": [],
+        "attacks": [
+          {
+            "defenderTag": "#QY2L2R8P9",
+            "stars": 2,
+            "destructionPercentage": 80,
+            "order": 5,
+            "duration": 168
+          },
+          {
+            "defenderTag": "#Q8U0J9JVY",
+            "stars": 2,
+            "destructionPercentage": 76,
+            "order": 7,
+            "duration": 141
+          }
+        ],
         "opponentAttacks": 0,
         "defense": null
       }
@@ -202,9 +246,9 @@
     "name": "ENJOY_AJA",
     "clanLevel": 27,
     "badge": "https://api-assets.clashofclans.com/badges/200/AjxsL28reOuqvDDK2to3vOY1QD4yZNrBUuVxgvoDvts.png",
-    "stars": 0,
-    "destructionPercentage": 0,
-    "attacks": 0,
+    "stars": 6,
+    "destructionPercentage": 10,
+    "attacks": 2,
     "members": [
       {
         "tag": "#PVJGYR2GG",
