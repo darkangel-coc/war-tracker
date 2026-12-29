@@ -11,9 +11,9 @@
     "name": "*Dark Angel 2™",
     "clanLevel": 22,
     "badge": "https://api-assets.clashofclans.com/badges/200/9gu7ZfUljm0fX4EftXljEz2w3cvSqH68XTvkKSjjtqk.png",
-    "stars": 57,
-    "destructionPercentage": 95,
-    "attacks": 27,
+    "stars": 60,
+    "destructionPercentage": 100,
+    "attacks": 29,
     "members": [
       {
         "tag": "#2Q0LVCYV0",
@@ -159,8 +159,11 @@
             "duration": 155
           }
         ],
-        "opponentAttacks": 0,
-        "defense": null
+        "opponentAttacks": 1,
+        "defense": {
+          "stars": 1,
+          "destructionPercentage": 79
+        }
       },
       {
         "tag": "#2LQ9CVCY9",
@@ -234,8 +237,11 @@
             "duration": 125
           }
         ],
-        "opponentAttacks": 0,
-        "defense": null
+        "opponentAttacks": 1,
+        "defense": {
+          "stars": 3,
+          "destructionPercentage": 100
+        }
       },
       {
         "tag": "#80YU9R89C",
@@ -364,7 +370,22 @@
         "name": "--ampatuan--",
         "townhallLevel": 18,
         "mapPosition": 4,
-        "attacks": [],
+        "attacks": [
+          {
+            "defenderTag": "#G08PPLRCR",
+            "stars": 3,
+            "destructionPercentage": 100,
+            "order": 37,
+            "duration": 131
+          },
+          {
+            "defenderTag": "#Y2RV0PJR",
+            "stars": 2,
+            "destructionPercentage": 54,
+            "order": 38,
+            "duration": 55
+          }
+        ],
         "opponentAttacks": 0,
         "defense": null
       },
@@ -426,9 +447,9 @@
     "name": "ENJOY_AJA",
     "clanLevel": 27,
     "badge": "https://api-assets.clashofclans.com/badges/200/AjxsL28reOuqvDDK2to3vOY1QD4yZNrBUuVxgvoDvts.png",
-    "stars": 17,
-    "destructionPercentage": 34,
-    "attacks": 7,
+    "stars": 21,
+    "destructionPercentage": 42.95,
+    "attacks": 9,
     "members": [
       {
         "tag": "#PVJGYR2GG",
