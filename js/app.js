@@ -1,11 +1,11 @@
-import { CONFIG } from './config.js?v=902f6644';
-import { hashPassphrase } from './hash.js?v=902f6644';
-import { isClanMember, normalizeTag } from './gate.js?v=902f6644';
-import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck, defenseInfo, estimateDefense, needsFinalCheck, recentWars } from './stats.js?v=902f6644';
-import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=902f6644';
-import { WINDOW, RELIABLE_AT, FINE_AT, buildLineup, livePins, activityUsable, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=902f6644';
-import { checkInList, lastActive, lastActiveText, activityIsMinimum } from './checkin.js?v=902f6644';
-import { joinInfo, membershipText, thUpgrades, fmtDay, playerWars } from './players.js?v=902f6644';
+import { CONFIG } from './config.js?v=73fd9003';
+import { hashPassphrase } from './hash.js?v=73fd9003';
+import { isClanMember, normalizeTag } from './gate.js?v=73fd9003';
+import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck, defenseInfo, estimateDefense, needsFinalCheck, recentWars } from './stats.js?v=73fd9003';
+import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=73fd9003';
+import { WINDOW, RELIABLE_AT, FINE_AT, buildLineup, livePins, activityUsable, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=73fd9003';
+import { checkInList, lastActive, lastActiveText, activityIsMinimum } from './checkin.js?v=73fd9003';
+import { joinInfo, membershipText, thUpgrades, fmtDay, playerWars } from './players.js?v=73fd9003';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -31,6 +31,8 @@ const fmtDate = (iso) => (iso ? new Date(iso).toLocaleString([], { dateStyle: 'm
 const fmtWarDay = (iso) => (iso ? new Date(iso).toLocaleDateString([], { month: 'short', day: 'numeric' }) : '—');
 const fmtShort = (iso) => (iso ? new Date(iso).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '—');
 const STATE_LABEL = { preparation: 'Preparation', inWar: 'Battle day', warEnded: 'Ended' };
+const RESULT_LABEL = { win: 'Win', loss: 'Loss', draw: 'Draw' };
+const resultBadge = (r) => h('span', { class: `badge res-${r}` }, RESULT_LABEL[r]);
 
 // ---------- Sign-in (player tag) and passphrase gate ----------
 // With gate 'tag' the page is open to read. Signing in with a clan player tag is only for the things that
@@ -277,13 +279,19 @@ function stat(label, value, sub) {
     sub ? h('div', { class: 'sub' }, sub) : null);
 }
 
+/** "vs Opponent" with a badge: the result of a finished war, the state of one that is not. */
+function warTitle(p, name, clanBadge, badge) {
+  $(`${p}-title`).replaceChildren(...['vs ', badgeImg(clanBadge, 'md'), `${name} `, badge].filter(Boolean));
+}
+
 function renderWar(war, p) {
   const ended = isEnded(war);
   const used = war.clan.members.reduce((n, m) => n + m.attacks.length, 0);
   const avail = war.clan.members.length * war.attacksPerMember;
   const live = war.state === 'inWar';
 
-  $(`${p}-title`).replaceChildren(...['vs ', badgeImg(war.opponent.badge, 'md'), `${war.opponent.name} `, h('span', { class: `badge ${live ? 'live' : ''}` }, STATE_LABEL[war.state] ?? war.state)].filter(Boolean));
+  warTitle(p, war.opponent.name, war.opponent.badge, ended ? resultBadge(warResult(war))
+    : h('span', { class: `badge ${live ? 'live' : ''}` }, STATE_LABEL[war.state] ?? war.state));
 
   $(`${p}-summary`).replaceChildren(
     stat(h('span', {}, badgeImg(war.clan.badge), 'Us'), `${war.clan.stars} ★`, `${pct(war.clan.destructionPercentage, 2)} destruction`),
@@ -535,7 +543,7 @@ function renderPlayer(tag) {
       h('td', { class: 'num dim', title: 'This player\'s own base number in that war. The numbers in the attacks are the enemy base numbers.' }, mapPosition ? `#${mapPosition}` : '—'),
       h('td', { class: 'opp' }, badgeImg(war.opponent.badge), h('span', { class: 'pname' }, war.opponent.name)),
       ...Array.from({ length: per }, (_, i) => attackCell(attacks[i])),
-      h('td', {}, r ? h('span', { class: `badge res-${r}` }, { win: 'Win', loss: 'Loss', draw: 'Draw' }[r]) : h('span', { class: 'badge live', title: STATE_LABEL[war.state] ?? war.state }, war.state === 'preparation' ? 'Prep' : 'Live')));
+      h('td', {}, r ? resultBadge(r) : h('span', { class: 'badge live', title: STATE_LABEL[war.state] ?? war.state }, war.state === 'preparation' ? 'Prep' : 'Live')));
   });
   const table = history.length
     ? h('div', { class: 'table-wrap' }, h('table', {},
@@ -944,13 +952,13 @@ function renderMatchup(box, ours, theirs) {
   const higher = m.diff > 0;
   const verdict = m.band === 'even' ? 'Evenly matched'
     : `${higher ? 'We are' : 'They are'} ${m.band === 'slight' ? 'a bit' : 'clearly'} higher`;
-  const at = m.band === 'even' ? 50 : 50 + Math.max(-2, Math.min(2, m.diff)) * 25; // even: on the line, like the wording; marker: left = them higher, right = us higher
+  const at = m.band === 'even' ? 50 : 50 - Math.max(-2, Math.min(2, m.diff)) * 25; // even: on the line, like the wording; marker: left = us higher, right = them higher (Us comes first, like the cards)
   box.hidden = false;
   box.replaceChildren(
     h('div', { class: 'matchup-head' }, h('b', {}, 'Town halls'), h('span', {}, verdict)),
     h('div', { class: 'matchup-track', role: 'img', 'aria-label': verdict },
       h('span', { class: 'matchup-mid' }), h('span', { class: `matchup-dot ${m.band}`, style: `left:${at}%` })),
-    h('div', { class: 'matchup-ends' }, h('span', {}, `Them ${m.them.toFixed(1)}`), h('span', {}, `Us ${m.us.toFixed(1)}`)));
+    h('div', { class: 'matchup-ends' }, h('span', {}, `Us ${m.us.toFixed(1)}`), h('span', {}, `Them ${m.them.toFixed(1)}`)));
 }
 
 function renderSizeHint(ready, suggested, inLineup, waiting) {
@@ -1562,14 +1570,12 @@ const RESULTS_SHOWN = 3; // rows in the Results table; the record beside the tit
 function renderResults(past, pick) {
   const rec = warRecord(past);
   $('results-title').textContent = past.length > RESULTS_SHOWN ? `Last ${RESULTS_SHOWN} wars` : 'Results';
-  $('record').textContent = `${rec.win}W · ${rec.loss}L · ${rec.draw}D`;
-  const label = { win: 'Win', loss: 'Loss', draw: 'Draw' };
+  $('record').textContent = `All: ${rec.win}W · ${rec.loss}L · ${rec.draw}D`;
   const rows = past.slice(0, RESULTS_SHOWN).map((w) => {
-    const r = summaryResult(w);
-    return h('tr', {},
-      h('td', { class: 'sticky-col' }, h('button', { class: 'linkbtn', title: 'Show this war below', on: { click: () => pick(w.id) } }, fmtWarDay(w.startTime))),
+    return h('tr', { class: 'pick', 'data-war': w.id, on: { click: () => pick(w.id) } }, // the button is for the keyboard; its click reaches the row
+      h('td', { class: 'sticky-col' }, h('button', { type: 'button', class: 'linkbtn', title: 'Show this war below' }, fmtWarDay(w.startTime))),
       h('td', { class: 'opp' }, badgeImg(w.opponentBadge), w.opponentName),
-      h('td', {}, h('span', { class: `badge res-${r}` }, label[r])),
+      h('td', {}, resultBadge(summaryResult(w))),
       h('td', { class: 'num' }, `${w.clanStars}–${w.opponentStars} ★`),
       h('td', { class: 'num' },
         h('span', { class: 'bar' }, h('span', { style: `width:${w.attacksAvailable ? roundPct((w.attacksUsed / w.attacksAvailable) * 100) : 0}%` })),
@@ -1596,13 +1602,20 @@ function setupPast(wars, summaries) {
     $('past-empty').textContent = 'No finished wars yet';
     return;
   }
+  $('past-count').textContent = `All wars (${past.length})`;
   for (const w of past) {
-    select.append(h('option', { value: w.id }, `${fmtWarDay(w.startTime)} vs ${w.opponentName}`));
+    select.append(h('option', { value: w.id }, `${fmtWarDay(w.startTime)} · ${RESULT_LABEL[summaryResult(w)]} · ${w.opponentName}`));
   }
   const loaded = new Map(wars.map((w) => [w.id, w]));
   const show = async (id) => {
     select.value = id;
+    for (const row of $('results-table').querySelectorAll('tr.pick')) { // an older war has no row here, so none is marked
+      row.classList.toggle('shown', row.dataset.war === id);
+      row.querySelector('button').setAttribute('aria-pressed', String(row.dataset.war === id));
+    }
     if (!loaded.has(id)) {
+      const w = past.find((x) => x.id === id);
+      warTitle('past', w.opponentName, w.opponentBadge, resultBadge(summaryResult(w))); // not the previous war's title while this one loads
       $('past-summary').replaceChildren(h('p', { class: 'muted' }, 'Loading…'));
       $('past-table').replaceChildren();
       try {
@@ -1615,8 +1628,8 @@ function setupPast(wars, summaries) {
     if (select.value === id) renderWar(loaded.get(id), 'past'); // skip if another war was picked meanwhile
   };
   select.addEventListener('change', () => show(select.value));
-  show(past[0].id);
   renderResults(past, (id) => { show(id); $('details-head').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+  show(past[0].id);
 }
 
 // Signed out: a "Sign in" link next to the update time at the top. Signed in: a footer line with
