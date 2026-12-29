@@ -302,49 +302,6 @@
       ]
     },
     {
-      "tag": "#2UYY8JYPP",
-      "name": "Ecyor <3",
-      "role": "leader",
-      "townHallLevel": 19,
-      "warStars": 3871,
-      "warPreference": "in",
-      "attackWins": 0,
-      "donations": 0,
-      "donationsReceived": 0,
-      "heroes": [
-        {
-          "name": "Barbarian King",
-          "level": 108,
-          "maxLevel": 115
-        },
-        {
-          "name": "Archer Queen",
-          "level": 104,
-          "maxLevel": 115
-        },
-        {
-          "name": "Grand Warden",
-          "level": 81,
-          "maxLevel": 90
-        },
-        {
-          "name": "Royal Champion",
-          "level": 55,
-          "maxLevel": 60
-        },
-        {
-          "name": "Minion Prince",
-          "level": 59,
-          "maxLevel": 100
-        },
-        {
-          "name": "Dragon Duke",
-          "level": 25,
-          "maxLevel": 30
-        }
-      ]
-    },
-    {
       "tag": "#22VVY228V",
       "name": "ClarkDevil14",
       "role": "admin",
@@ -383,6 +340,49 @@
         {
           "name": "Dragon Duke",
           "level": 15,
+          "maxLevel": 30
+        }
+      ]
+    },
+    {
+      "tag": "#2UYY8JYPP",
+      "name": "Ecyor <3",
+      "role": "leader",
+      "townHallLevel": 19,
+      "warStars": 3871,
+      "warPreference": "in",
+      "attackWins": 0,
+      "donations": 0,
+      "donationsReceived": 0,
+      "heroes": [
+        {
+          "name": "Barbarian King",
+          "level": 108,
+          "maxLevel": 115
+        },
+        {
+          "name": "Archer Queen",
+          "level": 104,
+          "maxLevel": 115
+        },
+        {
+          "name": "Grand Warden",
+          "level": 81,
+          "maxLevel": 90
+        },
+        {
+          "name": "Royal Champion",
+          "level": 55,
+          "maxLevel": 60
+        },
+        {
+          "name": "Minion Prince",
+          "level": 59,
+          "maxLevel": 100
+        },
+        {
+          "name": "Dragon Duke",
+          "level": 25,
           "maxLevel": 30
         }
       ]
@@ -1276,6 +1276,44 @@
       ]
     },
     {
+      "tag": "#YY9U2P90P",
+      "name": "BozxMapagMahaL",
+      "role": "member",
+      "townHallLevel": 14,
+      "warStars": 579,
+      "warPreference": "in",
+      "attackWins": 0,
+      "donations": 0,
+      "donationsReceived": 0,
+      "heroes": [
+        {
+          "name": "Barbarian King",
+          "level": 75,
+          "maxLevel": 115
+        },
+        {
+          "name": "Archer Queen",
+          "level": 75,
+          "maxLevel": 115
+        },
+        {
+          "name": "Grand Warden",
+          "level": 50,
+          "maxLevel": 90
+        },
+        {
+          "name": "Royal Champion",
+          "level": 25,
+          "maxLevel": 60
+        },
+        {
+          "name": "Minion Prince",
+          "level": 50,
+          "maxLevel": 100
+        }
+      ]
+    },
+    {
       "tag": "#Q2UU920LQ",
       "name": "CAROLINA REAPER",
       "role": "member",
@@ -1395,7 +1433,7 @@
       "role": "member",
       "townHallLevel": 13,
       "warStars": 181,
-      "warPreference": "out",
+      "warPreference": "in",
       "attackWins": 0,
       "donations": 0,
       "donationsReceived": 0,
