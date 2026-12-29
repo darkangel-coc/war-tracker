@@ -91,11 +91,11 @@
       "name": "Flash⚡️",
       "role": "coLeader",
       "townHallLevel": 18,
-      "warStars": 2478,
+      "warStars": 2481,
       "warPreference": "in",
       "attackWins": 0,
       "donations": 259,
-      "donationsReceived": 55,
+      "donationsReceived": 571,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -180,7 +180,7 @@
       "warStars": 1742,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 58,
+      "donations": 519,
       "donationsReceived": 346,
       "heroes": [
         {
@@ -223,7 +223,7 @@
       "warStars": 1075,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 57,
+      "donations": 112,
       "donationsReceived": 0,
       "heroes": [
         {
@@ -1422,7 +1422,7 @@
         },
         {
           "name": "Royal Champion",
-          "level": 11,
+          "level": 12,
           "maxLevel": 60
         },
         {
