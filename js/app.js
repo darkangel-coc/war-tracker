@@ -1,11 +1,11 @@
-import { CONFIG } from './config.js?v=73fd9003';
-import { hashPassphrase } from './hash.js?v=73fd9003';
-import { isClanMember, normalizeTag } from './gate.js?v=73fd9003';
-import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck, defenseInfo, estimateDefense, needsFinalCheck, recentWars } from './stats.js?v=73fd9003';
-import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=73fd9003';
-import { WINDOW, RELIABLE_AT, FINE_AT, buildLineup, livePins, activityUsable, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=73fd9003';
-import { checkInList, lastActive, lastActiveText, activityIsMinimum } from './checkin.js?v=73fd9003';
-import { joinInfo, membershipText, thUpgrades, fmtDay, playerWars } from './players.js?v=73fd9003';
+import { CONFIG } from './config.js?v=33fd4405';
+import { hashPassphrase } from './hash.js?v=33fd4405';
+import { isClanMember, normalizeTag } from './gate.js?v=33fd4405';
+import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck, defenseInfo, estimateDefense, needsFinalCheck, recentWars } from './stats.js?v=33fd4405';
+import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=33fd4405';
+import { WINDOW, RELIABLE_AT, FINE_AT, buildLineup, livePins, activityUsable, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=33fd4405';
+import { checkInList, lastActive, lastActiveText, activityIsMinimum } from './checkin.js?v=33fd4405';
+import { joinInfo, membershipText, thUpgrades, fmtDay, playerWars } from './players.js?v=33fd4405';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -1570,7 +1570,7 @@ const RESULTS_SHOWN = 3; // rows in the Results table; the record beside the tit
 function renderResults(past, pick) {
   const rec = warRecord(past);
   $('results-title').textContent = past.length > RESULTS_SHOWN ? `Last ${RESULTS_SHOWN} wars` : 'Results';
-  $('record').textContent = `All: ${rec.win}W · ${rec.loss}L · ${rec.draw}D`;
+  $('record').textContent = `${past.length} ${past.length === 1 ? 'war' : 'wars'} · ${rec.win}W · ${rec.loss}L · ${rec.draw}D`;
   const rows = past.slice(0, RESULTS_SHOWN).map((w) => {
     return h('tr', { class: 'pick', 'data-war': w.id, on: { click: () => pick(w.id) } }, // the button is for the keyboard; its click reaches the row
       h('td', { class: 'sticky-col' }, h('button', { type: 'button', class: 'linkbtn', title: 'Show this war below' }, fmtWarDay(w.startTime))),
@@ -1602,9 +1602,10 @@ function setupPast(wars, summaries) {
     $('past-empty').textContent = 'No finished wars yet';
     return;
   }
-  $('past-count').textContent = `All wars (${past.length})`;
+  const group = h('optgroup', { label: `All wars (${past.length})` }); // a heading in the open list: the table above has only the last few
+  select.append(group);
   for (const w of past) {
-    select.append(h('option', { value: w.id }, `${fmtWarDay(w.startTime)} · ${RESULT_LABEL[summaryResult(w)]} · ${w.opponentName}`));
+    group.append(h('option', { value: w.id }, `${fmtWarDay(w.startTime)} · ${RESULT_LABEL[summaryResult(w)]} · ${w.opponentName}`));
   }
   const loaded = new Map(wars.map((w) => [w.id, w]));
   const show = async (id) => {

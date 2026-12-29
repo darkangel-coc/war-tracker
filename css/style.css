@@ -165,7 +165,7 @@ select {
 }
 select:hover { background-color: #444; }
 select:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
-select option { background: var(--bg-deep); color: #fff; }
+select option, select optgroup { background: var(--bg-deep); color: #fff; }
 .gate-card input { background: var(--table-head-bg); color: var(--table-ink); border-color: var(--table-edge); text-align: center; }
 .check { color: var(--muted); font-size: .9rem; display: flex; gap: .4rem; align-items: center; }
 
@@ -267,9 +267,7 @@ details.how .muted { margin-bottom: 0; }
 .badge.res-loss { background: #ff8f80; border-color: #b3382a; color: #3d0d07; }
 .badge.res-draw { background: #c9d3e6; border-color: #7d8aa6; color: #1d2740; }
 .details-head { margin-top: 2rem; }
-.details-head .select-wrap { display: flex; align-items: center; gap: .6rem; min-width: 0; max-width: 100%; }
-.details-head .select-wrap span { flex: none; color: var(--muted); font-size: .9rem; }
-.details-head select { min-width: 0; text-overflow: ellipsis; }
+.details-head select { text-overflow: ellipsis; }
 /* Results rows open the war below; the one shown has a gold edge */
 tr.pick { cursor: pointer; }
 tr.pick:hover td, tr.pick.shown td { background-image: linear-gradient(rgba(244, 211, 94, .1), rgba(244, 211, 94, .1)); }
