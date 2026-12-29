@@ -1,6 +1,6 @@
 {
   "id": "20261228T133133",
-  "state": "inWar",
+  "state": "warEnded",
   "teamSize": 20,
   "attacksPerMember": 2,
   "preparationStartTime": "2026-12-27T14:31:33Z",
@@ -13,7 +13,7 @@
     "badge": "https://api-assets.clashofclans.com/badges/200/9gu7ZfUljm0fX4EftXljEz2w3cvSqH68XTvkKSjjtqk.png",
     "stars": 60,
     "destructionPercentage": 100,
-    "attacks": 37,
+    "attacks": 38,
     "members": [
       {
         "tag": "#2Q0LVCYV0",
@@ -125,7 +125,15 @@
         "name": "ClarkDevil14",
         "townhallLevel": 17,
         "mapPosition": 7,
-        "attacks": [],
+        "attacks": [
+          {
+            "defenderTag": "#Y2RV0PJR",
+            "stars": 0,
+            "destructionPercentage": 19,
+            "order": 50,
+            "duration": 180
+          }
+        ],
         "opponentAttacks": 0,
         "defense": null
       },
