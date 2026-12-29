@@ -9,7 +9,7 @@
       "warPreference": "in",
       "attackWins": 0,
       "donations": 88,
-      "donationsReceived": 173,
+      "donationsReceived": 188,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -94,8 +94,8 @@
       "warStars": 2481,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 431,
-      "donationsReceived": 892,
+      "donations": 446,
+      "donationsReceived": 949,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -220,10 +220,10 @@
       "name": "ChLoBeNa",
       "role": "admin",
       "townHallLevel": 18,
-      "warStars": 1075,
+      "warStars": 1078,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 112,
+      "donations": 169,
       "donationsReceived": 0,
       "heroes": [
         {
@@ -582,7 +582,7 @@
         },
         {
           "name": "Grand Warden",
-          "level": 58,
+          "level": 59,
           "maxLevel": 90
         },
         {
