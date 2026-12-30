@@ -2,18 +2,18 @@
   "wars": [
     {
       "id": "20261230T135111",
-      "state": "preparation",
+      "state": "inWar",
       "startTime": "2026-12-30T13:51:11Z",
       "endTime": "2026-12-31T13:51:11Z",
       "teamSize": 25,
       "attacksPerMember": 2,
       "opponentName": "021WAR",
-      "clanStars": 0,
+      "clanStars": 3,
       "opponentStars": 0,
-      "clanDestruction": 0,
+      "clanDestruction": 4,
       "opponentDestruction": 0,
       "opponentBadge": "https://api-assets.clashofclans.com/badges/200/fMUG9BFjyF6YYG-WEuv9m8c1iuQHjicW9BvzP3Nldek.png",
-      "attacksUsed": 0,
+      "attacksUsed": 1,
       "attacksAvailable": 50
     },
     {
