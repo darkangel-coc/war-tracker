@@ -131,8 +131,11 @@
             "duration": 122
           }
         ],
-        "opponentAttacks": 0,
-        "defense": null
+        "opponentAttacks": 1,
+        "defense": {
+          "stars": 3,
+          "destructionPercentage": 100
+        }
       },
       {
         "tag": "#22VVY228V",
@@ -140,8 +143,11 @@
         "townhallLevel": 17,
         "mapPosition": 8,
         "attacks": [],
-        "opponentAttacks": 0,
-        "defense": null
+        "opponentAttacks": 1,
+        "defense": {
+          "stars": 3,
+          "destructionPercentage": 100
+        }
       },
       {
         "tag": "#LVJ9Y0JRP",
@@ -149,8 +155,11 @@
         "townhallLevel": 16,
         "mapPosition": 12,
         "attacks": [],
-        "opponentAttacks": 0,
-        "defense": null
+        "opponentAttacks": 1,
+        "defense": {
+          "stars": 3,
+          "destructionPercentage": 100
+        }
       },
       {
         "tag": "#QUJV9UGYP",
@@ -194,8 +203,11 @@
         "townhallLevel": 19,
         "mapPosition": 4,
         "attacks": [],
-        "opponentAttacks": 0,
-        "defense": null
+        "opponentAttacks": 1,
+        "defense": {
+          "stars": 3,
+          "destructionPercentage": 100
+        }
       },
       {
         "tag": "#G0VJQJ2VQ",
@@ -236,8 +248,11 @@
             "duration": 139
           }
         ],
-        "opponentAttacks": 0,
-        "defense": null
+        "opponentAttacks": 1,
+        "defense": {
+          "stars": 3,
+          "destructionPercentage": 100
+        }
       },
       {
         "tag": "#80YU9R89C",
@@ -344,8 +359,11 @@
         "townhallLevel": 19,
         "mapPosition": 3,
         "attacks": [],
-        "opponentAttacks": 0,
-        "defense": null
+        "opponentAttacks": 1,
+        "defense": {
+          "stars": 3,
+          "destructionPercentage": 100
+        }
       },
       {
         "tag": "#2J822Q20Q",
@@ -434,9 +452,9 @@
     "name": "021WAR",
     "clanLevel": 20,
     "badge": "https://api-assets.clashofclans.com/badges/200/fMUG9BFjyF6YYG-WEuv9m8c1iuQHjicW9BvzP3Nldek.png",
-    "stars": 21,
-    "destructionPercentage": 28,
-    "attacks": 7,
+    "stars": 39,
+    "destructionPercentage": 52,
+    "attacks": 13,
     "members": [
       {
         "tag": "#9800YPUCV",
