@@ -9,7 +9,7 @@
       "warPreference": "in",
       "attackWins": 0,
       "donations": 107,
-      "donationsReceived": 188,
+      "donationsReceived": 248,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -94,7 +94,7 @@
       "warStars": 2481,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 1255,
+      "donations": 1557,
       "donationsReceived": 1290,
       "heroes": [
         {
@@ -597,7 +597,7 @@
         },
         {
           "name": "Dragon Duke",
-          "level": 7,
+          "level": 8,
           "maxLevel": 30
         }
       ]
