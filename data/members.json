@@ -8,7 +8,7 @@
       "warStars": 2556,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 88,
+      "donations": 89,
       "donationsReceived": 188,
       "heroes": [
         {
@@ -224,7 +224,7 @@
       "warPreference": "in",
       "attackWins": 0,
       "donations": 169,
-      "donationsReceived": 0,
+      "donationsReceived": 1,
       "heroes": [
         {
           "name": "Barbarian King",
