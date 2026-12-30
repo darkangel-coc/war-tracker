@@ -259,6 +259,49 @@
       ]
     },
     {
+      "tag": "#GGPPLUL00",
+      "name": "SOPHIA",
+      "role": "member",
+      "townHallLevel": 17,
+      "warStars": 1086,
+      "warPreference": "in",
+      "attackWins": 0,
+      "donations": 0,
+      "donationsReceived": 0,
+      "heroes": [
+        {
+          "name": "Barbarian King",
+          "level": 95,
+          "maxLevel": 115
+        },
+        {
+          "name": "Archer Queen",
+          "level": 95,
+          "maxLevel": 115
+        },
+        {
+          "name": "Grand Warden",
+          "level": 72,
+          "maxLevel": 90
+        },
+        {
+          "name": "Royal Champion",
+          "level": 46,
+          "maxLevel": 60
+        },
+        {
+          "name": "Minion Prince",
+          "level": 81,
+          "maxLevel": 100
+        },
+        {
+          "name": "Dragon Duke",
+          "level": 20,
+          "maxLevel": 30
+        }
+      ]
+    },
+    {
       "tag": "#2YVLP0QJC",
       "name": "kiyan :)",
       "role": "member",
@@ -1075,7 +1118,7 @@
       "name": "marc",
       "role": "admin",
       "townHallLevel": 15,
-      "warStars": 513,
+      "warStars": 516,
       "warPreference": "in",
       "attackWins": 0,
       "donations": 0,
