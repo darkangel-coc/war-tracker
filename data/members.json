@@ -9,7 +9,7 @@
       "warPreference": "in",
       "attackWins": 0,
       "donations": 107,
-      "donationsReceived": 327,
+      "donationsReceived": 372,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -91,10 +91,10 @@
       "name": "Flash⚡️",
       "role": "coLeader",
       "townHallLevel": 18,
-      "warStars": 2481,
+      "warStars": 2483,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 1612,
+      "donations": 1705,
       "donationsReceived": 1290,
       "heroes": [
         {
@@ -180,7 +180,7 @@
       "warStars": 1742,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 1143,
+      "donations": 1173,
       "donationsReceived": 1529,
       "heroes": [
         {
@@ -951,7 +951,7 @@
       "name": ".eng-galing.",
       "role": "admin",
       "townHallLevel": 15,
-      "warStars": 2742,
+      "warStars": 2743,
       "warPreference": "in",
       "attackWins": 0,
       "donations": 0,
@@ -1122,7 +1122,7 @@
       "warPreference": "in",
       "attackWins": 0,
       "donations": 60,
-      "donationsReceived": 0,
+      "donationsReceived": 78,
       "heroes": [
         {
           "name": "Barbarian King",
