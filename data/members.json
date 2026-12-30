@@ -5,11 +5,11 @@
       "name": "wayne",
       "role": "coLeader",
       "townHallLevel": 19,
-      "warStars": 2556,
+      "warStars": 2562,
       "warPreference": "in",
       "attackWins": 0,
       "donations": 107,
-      "donationsReceived": 248,
+      "donationsReceived": 327,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -180,7 +180,7 @@
       "warStars": 1742,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 1126,
+      "donations": 1143,
       "donationsReceived": 1529,
       "heroes": [
         {
@@ -223,7 +223,7 @@
       "warStars": 1078,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 169,
+      "donations": 279,
       "donationsReceived": 1,
       "heroes": [
         {
@@ -1037,11 +1037,11 @@
       "name": "leafar",
       "role": "admin",
       "townHallLevel": 14,
-      "warStars": 4775,
+      "warStars": 4781,
       "warPreference": "in",
       "attackWins": 0,
       "donations": 0,
-      "donationsReceived": 48,
+      "donationsReceived": 96,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -1118,7 +1118,7 @@
       "name": "C9ll911",
       "role": "admin",
       "townHallLevel": 14,
-      "warStars": 566,
+      "warStars": 569,
       "warPreference": "in",
       "attackWins": 0,
       "donations": 60,
@@ -1470,7 +1470,7 @@
       "name": "BABY AMA",
       "role": "member",
       "townHallLevel": 13,
-      "warStars": 292,
+      "warStars": 294,
       "warPreference": "in",
       "attackWins": 0,
       "donations": 0,
@@ -1498,7 +1498,7 @@
         },
         {
           "name": "Minion Prince",
-          "level": 33,
+          "level": 34,
           "maxLevel": 100
         }
       ]
