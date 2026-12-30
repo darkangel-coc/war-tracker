@@ -11,16 +11,31 @@
     "name": "*Dark Angel 2™",
     "clanLevel": 22,
     "badge": "https://api-assets.clashofclans.com/badges/200/9gu7ZfUljm0fX4EftXljEz2w3cvSqH68XTvkKSjjtqk.png",
-    "stars": 37,
-    "destructionPercentage": 50.96,
-    "attacks": 16,
+    "stars": 50,
+    "destructionPercentage": 67,
+    "attacks": 21,
     "members": [
       {
         "tag": "#2UYY8JYPP",
         "name": "Ecyor <3",
         "townhallLevel": 19,
         "mapPosition": 2,
-        "attacks": [],
+        "attacks": [
+          {
+            "defenderTag": "#QJVP0Y299",
+            "stars": 3,
+            "destructionPercentage": 100,
+            "order": 20,
+            "duration": 143
+          },
+          {
+            "defenderTag": "#G8J2RURV8",
+            "stars": 3,
+            "destructionPercentage": 100,
+            "order": 21,
+            "duration": 146
+          }
+        ],
         "opponentAttacks": 0,
         "defense": null
       },
@@ -136,7 +151,22 @@
         "name": "ChLoBeNa",
         "townhallLevel": 18,
         "mapPosition": 6,
-        "attacks": [],
+        "attacks": [
+          {
+            "defenderTag": "#QVR0YPG82",
+            "stars": 3,
+            "destructionPercentage": 100,
+            "order": 18,
+            "duration": 165
+          },
+          {
+            "defenderTag": "#GUUG0VGCQ",
+            "stars": 3,
+            "destructionPercentage": 100,
+            "order": 19,
+            "duration": 147
+          }
+        ],
         "opponentAttacks": 0,
         "defense": null
       },
@@ -334,7 +364,15 @@
         "name": "Chariray13",
         "townhallLevel": 15,
         "mapPosition": 15,
-        "attacks": [],
+        "attacks": [
+          {
+            "defenderTag": "#LPUU8LG9Y",
+            "stars": 3,
+            "destructionPercentage": 100,
+            "order": 22,
+            "duration": 65
+          }
+        ],
         "opponentAttacks": 0,
         "defense": null
       },
