@@ -487,8 +487,11 @@
             "duration": 153
           }
         ],
-        "opponentAttacks": 0,
-        "defense": null
+        "opponentAttacks": 1,
+        "defense": {
+          "stars": 3,
+          "destructionPercentage": 100
+        }
       },
       {
         "tag": "#UCL2J2Y9",
@@ -511,8 +514,11 @@
             "duration": 103
           }
         ],
-        "opponentAttacks": 0,
-        "defense": null
+        "opponentAttacks": 1,
+        "defense": {
+          "stars": 3,
+          "destructionPercentage": 100
+        }
       },
       {
         "tag": "#LGRJVJLUV",
@@ -550,9 +556,9 @@
     "name": "021WAR",
     "clanLevel": 20,
     "badge": "https://api-assets.clashofclans.com/badges/200/fMUG9BFjyF6YYG-WEuv9m8c1iuQHjicW9BvzP3Nldek.png",
-    "stars": 54,
-    "destructionPercentage": 72,
-    "attacks": 20,
+    "stars": 60,
+    "destructionPercentage": 80,
+    "attacks": 22,
     "members": [
       {
         "tag": "#9800YPUCV",
