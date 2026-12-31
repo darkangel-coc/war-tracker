@@ -362,7 +362,7 @@
             "duration": 122
           }
         ],
-        "opponentAttacks": 2,
+        "opponentAttacks": 4,
         "defense": {
           "stars": 3,
           "destructionPercentage": 100
@@ -588,7 +588,7 @@
     "badge": "https://api-assets.clashofclans.com/badges/200/fMUG9BFjyF6YYG-WEuv9m8c1iuQHjicW9BvzP3Nldek.png",
     "stars": 75,
     "destructionPercentage": 100,
-    "attacks": 29,
+    "attacks": 31,
     "members": [
       {
         "tag": "#9800YPUCV",
