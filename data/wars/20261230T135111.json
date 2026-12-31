@@ -227,8 +227,11 @@
         "townhallLevel": 13,
         "mapPosition": 24,
         "attacks": [],
-        "opponentAttacks": 0,
-        "defense": null
+        "opponentAttacks": 1,
+        "defense": {
+          "stars": 3,
+          "destructionPercentage": 100
+        }
       },
       {
         "tag": "#2LQ9CVCY9",
@@ -422,8 +425,11 @@
         "townhallLevel": 13,
         "mapPosition": 23,
         "attacks": [],
-        "opponentAttacks": 0,
-        "defense": null
+        "opponentAttacks": 1,
+        "defense": {
+          "stars": 3,
+          "destructionPercentage": 100
+        }
       },
       {
         "tag": "#PCYCVCCUU",
@@ -577,9 +583,9 @@
     "name": "021WAR",
     "clanLevel": 20,
     "badge": "https://api-assets.clashofclans.com/badges/200/fMUG9BFjyF6YYG-WEuv9m8c1iuQHjicW9BvzP3Nldek.png",
-    "stars": 66,
-    "destructionPercentage": 88,
-    "attacks": 24,
+    "stars": 72,
+    "destructionPercentage": 96,
+    "attacks": 26,
     "members": [
       {
         "tag": "#9800YPUCV",
