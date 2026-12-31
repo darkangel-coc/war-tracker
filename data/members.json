@@ -7,7 +7,7 @@
       "townHallLevel": 19,
       "warStars": 2562,
       "warPreference": "in",
-      "attackWins": 0,
+      "attackWins": 2,
       "donations": 107,
       "donationsReceived": 372,
       "heroes": [
@@ -238,7 +238,7 @@
         },
         {
           "name": "Grand Warden",
-          "level": 84,
+          "level": 85,
           "maxLevel": 90
         },
         {
