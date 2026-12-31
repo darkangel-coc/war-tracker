@@ -2,7 +2,7 @@
   "wars": [
     {
       "id": "20261230T135111",
-      "state": "inWar",
+      "state": "warEnded",
       "startTime": "2026-12-30T13:51:11Z",
       "endTime": "2026-12-31T13:51:11Z",
       "teamSize": 25,

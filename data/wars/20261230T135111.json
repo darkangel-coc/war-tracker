@@ -1,6 +1,6 @@
 {
   "id": "20261230T135111",
-  "state": "inWar",
+  "state": "warEnded",
   "teamSize": 25,
   "attacksPerMember": 2,
   "preparationStartTime": "2026-12-29T14:51:11Z",
