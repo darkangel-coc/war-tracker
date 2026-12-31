@@ -7,8 +7,8 @@
       "townHallLevel": 19,
       "warStars": 2562,
       "warPreference": "in",
-      "attackWins": 16,
-      "donations": 107,
+      "attackWins": 30,
+      "donations": 190,
       "donationsReceived": 372,
       "heroes": [
         {
@@ -1075,11 +1075,11 @@
       "name": "marc",
       "role": "admin",
       "townHallLevel": 15,
-      "warStars": 516,
+      "warStars": 519,
       "warPreference": "in",
       "attackWins": 0,
       "donations": 0,
-      "donationsReceived": 83,
+      "donationsReceived": 166,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -1417,7 +1417,7 @@
         },
         {
           "name": "Royal Champion",
-          "level": 13,
+          "level": 14,
           "maxLevel": 60
         },
         {
