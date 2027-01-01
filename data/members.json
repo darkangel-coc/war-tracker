@@ -8,7 +8,7 @@
       "warStars": 2562,
       "warPreference": "in",
       "attackWins": 30,
-      "donations": 295,
+      "donations": 391,
       "donationsReceived": 372,
       "heroes": [
         {
@@ -568,7 +568,7 @@
       "warPreference": "in",
       "attackWins": 0,
       "donations": 0,
-      "donationsReceived": 48,
+      "donationsReceived": 144,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -1417,7 +1417,7 @@
         },
         {
           "name": "Royal Champion",
-          "level": 14,
+          "level": 15,
           "maxLevel": 60
         },
         {
