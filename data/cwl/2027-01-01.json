@@ -1,0 +1,361 @@
+{
+  "season": "2027-01-01",
+  "state": "preparation",
+  "clanTag": "#2J9R2R2PP",
+  "roster": [
+    {
+      "tag": "#2UYY8JYPP",
+      "name": "Ecyor <3",
+      "townHallLevel": 19
+    },
+    {
+      "tag": "#2J822Q20Q",
+      "name": "LISTER#26",
+      "townHallLevel": 16
+    },
+    {
+      "tag": "#Y9LRU2C9",
+      "name": "Flash⚡️",
+      "townHallLevel": 18
+    },
+    {
+      "tag": "#GPJQ80RQV",
+      "name": "NIGHT MARE",
+      "townHallLevel": 14
+    },
+    {
+      "tag": "#LVJ9Y0JRP",
+      "name": "One Autumn Leaf",
+      "townHallLevel": 16
+    },
+    {
+      "tag": "#2Q0LVCYV0",
+      "name": "leafar",
+      "townHallLevel": 14
+    },
+    {
+      "tag": "#R0YG008YV",
+      "name": "Zoe",
+      "townHallLevel": 15
+    },
+    {
+      "tag": "#PCYCVCCUU",
+      "name": "Robb",
+      "townHallLevel": 19
+    },
+    {
+      "tag": "#CQP0G0CJ",
+      "name": "kidflash⚡️",
+      "townHallLevel": 17
+    },
+    {
+      "tag": "#88QP9G9J8",
+      "name": "C9ll911",
+      "townHallLevel": 14
+    },
+    {
+      "tag": "#22VVY228V",
+      "name": "ClarkDevil14",
+      "townHallLevel": 17
+    },
+    {
+      "tag": "#YVRRVVU9J",
+      "name": "marc",
+      "townHallLevel": 15
+    },
+    {
+      "tag": "#RJVYJYGY",
+      "name": "wayne",
+      "townHallLevel": 19
+    },
+    {
+      "tag": "#UCL2J2Y9",
+      "name": "Chariray13",
+      "townHallLevel": 15
+    },
+    {
+      "tag": "#2Y9CVVLU0",
+      "name": "--ampatuan--",
+      "townHallLevel": 18
+    },
+    {
+      "tag": "#2UYQ00UCV",
+      "name": ".EGME.",
+      "townHallLevel": 15
+    },
+    {
+      "tag": "#GULL8GRVV",
+      "name": "パウロ",
+      "townHallLevel": 17
+    },
+    {
+      "tag": "#2LQ9CVCY9",
+      "name": "hasby cland",
+      "townHallLevel": 19
+    },
+    {
+      "tag": "#R0JQQ9UUJ",
+      "name": "Justine",
+      "townHallLevel": 13
+    },
+    {
+      "tag": "#QUJV9UGYP",
+      "name": "ChLoBeNa",
+      "townHallLevel": 18
+    },
+    {
+      "tag": "#80YU9R89C",
+      "name": ".PENGGAPLUK.",
+      "townHallLevel": 15
+    },
+    {
+      "tag": "#Q2UU920LQ",
+      "name": "CAROLINA REAPER",
+      "townHallLevel": 13
+    },
+    {
+      "tag": "#R0QPU98CL",
+      "name": "sauron",
+      "townHallLevel": 13
+    },
+    {
+      "tag": "#YY9U2P90P",
+      "name": "BozxMapagMahaL",
+      "townHallLevel": 14
+    },
+    {
+      "tag": "#QCYJJYLUJ",
+      "name": "danlaps23",
+      "townHallLevel": 18
+    },
+    {
+      "tag": "#GCVG0JPLL",
+      "name": "BABY AMA",
+      "townHallLevel": 13
+    },
+    {
+      "tag": "#G0VJQJ2VQ",
+      "name": "jhelbeth",
+      "townHallLevel": 16
+    },
+    {
+      "tag": "#2JP2QRLUY",
+      "name": ".eng-galing.",
+      "townHallLevel": 15
+    }
+  ],
+  "clans": [
+    {
+      "tag": "#R9PYYC0Q",
+      "name": "COAST"
+    },
+    {
+      "tag": "#2C89U9VCL",
+      "name": "Tank zijn Clan"
+    },
+    {
+      "tag": "#2J9R2R2PP",
+      "name": "*Dark Angel 2™"
+    },
+    {
+      "tag": "#2GJ2L0RJ2",
+      "name": "Power Sun"
+    },
+    {
+      "tag": "#LQGJUUJ",
+      "name": "Batang Dinar"
+    },
+    {
+      "tag": "#2QQYGP8V8",
+      "name": "Rudeltiere"
+    },
+    {
+      "tag": "#2JYCG8RJP",
+      "name": "요기요"
+    },
+    {
+      "tag": "#2YCRLUG29",
+      "name": "Ragnars Revenge"
+    }
+  ],
+  "rounds": [
+    {
+      "round": 1,
+      "warTag": "#8J99C98GC",
+      "state": "preparation",
+      "teamSize": 15,
+      "startTime": "2027-01-02T10:06:24Z",
+      "endTime": "2027-01-03T10:06:24Z",
+      "clan": {
+        "tag": "#2J9R2R2PP",
+        "name": "*Dark Angel 2™",
+        "clanLevel": 22,
+        "badge": "https://api-assets.clashofclans.com/badges/200/9gu7ZfUljm0fX4EftXljEz2w3cvSqH68XTvkKSjjtqk.png",
+        "stars": 0,
+        "destructionPercentage": 0,
+        "attacks": 0,
+        "members": [
+          {
+            "tag": "#2UYY8JYPP",
+            "name": "Ecyor <3",
+            "townhallLevel": 19,
+            "mapPosition": 2,
+            "attacks": [],
+            "opponentAttacks": 0,
+            "defense": null
+          },
+          {
+            "tag": "#QCYJJYLUJ",
+            "name": "danlaps23",
+            "townhallLevel": 18,
+            "mapPosition": 6,
+            "attacks": [],
+            "opponentAttacks": 0,
+            "defense": null
+          },
+          {
+            "tag": "#Y9LRU2C9",
+            "name": "Flash⚡️",
+            "townhallLevel": 18,
+            "mapPosition": 8,
+            "attacks": [],
+            "opponentAttacks": 0,
+            "defense": null
+          },
+          {
+            "tag": "#22VVY228V",
+            "name": "ClarkDevil14",
+            "townhallLevel": 17,
+            "mapPosition": 9,
+            "attacks": [],
+            "opponentAttacks": 0,
+            "defense": null
+          },
+          {
+            "tag": "#LVJ9Y0JRP",
+            "name": "One Autumn Leaf",
+            "townhallLevel": 16,
+            "mapPosition": 14,
+            "attacks": [],
+            "opponentAttacks": 0,
+            "defense": null
+          },
+          {
+            "tag": "#QUJV9UGYP",
+            "name": "ChLoBeNa",
+            "townhallLevel": 18,
+            "mapPosition": 7,
+            "attacks": [],
+            "opponentAttacks": 0,
+            "defense": null
+          },
+          {
+            "tag": "#2LQ9CVCY9",
+            "name": "hasby cland",
+            "townhallLevel": 19,
+            "mapPosition": 4,
+            "attacks": [],
+            "opponentAttacks": 0,
+            "defense": null
+          },
+          {
+            "tag": "#G0VJQJ2VQ",
+            "name": "jhelbeth",
+            "townhallLevel": 16,
+            "mapPosition": 12,
+            "attacks": [],
+            "opponentAttacks": 0,
+            "defense": null
+          },
+          {
+            "tag": "#CQP0G0CJ",
+            "name": "kidflash⚡️",
+            "townhallLevel": 17,
+            "mapPosition": 11,
+            "attacks": [],
+            "opponentAttacks": 0,
+            "defense": null
+          },
+          {
+            "tag": "#RJVYJYGY",
+            "name": "wayne",
+            "townhallLevel": 19,
+            "mapPosition": 1,
+            "attacks": [],
+            "opponentAttacks": 0,
+            "defense": null
+          },
+          {
+            "tag": "#YVRRVVU9J",
+            "name": "marc",
+            "townhallLevel": 15,
+            "mapPosition": 15,
+            "attacks": [],
+            "opponentAttacks": 0,
+            "defense": null
+          },
+          {
+            "tag": "#PCYCVCCUU",
+            "name": "Robb",
+            "townhallLevel": 19,
+            "mapPosition": 3,
+            "attacks": [],
+            "opponentAttacks": 0,
+            "defense": null
+          },
+          {
+            "tag": "#2J822Q20Q",
+            "name": "LISTER#26",
+            "townhallLevel": 16,
+            "mapPosition": 13,
+            "attacks": [],
+            "opponentAttacks": 0,
+            "defense": null
+          },
+          {
+            "tag": "#2Y9CVVLU0",
+            "name": "--ampatuan--",
+            "townhallLevel": 18,
+            "mapPosition": 5,
+            "attacks": [],
+            "opponentAttacks": 0,
+            "defense": null
+          },
+          {
+            "tag": "#UCL2J2Y9",
+            "name": "Chariray13",
+            "townhallLevel": 15,
+            "mapPosition": 17,
+            "attacks": [],
+            "opponentAttacks": 0,
+            "defense": null
+          }
+        ]
+      },
+      "opponent": {
+        "tag": "#2YCRLUG29",
+        "name": "Ragnars Revenge",
+        "badge": "https://api-assets.clashofclans.com/badges/200/Cyh5YIZhc-KbrC9TcW7kkawp_4NbLSE8kjhmCoigDEA.png",
+        "stars": 0,
+        "destructionPercentage": 0,
+        "townhalls": [
+          17,
+          18,
+          17,
+          19,
+          19,
+          17,
+          19,
+          19,
+          17,
+          19,
+          18,
+          18,
+          18,
+          18,
+          17
+        ]
+      }
+    }
+  ]
+}
