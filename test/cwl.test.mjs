@@ -155,8 +155,8 @@ test('leaders ticks move only their own player: nobody is pushed out or pulled i
   assert.deepEqual(tags({ pinned: new Set(['#D']), away: new Set(['#A']) }), ['#B', '#D']); // a swap by hand
   const plan = planRound(null, signed, { size: 2, away: new Set(['#A']) });
   assert.equal(plan.size, 1);
-  assert.equal(plan.bench.at(-1).tag, '#A'); // unticked sorts last
-  assert.ok(plan.bench.at(-1).away);
+  assert.deepEqual(plan.bench.map((p) => p.tag), ['#A', '#C', '#D']); // resting: by town hall, unticked included
+  assert.ok(plan.bench[0].away);
 });
 
 test('average destruction is per attack used, null before the first attack', () => {

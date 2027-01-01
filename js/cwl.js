@@ -118,7 +118,7 @@ export function planRound(season, signedUp = [], { fullStars = 8, size = CWL_ROU
   return {
     round, roundsRemaining, size: lineup.length, source,
     lineup: lineup.sort(byStrength), // listed by town hall, like a map order
-    bench: [...rows.filter((r) => !plays(r) && !r.away), ...rows.filter((r) => r.away)], // unticked last
+    bench: rows.filter((r) => !plays(r)).sort(byStrength), // by town hall too, unticked players included
     outOfReach: rows.filter((r) => r.tier === 3 && !r.away).length,
   };
 }
