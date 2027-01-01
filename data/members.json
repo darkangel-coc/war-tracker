@@ -94,8 +94,8 @@
       "warStars": 2486,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 2595,
-      "donationsReceived": 1400,
+      "donations": 2710,
+      "donationsReceived": 1455,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -109,7 +109,7 @@
         },
         {
           "name": "Grand Warden",
-          "level": 77,
+          "level": 78,
           "maxLevel": 90
         },
         {
@@ -180,8 +180,8 @@
       "warStars": 1748,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 1228,
-      "donationsReceived": 2155,
+      "donations": 1365,
+      "donationsReceived": 2240,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -568,7 +568,7 @@
       "warPreference": "in",
       "attackWins": 0,
       "donations": 0,
-      "donationsReceived": 192,
+      "donationsReceived": 270,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -610,8 +610,8 @@
       "warStars": 961,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 58,
-      "donationsReceived": 0,
+      "donations": 106,
+      "donationsReceived": 82,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -1423,44 +1423,6 @@
         {
           "name": "Minion Prince",
           "level": 40,
-          "maxLevel": 100
-        }
-      ]
-    },
-    {
-      "tag": "#G0YLR0RPC",
-      "name": "戦士Rhiyu",
-      "role": "member",
-      "townHallLevel": 13,
-      "warStars": 181,
-      "warPreference": "in",
-      "attackWins": 0,
-      "donations": 0,
-      "donationsReceived": 0,
-      "heroes": [
-        {
-          "name": "Barbarian King",
-          "level": 58,
-          "maxLevel": 115
-        },
-        {
-          "name": "Archer Queen",
-          "level": 68,
-          "maxLevel": 115
-        },
-        {
-          "name": "Grand Warden",
-          "level": 32,
-          "maxLevel": 90
-        },
-        {
-          "name": "Royal Champion",
-          "level": 8,
-          "maxLevel": 60
-        },
-        {
-          "name": "Minion Prince",
-          "level": 42,
           "maxLevel": 100
         }
       ]
