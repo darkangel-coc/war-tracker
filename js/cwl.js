@@ -63,7 +63,7 @@ function performanceOf(p, prior) {
  *   1 needs stars  can still get there; those needing the most rounds first, then who has played least, then town hall
  *   2 done         already has the stars, fills spare spots
  *   3 out of reach cannot get there any more, last
- * A player in a running round who has not attacked yet counts as getting 3 stars from it. Someone who missed an
+ * A player in a running round who has not attacked yet counts as getting 3 stars from it (not from the round being planned). Someone who missed an
  * attack in an ended round goes after the others in their group.
  * Options pinned / away: Sets of tags the leaders ticked in or unticked. They change only that player: one ticked in joins on
  * top of the suggested `size`, one unticked leaves, and nobody else moves. So the lineup can be over or under `size`.
@@ -89,7 +89,9 @@ export function planRound(season, signedUp = [], { fullStars = 8, size = CWL_ROU
   const roundsRemaining = progress.roundsTotal - round + 1;
 
   const registered = new Set((season?.roster ?? []).map((m) => m.tag));
-  const byTag = new Map(progress.rows.map((r) => [r.tag, r]));
+  // Only the rounds before the one being planned count: being in its lineup in the game already is not an attack to expect
+  const earlier = season ? { ...season, rounds: (season.rounds ?? []).filter((r) => r.round < round) } : season;
+  const byTag = new Map(cwlProgress(earlier, fullStars).rows.map((r) => [r.tag, r]));
   const source = registered.size ? 'roster' : 'signup';
   const pool = registered.size
     ? [...registered].map((tag) => byTag.get(tag))

@@ -1,5 +1,5 @@
 // Pure helpers for one player's history (no DOM), shared by the player page, the lineup and the tests.
-import { newStarsByOrder } from './stats.js?v=bdfc0fc8';
+import { newStarsByOrder } from './stats.js?v=f81c8c58';
 
 const DAY = { month: 'short', day: 'numeric' };
 export const fmtDay = (iso) => new Date(iso).toLocaleDateString('en-US', DAY);

@@ -212,3 +212,18 @@ test('listed by town hall, then heroes; players in the game lineup follow the ga
   assert.deepEqual(lineupOf(plan), ['#A', '#B', '#C']);
   assert.deepEqual(lineupOf(planRound(null, roster, { size: 3 })).sort(), lineupOf(before).sort());
 });
+
+test('the lineup already set in the game for the planned round does not change who is suggested', () => {
+  const roster = ['#A', '#B', '#C', '#D'].map((tag, i) => ({ tag, name: tag.slice(1), townHallLevel: 18 - i }));
+  const plan = (rounds) => planRound({ state: 'inWar', roster, rounds }, [], { size: 2 });
+  const inLineup = (n, state, attacks = []) => round(n, state, [['#A', 'A', attacks], ['#B', 'B', attacks]]);
+  // Round 1 in preparation: same picks with or without its lineup
+  assert.deepEqual(lineupOf(plan([inLineup(1, 'preparation')])), ['#A', '#B']);
+  // Round 1 on battle day, round 2 in preparation: round 1's attack is expected, round 2's is not
+  const running = [inLineup(1, 'inWar')];
+  const both = plan([...running, inLineup(2, 'preparation')]);
+  assert.equal(both.round, 2);
+  const needs = (p) => Object.fromEntries([...p.lineup, ...p.bench].map((r) => [r.tag, r.need]));
+  assert.deepEqual(needs(both), { '#A': 5, '#B': 5, '#C': 8, '#D': 8 });
+  assert.deepEqual(lineupOf(both).sort(), lineupOf(plan(running)).sort());
+});
