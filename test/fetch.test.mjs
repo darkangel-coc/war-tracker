@@ -369,6 +369,14 @@ test('no league group (404) saves nothing and does not fail', async () => {
   await assert.rejects(readdir(path.join(dataDir, 'cwl')));
 });
 
+test('a league season named by its full date (as the game does) is listed too, beside older month names', async () => {
+  const dataDir = await tmp();
+  const save = (season) => saveCwl({ fetchJson: async () => ({ ...group([]), season }), clanTag: OURS, dataDir, log: () => {} });
+  await save('2026-12');
+  await save('2027-01-01');
+  assert.deepEqual(JSON.parse(await readFile(path.join(dataDir, 'cwl', 'index.json'), 'utf8')), { seasons: ['2027-01-01', '2026-12'] });
+});
+
 test('league season: finds our war in each round, keeps ended rounds, index lists seasons', async () => {
   const dataDir = await tmp();
   const calls = [];

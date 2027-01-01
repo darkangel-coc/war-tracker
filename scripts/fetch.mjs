@@ -189,7 +189,7 @@ export async function rebuildIndex({ dataDir, log }) {
 // A league season is 7 one-day rounds. The league group (who is in it, and the war tag of each round's matches) is
 // at /currentwar/leaguegroup; it is a 404 when the clan is not in a league. Each round has 4 wars, one of them ours:
 // find it once, then keep refreshing just that war until it ends. Saved to data/cwl/<season>.json; the page reads
-// the newest season listed in data/cwl/index.json.
+// the newest season listed in data/cwl/index.json. The game names a season 2027-01-01; older docs say 2027-01: both work.
 export async function saveCwl({ fetchJson, clanTag, dataDir, log }) {
   let group;
   try {
@@ -226,7 +226,7 @@ export async function saveCwl({ fetchJson, clanTag, dataDir, log }) {
     rounds,
   };
   const changed = await writeIfChanged(file, toJson(data));
-  const seasons = (await readdir(path.join(dataDir, 'cwl'))).filter((f) => /^\d{4}-\d{2}\.json$/.test(f)).map((f) => f.slice(0, 7)).sort().reverse();
+  const seasons = (await readdir(path.join(dataDir, 'cwl'))).filter((f) => /^\d{4}-\d{2}(-\d{2})?\.json$/.test(f)).map((f) => f.slice(0, -5)).sort().reverse();
   await writeIfChanged(path.join(dataDir, 'cwl', 'index.json'), toJson({ seasons }));
   log(`CWL ${group.season}: ${rounds.length} round(s), ${changed ? 'saved' : 'unchanged'}.`);
 }

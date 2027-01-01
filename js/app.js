@@ -1,11 +1,11 @@
-import { CONFIG } from './config.js?v=90c74200';
-import { hashPassphrase } from './hash.js?v=90c74200';
-import { isClanMember, normalizeTag } from './gate.js?v=90c74200';
-import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck, defenseInfo, estimateDefense, needsFinalCheck, recentWars } from './stats.js?v=90c74200';
-import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=90c74200';
-import { WINDOW, RELIABLE_AT, FINE_AT, buildLineup, livePins, activityUsable, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=90c74200';
-import { checkInList, lastActive, lastActiveText, activityIsMinimum } from './checkin.js?v=90c74200';
-import { joinInfo, membershipText, thUpgrades, fmtDay, playerWars } from './players.js?v=90c74200';
+import { CONFIG } from './config.js?v=d6bd5181';
+import { hashPassphrase } from './hash.js?v=d6bd5181';
+import { isClanMember, normalizeTag } from './gate.js?v=d6bd5181';
+import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck, defenseInfo, estimateDefense, needsFinalCheck, recentWars } from './stats.js?v=d6bd5181';
+import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=d6bd5181';
+import { WINDOW, RELIABLE_AT, FINE_AT, buildLineup, livePins, activityUsable, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=d6bd5181';
+import { checkInList, lastActive, lastActiveText, activityIsMinimum } from './checkin.js?v=d6bd5181';
+import { joinInfo, membershipText, thUpgrades, fmtDay, playerWars } from './players.js?v=d6bd5181';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -1037,7 +1037,7 @@ function setupLineup(wars, members, roster, activity) {
 let cwlReady = false; // renderCwl needs the player list, so marks changes before setupCwl must not call it
 const cwlView = { filter: 'all', signupSort: { key: 'th', dir: 'desc' }, resultsSort: { key: 'stars', dir: 'desc' }, performance: new Map(), warStats: new Map(), latest: null, season: null, seasons: [], picked: null, signed: new Map(), error: '', offline: false, busy: false };
 
-const fmtSeason = (id) => new Date(`${id}-01T12:00:00`).toLocaleDateString([], { month: 'long', year: 'numeric' });
+const fmtSeason = (id) => new Date(`${id.slice(0, 7)}-01T12:00:00`) /* 2027-01 or 2027-01-01 */.toLocaleDateString([], { month: 'long', year: 'numeric' });
 
 // Local trying only: on localhost, made-up league data (scripts/make-cwl-sample.mjs) is used when there is no real
 // league data yet. ?sample forces it, ?sample=off turns it off. Never active on the live site.
