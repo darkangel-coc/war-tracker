@@ -1,11 +1,11 @@
-import { CONFIG } from './config.js?v=5b114991';
-import { hashPassphrase } from './hash.js?v=5b114991';
-import { isClanMember, normalizeTag } from './gate.js?v=5b114991';
-import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck, defenseInfo, estimateDefense, needsFinalCheck, recentWars } from './stats.js?v=5b114991';
-import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=5b114991';
-import { WINDOW, RELIABLE_AT, FINE_AT, buildLineup, livePins, activityUsable, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=5b114991';
-import { checkInList, lastActive, lastActiveText, activityIsMinimum } from './checkin.js?v=5b114991';
-import { joinInfo, membershipText, thUpgrades, fmtDay, playerWars } from './players.js?v=5b114991';
+import { CONFIG } from './config.js?v=90c74200';
+import { hashPassphrase } from './hash.js?v=90c74200';
+import { isClanMember, normalizeTag } from './gate.js?v=90c74200';
+import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck, defenseInfo, estimateDefense, needsFinalCheck, recentWars } from './stats.js?v=90c74200';
+import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=90c74200';
+import { WINDOW, RELIABLE_AT, FINE_AT, buildLineup, livePins, activityUsable, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=90c74200';
+import { checkInList, lastActive, lastActiveText, activityIsMinimum } from './checkin.js?v=90c74200';
+import { joinInfo, membershipText, thUpgrades, fmtDay, playerWars } from './players.js?v=90c74200';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -1189,7 +1189,7 @@ function renderCwl() {
     const inLeague = !!cwlView.latest; // before the league exists there are no season numbers yet
     const prev = inLeague && plan.round > 1 ? plan.round - 1 : 0; // last round's attack beside the plan
     const endedRounds = inLeague ? (cwlView.latest.rounds ?? []).filter((r) => r.state === 'warEnded').map((r) => r.round).sort((a, b) => a - b) : [];
-    const cols = 2 + (inLeague ? 3 : 0) + (endedRounds.length ? 1 : 0) + (prev ? 1 : 0) + 1;
+    const cols = 2 + (inLeague ? 3 : 0) + (endedRounds.length ? 1 : 0) + (prev ? 1 : 0) + 2;
     // One dot per finished round, oldest left: attacked, missed, or not in that round's lineup (same dots as the Stats tab)
     const record = (p) => h('td', {}, h('span', { class: 'form', role: 'img', 'aria-label': 'Attack record by round' },
       endedRounds.map((n) => {
@@ -1214,6 +1214,7 @@ function renderCwl() {
       return h('tr', { class: next === 'Rests' ? 'rest' : '' },
         h('td', { class: 'num dim' }, number ?? ''), // numbered for the players who play
         name,
+        h('td', { class: 'form-col' }, formDots(p.tag)), // regular wars
         inLeague ? h('td', { class: 'num' }, p.stars) : null,
         inLeague ? h('td', { class: 'num hide-sm' }, p.avgDestruction != null ? pct(p.avgDestruction, 1) : '—') : null,
         inLeague ? h('td', { class: `num ${p.done ? 'done' : ''}` }, p.done ? '✓' : p.left) : null,
@@ -1225,6 +1226,7 @@ function renderCwl() {
       h('thead', {}, h('tr', {},
         h('th', { class: 'num' }, '#'),
         h('th', { class: 'sticky-col' }, 'Player'),
+        h('th', { class: 'form-col', title: 'Regular wars' }, `Last ${FORM_WARS}`),
         inLeague ? h('th', { class: 'num' }, 'Stars') : null,
         inLeague ? h('th', { class: 'num hide-sm' }, 'Avg %') : null,
         inLeague ? h('th', { class: 'num' }, `To ${stars}`) : null,
@@ -1322,6 +1324,7 @@ function renderCwl() {
       h('th', { class: 'num' }, '#'),
       sortHead('Player', 'name', ss, { cls: 'sticky-col', dir: 'asc' }),
       sortHead('In', 'in', ss, { cls: 'num' }),
+      h('th', { class: 'form-col' }, `Last ${FORM_WARS}`),
       sortHead('Attacks', 'attacks', ss, { cls: 'num' }), // regular war stats, to help decide who to sign up
       sortHead('Avg ★', 'stars', ss, { cls: 'num' }),
       sortHead('Avg %', 'avg', ss, { cls: 'num hide-sm' }),
@@ -1336,6 +1339,7 @@ function renderCwl() {
         disabled: !lineupView.canEdit || cwlView.busy || running, title: running ? 'Sign-up is closed while a league is running' : '',
         on: { change: (e) => changeCwl('/cwl', { target: m.tag, in: e.target.checked }) },
       })),
+      h('td', { class: 'form-col' }, formDots(m.tag)),
       ...warStatCells(warOf(m)),
       h('td', { class: 'num hide-sm' }, `TH${m.townHallLevel}`),
       showActive ? activeCell(m.tag) : null,

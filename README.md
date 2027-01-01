@@ -119,13 +119,13 @@ A **War | CWL** switch above the tabs keeps the tab row short. War shows Active,
 
 ### Sign-up
 
-Leaders and co-leaders tick who wants to be in the league roster. Each player's regular war numbers sit beside the name (attacks used, average stars and destruction) to help decide. Tap a column header to sort (again to flip); the default is town hall, then heroes.
+Leaders and co-leaders tick who wants to be in the league roster. Each player's last 6 wars show as dots, and their regular war numbers sit beside the name (attacks used, average stars and destruction) to help decide. Tap a column header to sort (again to flip); the default is town hall, then heroes.
 
 The list is shared and kept by the Worker (`/cwl`, key `cwl` in KV). It is separate from the war marks, and entries expire after 30 days.
 
 ### Plan
 
-Once the clan is in a league, the fetch saves the season. One table shows each player's rounds, stars and stars still needed, plus a Plays/Rests column from the round plan. Leaders also get an In checkbox there: tick to play someone this round, untick to rest them. Only that player moves, so the Lineup card says how many to tick or untick to get back to 15. These ticks last one round and are kept apart from the Lineup tab's marks.
+Once the clan is in a league, the fetch saves the season. One table shows each player's last 6 regular wars as dots, their rounds, stars and stars still needed, plus a Plays/Rests column from the round plan. Leaders also get an In checkbox there: tick to play someone this round, untick to rest them. Only that player moves, so the Lineup card says how many to tick or untick to get back to 15. These ticks last one round and are kept apart from the Lineup tab's marks.
 
 The plan suggests who to field next, 15 of the roster (or of the sign-ups before the league exists):
 
