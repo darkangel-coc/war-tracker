@@ -8,7 +8,7 @@
       "warStars": 2562,
       "warPreference": "in",
       "attackWins": 30,
-      "donations": 190,
+      "donations": 247,
       "donationsReceived": 372,
       "heroes": [
         {
@@ -224,7 +224,7 @@
       "warPreference": "in",
       "attackWins": 0,
       "donations": 312,
-      "donationsReceived": 85,
+      "donationsReceived": 87,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -482,7 +482,7 @@
       "warPreference": "in",
       "attackWins": 0,
       "donations": 84,
-      "donationsReceived": 36,
+      "donationsReceived": 91,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -582,7 +582,7 @@
         },
         {
           "name": "Grand Warden",
-          "level": 59,
+          "level": 60,
           "maxLevel": 90
         },
         {
