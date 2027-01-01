@@ -145,20 +145,18 @@ test('rows carry short tags for the table: must play, out of reach', () => {
   assert.ok(plan.lineup.every((p) => typeof p.left === 'number'));
 });
 
-test('leaders marks: In is picked first and Out never takes a spot', () => {
-  const rows = [['#A', 'A', 19], ['#B', 'B', 18], ['#C', 'C', 17], ['#D', 'D', 16]];
-  const signed = pool(...rows);
-  const plan = planRound(null, signed, { size: 2, pinned: new Set(['#D']), away: new Set(['#A']) });
-  assert.equal(plan.lineup.length, 2);
-  assert.ok(lineupOf(plan).includes('#D')); // set in, even though weakest
-  assert.ok(!lineupOf(plan).includes('#A')); // marked out, even though strongest
-  const a = plan.bench.find((p) => p.tag === '#A');
-  assert.ok(a && a.away);
-  assert.equal(plan.bench.at(-1).tag, '#A'); // out sorts last on the bench
-  // Out players do not use up spots: with 3 left of 4 and size 15, all 3 play
-  const all = planRound(null, signed, { away: new Set(['#A']) });
-  assert.deepEqual(all.lineup.map((p) => p.tag).sort(), ['#B', '#C', '#D']);
-  assert.equal(all.outOfReach, 0);
+test('leaders ticks move only their own player: nobody is pushed out or pulled in', () => {
+  const signed = ['#A', '#B', '#C', '#D'].map((tag, i) => ({ tag, name: tag.slice(1), townHallLevel: 18 - i }));
+  const tags = (opts) => lineupOf(planRound(null, signed, { size: 2, ...opts })).sort();
+  assert.deepEqual(tags({}), ['#A', '#B']);
+  assert.deepEqual(tags({ pinned: new Set(['#D']) }), ['#A', '#B', '#D']); // joins on top
+  assert.deepEqual(tags({ away: new Set(['#A']) }), ['#B']); // leaves, #C does not fill the spot
+  assert.deepEqual(tags({ pinned: new Set(['#B']) }), ['#A', '#B']); // already in: no change
+  assert.deepEqual(tags({ pinned: new Set(['#D']), away: new Set(['#A']) }), ['#B', '#D']); // a swap by hand
+  const plan = planRound(null, signed, { size: 2, away: new Set(['#A']) });
+  assert.equal(plan.size, 1);
+  assert.equal(plan.bench.at(-1).tag, '#A'); // unticked sorts last
+  assert.ok(plan.bench.at(-1).away);
 });
 
 test('average destruction is per attack used, null before the first attack', () => {

@@ -1,11 +1,11 @@
-import { CONFIG } from './config.js?v=33fd4405';
-import { hashPassphrase } from './hash.js?v=33fd4405';
-import { isClanMember, normalizeTag } from './gate.js?v=33fd4405';
-import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck, defenseInfo, estimateDefense, needsFinalCheck, recentWars } from './stats.js?v=33fd4405';
-import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=33fd4405';
-import { WINDOW, RELIABLE_AT, FINE_AT, buildLineup, livePins, activityUsable, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=33fd4405';
-import { checkInList, lastActive, lastActiveText, activityIsMinimum } from './checkin.js?v=33fd4405';
-import { joinInfo, membershipText, thUpgrades, fmtDay, playerWars } from './players.js?v=33fd4405';
+import { CONFIG } from './config.js?v=3bef51b2';
+import { hashPassphrase } from './hash.js?v=3bef51b2';
+import { isClanMember, normalizeTag } from './gate.js?v=3bef51b2';
+import { roundPct, statsFromWars, withNewMembers, sortStats, filterStats, PLAYER_FILTERS, starsText, isEnded, warResult, summaryResult, warRecord, playerForm, newStarsByOrder, planCheck, defenseInfo, estimateDefense, needsFinalCheck, recentWars } from './stats.js?v=3bef51b2';
+import { cwlProgress, planRound, CWL_ROUND_SIZE } from './cwl.js?v=3bef51b2';
+import { WINDOW, RELIABLE_AT, FINE_AT, buildLineup, livePins, activityUsable, ROTATE_AFTER, SIZES, heroRatio, thMatchup } from './lineup.js?v=3bef51b2';
+import { checkInList, lastActive, lastActiveText, activityIsMinimum } from './checkin.js?v=3bef51b2';
+import { joinInfo, membershipText, thUpgrades, fmtDay, playerWars } from './players.js?v=3bef51b2';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'wt-unlocked';
@@ -788,8 +788,8 @@ function cwlRoundMarks() {
   return { added: live(lineupView.cwlAdded), dropped: live(lineupView.cwlDropped) };
 }
 
-// The league plan's In checkbox: ticked = plays this round. Ticking a resting player puts them in (the lowest pick rests,
-// the round stays 15); unticking rests a player (the next in rank plays). Both replace each other in the Worker.
+// The league plan's In checkbox: ticked = plays this round. Ticking or unticking moves only that player, nobody else, so the
+// lineup can go over or under 15 (the Lineup card says so). Both replace each other in the Worker.
 function cwlBox(p, plays, tickedIn, unticked) {
   const mark = tickedIn ?? unticked;
   const by = mark ? ` (${unticked ? 'unticked' : 'ticked'} by ${mark.byName ?? '?'})` : '';
@@ -1166,7 +1166,7 @@ function renderCwl() {
   // ----- Plan: who plays and rests next round, beside each player's season numbers.
   // From the in-game roster once the league exists, else from the sign-ups.
   const signedUp = members.filter((m) => cwlView.signed.has(m.tag)).map((m) => ({ tag: m.tag, name: m.name, townHallLevel: m.townHallLevel }));
-  // The league plan has its own In ticks, apart from the war Lineup's: ticked in plays (the lowest pick rests), unticked rests
+  // The league plan has its own In ticks, apart from the war Lineup's: ticked in plays, unticked rests, nobody else moves
   const { added, dropped } = cwlRoundMarks();
   const plan = planRound(cwlView.latest, signedUp, {
     fullStars: CONFIG.cwlFullStars, pinned: new Set(added.keys()), away: new Set(dropped.keys()), performance: cwlView.performance,
@@ -1199,9 +1199,11 @@ function renderCwl() {
       })));
     // Two cards, like the Active tab: when the round starts (the deadline to change the lineup) and how full the lineup is
     const startsAt = now ? now.endTime : roundWar?.startTime;
+    const over = plan.lineup.length - CWL_ROUND_SIZE;
+    const spots = over > 0 ? `untick ${over}` : over < 0 ? (plan.bench.length ? `tick ${-over} more` : 'spots filled') : `${plan.bench.length} rest`;
     $('cwl-cards').replaceChildren(
       ...(startsAt ? [stat('Starts', fmtShort(startsAt), now ? `when Round ${now.round} ends` : 'battle day')] : []),
-      stat('Lineup', `${plan.lineup.length} / ${CWL_ROUND_SIZE}`, plan.lineup.length < CWL_ROUND_SIZE ? 'spots filled' : `${plan.bench.length} rest`));
+      stat('Lineup', `${plan.lineup.length} / ${CWL_ROUND_SIZE}`, spots));
     $('cwl-note').textContent = [
       plan.source === 'signup' ? 'From the sign-ups' : '', // the league roster is the normal case, so only the exception is said
       plan.outOfReach ? `${plan.outOfReach} can't reach ${stars} stars any more` : '',
@@ -1210,7 +1212,7 @@ function renderCwl() {
       const name = nameCell(p.name, p.townHallLevel, p.tag);
       if (p.tags?.length) name.append(h('div', { class: 'chips' }, p.tags.map((t) => h('span', { class: 'chip' }, t))));
       return h('tr', { class: next === 'Rests' ? 'rest' : '' },
-        h('td', { class: 'num dim' }, number ?? ''), // 1 to 15 for the players who play
+        h('td', { class: 'num dim' }, number ?? ''), // numbered for the players who play
         name,
         inLeague ? h('td', { class: 'num' }, p.stars) : null,
         inLeague ? h('td', { class: 'num hide-sm' }, p.avgDestruction != null ? pct(p.avgDestruction, 1) : '—') : null,

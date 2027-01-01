@@ -65,7 +65,8 @@ function performanceOf(p, prior) {
  *   3 out of reach cannot get there any more, last
  * A player in a running round who has not attacked yet counts as getting 3 stars from it. Someone who missed an
  * attack in an ended round goes after the others in their group.
- * Options pinned / away: Sets of tags the leaders marked In (picked first) or Out (never picked).
+ * Options pinned / away: Sets of tags the leaders ticked in or unticked. They change only that player: one ticked in joins on
+ * top of the suggested `size`, one unticked leaves, and nobody else moves. So the lineup can be over or under `size`.
  * Option performance: Map of tag -> 0..1 from regular wars, used until a player has CWL attacks of their own.
  *
  * After the players who must play, everyone else is ranked by a blend: half urgency (the share of the remaining
@@ -99,25 +100,26 @@ export function planRound(season, signedUp = [], { fullStars = 8, size = CWL_ROU
     const roundsNeeded = Math.ceil(need / MAX_STARS);
     const missed = p.attacks < p.rounds - (p.due ? 1 : 0); // was in a lineup of an ended round and did not attack
     const natural = need === 0 ? 2 : roundsNeeded > roundsRemaining ? 3 : roundsNeeded === roundsRemaining ? 0 : 1;
-    // Leaders' marks win: "In" goes first, "Out" never plays (and sorts last)
     const isAway = away.has(p.tag);
-    const tier = isAway ? 4 : pinned.has(p.tag) ? -1 : natural;
     const urgency = natural === 1 ? roundsNeeded / roundsRemaining : 0;
     const performanceScore = performanceOf(p, performance.get(p.tag));
     const score = 0.5 * urgency + 0.5 * performanceScore - (missed ? MISSED_PENALTY : 0);
-    const row = { ...p, need, roundsNeeded, missed, tier, natural, away: isAway, performance: performanceScore, score };
-    return { ...row, reason: reasonFor({ ...row, tier: natural }, fullStars, roundsRemaining), tags: tagsFor({ ...row, tier: natural }, fullStars) };
+    const row = { ...p, need, roundsNeeded, missed, tier: natural, away: isAway, performance: performanceScore, score };
+    return { ...row, reason: reasonFor(row, fullStars, roundsRemaining), tags: tagsFor(row, fullStars) };
   }).sort((a, b) => group(a) - group(b)
     || (group(a) === 1 ? b.score - a.score : group(a) === 0 ? b.roundsNeeded - a.roundsNeeded || a.rounds - b.rounds : a.missed - b.missed)
     || (b.townHallLevel ?? 0) - (a.townHallLevel ?? 0) || a.name.localeCompare(b.name));
 
-  const take = Math.min(size, rows.filter((r) => r.tier !== 4).length); // players marked out never take a spot
+  // The suggested lineup first, as if nobody had ticked anything; then the leaders' ticks, each moving only its own player
+  const suggested = new Set(rows.slice(0, size).map((r) => r.tag));
+  const plays = (r) => !r.away && (suggested.has(r.tag) || pinned.has(r.tag));
+  const lineup = rows.filter(plays);
   const byStrength = (a, b) => (b.townHallLevel ?? 0) - (a.townHallLevel ?? 0) || a.name.localeCompare(b.name);
   return {
-    round, roundsRemaining, size: take, source,
-    lineup: rows.slice(0, take).sort(byStrength), // listed by town hall, like a map order
-    bench: rows.slice(take),
-    outOfReach: rows.filter((r) => r.natural === 3 && !r.away).length,
+    round, roundsRemaining, size: lineup.length, source,
+    lineup: lineup.sort(byStrength), // listed by town hall, like a map order
+    bench: [...rows.filter((r) => !plays(r) && !r.away), ...rows.filter((r) => r.away)], // unticked last
+    outOfReach: rows.filter((r) => r.tier === 3 && !r.away).length,
   };
 }
 
@@ -129,7 +131,7 @@ function tagsFor(p, fullStars) {
   return tags;
 }
 
-// Sort groups: In, must play, the blended pool (needs stars or already has them), out of reach, Out
+// Sort groups: must play, the blended pool (needs stars or already has them), out of reach
 const group = (r) => (r.tier === 1 || r.tier === 2 ? 1 : r.tier);
 
 function reasonFor(p, fullStars, roundsRemaining) {

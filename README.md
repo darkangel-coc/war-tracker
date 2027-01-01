@@ -125,13 +125,12 @@ The list is shared and kept by the Worker (`/cwl`, key `cwl` in KV). It is separ
 
 ### Plan
 
-Once the clan is in a league, the fetch saves the season. One table shows each player's rounds, stars and stars still needed, plus a Plays/Rests column from the round plan. Leaders also get an In checkbox there: tick to play someone this round, untick to rest them. These ticks last one round and are kept apart from the Lineup tab's marks.
+Once the clan is in a league, the fetch saves the season. One table shows each player's rounds, stars and stars still needed, plus a Plays/Rests column from the round plan. Leaders also get an In checkbox there: tick to play someone this round, untick to rest them. Only that player moves, so the Lineup card says how many to tick or untick to get back to 15. These ticks last one round and are kept apart from the Lineup tab's marks.
 
 The plan suggests who to field next, 15 of the roster (or of the sign-ups before the league exists):
 
-1. Players a leader ticked In for this round.
-2. Players who must play every remaining round to reach the target.
-3. Everyone else, by a blend of urgency and performance (stars and destruction per attack, backed by regular war stats until they have CWL attacks).
+1. Players who must play every remaining round to reach the target.
+2. Everyone else, by a blend of urgency and performance (stars and destruction per attack, backed by regular war stats until they have CWL attacks).
 
 Rules are in `planRound` in `js/cwl.js`. It is advice only; the lineup is set in the game.
 
