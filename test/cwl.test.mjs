@@ -198,3 +198,17 @@ test('regular-war performance decides before anyone has attacked in the league',
   const plan = planRound(null, signed, { size: 1, performance: new Map([['#A', 0.2], ['#B', 0.9], ['#C', 0.5]]) });
   assert.deepEqual(lineupOf(plan), ['#B']);
 });
+
+test('listed by town hall, then heroes; players in the game lineup follow the game order; picks do not change', () => {
+  const roster = [['#A', 19], ['#B', 19], ['#C', 19], ['#D', 18], ['#E', 18]].map(([tag, townHallLevel]) => ({ tag, name: tag.slice(1), townHallLevel }));
+  const heroes = new Map([['#A', 0.5], ['#B', 0.7], ['#C', 0.9], ['#D', 0.4], ['#E', 0.8]]);
+  const before = planRound(null, roster, { size: 3, heroes });
+  assert.deepEqual(lineupOf(before), ['#C', '#B', '#A']);
+  assert.deepEqual(before.bench.map((p) => p.tag), ['#E', '#D']);
+  // In the game A is above C: they swap the places they hold, B (not in the game lineup) stays where heroes put it
+  const r1 = round(1, 'preparation', [['#A', 'A', []], ['#C', 'C', []]]);
+  r1.clan.members.forEach((m, i) => { m.mapPosition = i + 1; });
+  const plan = planRound({ state: 'preparation', roster, rounds: [r1] }, [], { size: 3, heroes, pinned: new Set(['#A', '#B', '#C']), away: new Set(['#D', '#E']) });
+  assert.deepEqual(lineupOf(plan), ['#A', '#B', '#C']);
+  assert.deepEqual(lineupOf(planRound(null, roster, { size: 3 })).sort(), lineupOf(before).sort());
+});

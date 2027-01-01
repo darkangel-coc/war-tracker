@@ -132,6 +132,8 @@ The plan suggests who to field next, 15 of the roster (or of the sign-ups before
 1. Players who must play every remaining round to reach the target.
 2. Everyone else, by a blend of urgency and performance (stars and destruction per attack, backed by regular war stats until they have CWL attacks).
 
+Both lists are in map order: town hall, then hero levels. Players already in that round's lineup in the game follow the game's own order. This does not change who is picked.
+
 Rules are in `planRound` in `js/cwl.js`. It is advice only; the lineup is set in the game.
 
 ### Results

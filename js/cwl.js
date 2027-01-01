@@ -67,6 +67,7 @@ function performanceOf(p, prior) {
  * attack in an ended round goes after the others in their group.
  * Options pinned / away: Sets of tags the leaders ticked in or unticked. They change only that player: one ticked in joins on
  * top of the suggested `size`, one unticked leaves, and nobody else moves. So the lineup can be over or under `size`.
+ * Option heroes: Map of tag -> 0..1 (hero levels as a share of max), only for the order the players are listed in.
  * Option performance: Map of tag -> 0..1 from regular wars, used until a player has CWL attacks of their own.
  *
  * After the players who must play, everyone else is ranked by a blend: half urgency (the share of the remaining
@@ -75,7 +76,7 @@ function performanceOf(p, prior) {
  * the target because they were never urgent enough.
  * Returns { round, roundsRemaining, size, lineup, bench, source, outOfReach } or null when there is nothing to plan.
  */
-export function planRound(season, signedUp = [], { fullStars = 8, size = CWL_ROUND_SIZE, pinned = new Set(), away = new Set(), performance = new Map() } = {}) {
+export function planRound(season, signedUp = [], { fullStars = 8, size = CWL_ROUND_SIZE, pinned = new Set(), away = new Set(), performance = new Map(), heroes = new Map() } = {}) {
   const progress = cwlProgress(season, fullStars);
   const current = progress.current;
   let round;
@@ -114,11 +115,20 @@ export function planRound(season, signedUp = [], { fullStars = 8, size = CWL_ROU
   const suggested = new Set(rows.slice(0, size).map((r) => r.tag));
   const plays = (r) => !r.away && (suggested.has(r.tag) || pinned.has(r.tag));
   const lineup = rows.filter(plays);
-  const byStrength = (a, b) => (b.townHallLevel ?? 0) - (a.townHallLevel ?? 0) || a.name.localeCompare(b.name);
+  // Listed like the map: town hall, then heroes. Players already in this round's lineup in the game keep the game's own order
+  // (it also counts defenses, which we cannot see): they share out the places they hold in the list by map position.
+  const byStrength = (a, b) => (b.townHallLevel ?? 0) - (a.townHallLevel ?? 0) || (heroes.get(b.tag) ?? 0) - (heroes.get(a.tag) ?? 0) || a.name.localeCompare(b.name);
+  const position = new Map((season?.rounds?.find((r) => r.round === round)?.clan.members ?? [])
+    .filter((m) => m.mapPosition != null).map((m) => [m.tag, m.mapPosition]));
+  const listed = (players) => {
+    const sorted = [...players].sort(byStrength);
+    const inGame = sorted.filter((p) => position.has(p.tag)).sort((a, b) => position.get(a.tag) - position.get(b.tag));
+    return sorted.map((p) => (position.has(p.tag) ? inGame.shift() : p));
+  };
   return {
     round, roundsRemaining, size: lineup.length, source,
-    lineup: lineup.sort(byStrength), // listed by town hall, like a map order
-    bench: rows.filter((r) => !plays(r)).sort(byStrength), // by town hall too, unticked players included
+    lineup: listed(lineup),
+    bench: listed(rows.filter((r) => !plays(r))), // same order, unticked players included
     outOfReach: rows.filter((r) => r.tier === 3 && !r.away).length,
   };
 }
