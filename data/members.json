@@ -18,7 +18,7 @@
         },
         {
           "name": "Archer Queen",
-          "level": 111,
+          "level": 112,
           "maxLevel": 115
         },
         {
@@ -180,7 +180,7 @@
       "warStars": 1748,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 1365,
+      "donations": 1413,
       "donationsReceived": 2240,
       "heroes": [
         {
@@ -1084,7 +1084,7 @@
       "warPreference": "in",
       "attackWins": 0,
       "donations": 0,
-      "donationsReceived": 96,
+      "donationsReceived": 144,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -1136,7 +1136,7 @@
         },
         {
           "name": "Grand Warden",
-          "level": 53,
+          "level": 54,
           "maxLevel": 90
         },
         {
