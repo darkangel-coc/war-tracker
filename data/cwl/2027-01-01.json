@@ -191,9 +191,9 @@
         "name": "*Dark Angel 2™",
         "clanLevel": 22,
         "badge": "https://api-assets.clashofclans.com/badges/200/9gu7ZfUljm0fX4EftXljEz2w3cvSqH68XTvkKSjjtqk.png",
-        "stars": 12,
-        "destructionPercentage": 26.666666666666668,
-        "attacks": 4,
+        "stars": 15,
+        "destructionPercentage": 33.333333333333336,
+        "attacks": 5,
         "members": [
           {
             "tag": "#2UYY8JYPP",
@@ -256,7 +256,15 @@
             "name": "ChLoBeNa",
             "townhallLevel": 18,
             "mapPosition": 7,
-            "attacks": [],
+            "attacks": [
+              {
+                "defenderTag": "#QL2LGQJU0",
+                "stars": 3,
+                "destructionPercentage": 100,
+                "order": 6,
+                "duration": 150
+              }
+            ],
             "opponentAttacks": 0,
             "defense": null
           },
