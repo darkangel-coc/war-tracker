@@ -94,7 +94,7 @@
       "warStars": 2489,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 2881,
+      "donations": 2915,
       "donationsReceived": 1788,
       "heroes": [
         {
@@ -220,11 +220,11 @@
       "name": "ChLoBeNa",
       "role": "admin",
       "townHallLevel": 18,
-      "warStars": 1084,
+      "warStars": 1087,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 463,
-      "donationsReceived": 526,
+      "donations": 544,
+      "donationsReceived": 614,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -611,7 +611,7 @@
       "warPreference": "in",
       "attackWins": 0,
       "donations": 106,
-      "donationsReceived": 82,
+      "donationsReceived": 165,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -693,10 +693,10 @@
       "name": "danlaps23",
       "role": "admin",
       "townHallLevel": 18,
-      "warStars": 1987,
+      "warStars": 1989,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 229,
+      "donations": 285,
       "donationsReceived": 59,
       "heroes": [
         {

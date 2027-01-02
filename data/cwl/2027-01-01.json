@@ -191,9 +191,9 @@
         "name": "*Dark Angel 2™",
         "clanLevel": 22,
         "badge": "https://api-assets.clashofclans.com/badges/200/9gu7ZfUljm0fX4EftXljEz2w3cvSqH68XTvkKSjjtqk.png",
-        "stars": 15,
-        "destructionPercentage": 33.333333333333336,
-        "attacks": 5,
+        "stars": 17,
+        "destructionPercentage": 39.4,
+        "attacks": 6,
         "members": [
           {
             "tag": "#2UYY8JYPP",
@@ -209,7 +209,15 @@
             "name": "danlaps23",
             "townhallLevel": 18,
             "mapPosition": 6,
-            "attacks": [],
+            "attacks": [
+              {
+                "defenderTag": "#G82YP9VLU",
+                "stars": 2,
+                "destructionPercentage": 91,
+                "order": 8,
+                "duration": 122
+              }
+            ],
             "opponentAttacks": 0,
             "defense": null
           },
@@ -317,8 +325,11 @@
                 "duration": 150
               }
             ],
-            "opponentAttacks": 0,
-            "defense": null
+            "opponentAttacks": 1,
+            "defense": {
+              "stars": 2,
+              "destructionPercentage": 80
+            }
           },
           {
             "tag": "#YVRRVVU9J",
@@ -344,8 +355,11 @@
             "townhallLevel": 16,
             "mapPosition": 13,
             "attacks": [],
-            "opponentAttacks": 0,
-            "defense": null
+            "opponentAttacks": 1,
+            "defense": {
+              "stars": 3,
+              "destructionPercentage": 100
+            }
           },
           {
             "tag": "#2Y9CVVLU0",
@@ -379,8 +393,8 @@
         "tag": "#2YCRLUG29",
         "name": "Ragnars Revenge",
         "badge": "https://api-assets.clashofclans.com/badges/200/Cyh5YIZhc-KbrC9TcW7kkawp_4NbLSE8kjhmCoigDEA.png",
-        "stars": 3,
-        "destructionPercentage": 6.666666666666667,
+        "stars": 8,
+        "destructionPercentage": 18.666666666666668,
         "townhalls": [
           17,
           18,
