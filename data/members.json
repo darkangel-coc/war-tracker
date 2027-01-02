@@ -94,7 +94,7 @@
       "warStars": 2489,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 2915,
+      "donations": 2917,
       "donationsReceived": 1788,
       "heroes": [
         {
@@ -180,7 +180,7 @@
       "warStars": 1751,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 1697,
+      "donations": 1760,
       "donationsReceived": 2358,
       "heroes": [
         {
@@ -224,7 +224,7 @@
       "warPreference": "in",
       "attackWins": 0,
       "donations": 544,
-      "donationsReceived": 614,
+      "donationsReceived": 703,
       "heroes": [
         {
           "name": "Barbarian King",
@@ -478,10 +478,10 @@
       "name": "hasby cland",
       "role": "admin",
       "townHallLevel": 19,
-      "warStars": 2410,
+      "warStars": 2413,
       "warPreference": "in",
       "attackWins": 0,
-      "donations": 169,
+      "donations": 193,
       "donationsReceived": 146,
       "heroes": [
         {
