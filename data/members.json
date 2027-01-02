@@ -607,7 +607,7 @@
       "name": "Chariray13",
       "role": "admin",
       "townHallLevel": 15,
-      "warStars": 961,
+      "warStars": 964,
       "warPreference": "in",
       "attackWins": 0,
       "donations": 106,
@@ -749,7 +749,7 @@
         },
         {
           "name": "Archer Queen",
-          "level": 75,
+          "level": 76,
           "maxLevel": 115
         },
         {
